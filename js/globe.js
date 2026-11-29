@@ -24,7 +24,7 @@ window.Globe = (function () {
     W = Math.max(50, r.width); H = Math.max(50, r.height);
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-    baseR = Math.min(W, H) * 0.42;
+    baseR = H > W * 1.3 ? Math.min(W * 0.47, H * 0.4) : Math.min(W, H) * 0.42;
     cx = W / 2; cy = H / 2 + (W < 600 ? -4 : 0);
     dirty = true;
   }
@@ -103,6 +103,7 @@ window.Globe = (function () {
       const vis = visible(m.lon, m.lat, 0.05);
       if (!vis) { if (m.el.style.display !== 'none') m.el.style.display = 'none'; continue; }
       let p = proj([m.lon, m.lat]), x = p[0], y = p[1];
+      if (m.small) { m.el.style.display = ''; m.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; continue; }
       // rozestoupení překrývajících se značek
       let k = 0;
       while (k < 8 && placed.some((q) => Math.hypot(q[0] - x, q[1] - y) < 40)) { const a = k * 1.1 - 0.6; x = p[0] + Math.cos(a) * 44; y = p[1] + Math.sin(a) * 44; k++; if (k > 5) { x = p[0] + Math.cos(a) * 80; y = p[1] + Math.sin(a) * 80; } }

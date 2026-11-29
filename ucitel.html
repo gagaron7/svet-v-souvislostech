@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Pro učitele – Svět v souvislostech: Výprava</title>
+<style>
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f5f7fb;color:#1b2433;line-height:1.5}
+  .wrap{max-width:900px;margin:0 auto;padding:24px 18px 60px}
+  h1{font-size:26px;margin:.2em 0} h2{margin-top:1.6em;border-bottom:2px solid #d9e1ef;padding-bottom:4px} h3{margin:.2em 0}
+  .muted{color:#5a6578} .card{background:#fff;border:1px solid #d9e1ef;border-radius:14px;padding:14px 16px;margin:12px 0}
+  .code{display:inline-block;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:20px;letter-spacing:.08em;background:#fff3c8;border:2px dashed #d4a63a;border-radius:10px;padding:4px 12px}
+  table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden} th,td{border:1px solid #d9e1ef;padding:7px 10px;text-align:left;vertical-align:top;font-size:14px} th{background:#eaf0fa}
+  .tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#eaf0fa;margin:2px 2px 0 0}
+  .stub{color:#8a6a1c} ul{padding-left:20px} li{margin:3px 0}
+  .warn{background:#fff8e6;border-color:#f0d58a}
+  @media print{body{background:#fff}.card{break-inside:avoid}.noprint{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="muted noprint"><a href="./">← zpět do hry</a> · <a href="#" onclick="print();return false">🖨️ vytisknout</a></p>
+  <h1>🧭 Svět v souvislostech: Výprava – stránka pro učitele</h1>
+  <p class="muted">Tuto stránku hra nikde neodkazuje. Kódy dávejte žákům až na zastávce ve třídě.</p>
+
+  <div class="card warn"><b>Učitelský kód (odemkne všechny kapitoly):</b> <span class="code">UCITEL-VIDA</span><br><span class="muted">Hodí se na projektor nebo na vyzkoušení. Žákům ho nedávejte. Kódy nezáleží na velikosti písmen ani na diakritice.</span></div>
+
+  <h2>Jak hra funguje</h2>
+  <ul>
+    <li>Žák zadá přezdívku (bez e-mailu) a vybere si avatara. Na glóbusu klepne na zářící značku a vydá se na výpravu.</li>
+    <li>Každá výprava má 4 zastávky. Na každé je krátký text, otázka a vysvětlení. Žák objeví jeden <b>pojem</b> a jeden <b>pohled</b> (příroda, historie, lidé, ekonomika, kultura, věda). Nakonec pojmy propojí v kroku „Spoj souvislost“.</li>
+    <li>Kroky „🤔 volba“ nemají jedinou správnou odpověď. Jsou to rozhodnutí z pohledu různých lidí a dobře se hodí do diskuse.</li>
+    <li>Objevené pojmy se skládají do <b>Mapy souvislostí</b>. Když žák zná pojmy z různých výprav, které spolu souvisí, objeví se zlatá „souvislost napříč světem“ a na glóbusu se mezi místy natáhne oblouk.</li>
+    <li>Po dokončení všech výprav kapitoly se zobrazí <b>zastávka ve třídě</b> s otázkami k diskusi. Po rozboru napíšete na tabuli kód a ten odemkne další kapitolu. Žáci, kteří chyběli, si starší kapitoly dohrají kdykoli.</li>
+    <li>Na konci si žák v Profilu vytvoří <b>certifikát</b> se jménem (PNG ke stažení nebo k tisku).</li>
+  </ul>
+
+  <h2>Ukládání a přenos mezi zařízeními</h2>
+  <ul>
+    <li>Postup se ukládá jen v daném zařízení a prohlížeči (localStorage). Nic se neodesílá na internet.</li>
+    <li>Pokud žák mění iPad nebo Chromebook: <b>Profil → Kód postupu → Zobrazit můj kód</b>. Kód si opíše nebo vyfotí QR. Na novém zařízení ho zadá při prvním spuštění („mám kód postupu“) nebo v Profilu. Naskenování QR kódu hru otevře rovnou s nabídkou načtení.</li>
+    <li>Doporučení: na konci každé hodiny ať si žáci kód vyfotí nebo zapíšou do sešitu.</li>
+    <li>Na iPadu: Safari → Sdílet → Přidat na plochu. Hra pak běží přes celou obrazovku a funguje i offline.</li>
+  </ul>
+
+  <h2>Návrh plánu na pololetí (18 hodin)</h2>
+  <table id="plan"><tr><th>Hodina</th><th>Co se děje</th><th>Kód na konci zastávky</th></tr></table>
+
+  <h2>Kapitoly, zastávky a kódy</h2>
+  <div id="chapters"></div>
+
+  <h2>Pro rozšíření</h2>
+  <p>Obsah je v souboru <code>js/content.js</code>. Kapitoly 5–8 mají připravenou kostru (místa na glóbusu, názvy a lákadla), ale ještě nejsou hratelné. Jakmile se doplní kroky, stanou se hratelnými. Certifikát se odemyká po splnění všech hratelných výprav.</p>
+</div>
+<script src="js/content.js"></script>
+<script>
+  const C = window.CONTENT;
+  const CODES = { 1: 'KAPKA', 2: 'KAKAO', 3: 'LEDOVEC', 4: 'PRALES', 5: 'VLNA', 6: 'ENERGIE', 7: 'MESTO' };
+  const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const plan = document.getElementById('plan');
+  let h = 1; const row = (a, b, c) => plan.insertAdjacentHTML('beforeend', `<tr><td>${a}</td><td>${b}</td><td>${c || ''}</td></tr>`);
+  row(h++, 'Úvod: co jsou souvislosti? Žáci si založí profil, otáčejí glóbusem, objevují státy a začnou 1. výpravu.');
+  for (const ch of C.CHAPTERS) {
+    const playable = C.MISSIONS.filter((m) => m.ch === ch.id && !m.stub).length;
+    row(h++, `${ch.e} <b>Kapitola ${ch.id}: ${esc(ch.n)}</b>: hraní výprav${playable ? '' : ' <span class="stub">(zatím osnova)</span>'}`);
+    if (ch.id < 8) row(h++, `🏕️ Zastávka: „${esc(ch.checkpoint.t)}“ – společná diskuse`, CODES[ch.id] ? `<span class="code">${CODES[ch.id]}</span>` : '');
+  }
+  row(h++, 'Finále: velká mapa souvislostí, reflexe, certifikáty.');
+  const box = document.getElementById('chapters');
+  for (const ch of C.CHAPTERS) {
+    const ms = C.MISSIONS.filter((m) => m.ch === ch.id);
+    const concepts = ms.filter((m) => !m.stub).flatMap((m) => m.steps.map((s) => C.CONCEPTS[s.gain]));
+    box.insertAdjacentHTML('beforeend', `<div class="card"><h3>${ch.e} Kapitola ${ch.id}: ${esc(ch.n)}</h3>
+      <p><b>Výpravy:</b></p><ul>${ms.map((m) => `<li>${m.e} <b>${esc(m.t)}</b> – ${esc(m.place)}${m.stub ? ' <span class="stub">(připravuje se: ' + esc(m.teaser) + ')</span>' : ''}</li>`).join('')}</ul>
+      ${concepts.length ? `<p><b>Pojmy:</b> ${concepts.map((c) => `<span class="tag">${c.e} ${esc(c.n)}</span>`).join('')}</p>` : ''}
+      <p><b>🏕️ Zastávka ve třídě: ${esc(ch.checkpoint.t)}</b></p><ul>${ch.checkpoint.q.map((q) => `<li>${esc(q)}</li>`).join('')}</ul>
+      ${CODES[ch.id] ? `<p><b>Kód po zastávce (odemkne kapitolu ${ch.id + 1}):</b> <span class="code">${CODES[ch.id]}</span></p>` : '<p><b>Poslední kapitola</b>: po ní si žáci vytvoří certifikát.</p>'}
+      <p><b>Zdroje:</b></p><ul class="muted">${ch.sources.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div>`);
+  }
+</script>
+</body>
+</html>

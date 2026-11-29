@@ -34,6 +34,7 @@
     ['voda', '💧', 'Strážce vody', 'Dokonči kapitolu Voda', () => chDone(1)],
     ['obchod', '🍫', 'Stopař zboží', 'Dokonči kapitolu Jídlo a obchod', () => chDone(2)],
     ['klima', '🧊', 'Klimatolog', 'Dokonči kapitolu Klima a ledovce', () => chDone(3)],
+    ['prales', '🌳', 'Ochránce pralesa', 'Dokonči kapitolu Pralesy a lidé', () => chDone(4)],
     ['bezchyby', '🎯', 'Bez chyby', 'Dokonči výpravu se 3 hvězdami', () => Object.values(S.done).some((v) => v >= 3)],
     ['pavucina', '🕸️', 'Pavučinář', 'Objev 5 souvislostí napříč výpravami', () => crossFound().length >= 5],
     ['tkadlec', '🧵', 'Tkadlec světa', 'Objev 12 souvislostí napříč výpravami', () => crossFound().length >= 12],
@@ -82,7 +83,7 @@
     Globe.setMarkers(MS.map((m) => {
       const ch = chOf(m.ch), locked = !unlockedCh(m.ch), done = S.done[m.id];
       let cls = locked ? 'locked' : m.stub ? 'stub' : done ? 'done' : 'avail';
-      return { id: m.id, lon: m.lon, lat: m.lat, icon: m.e, color: ch.c, cls, label: m.t, badge: locked ? '🔒' : done ? '★'.repeat(done) : m.stub ? '…' : '' };
+      return { id: m.id, lon: m.lon, lat: m.lat, icon: locked ? '🔒' : m.e, color: ch.c, cls, label: m.t + (locked ? ' (zamčeno)' : ''), small: locked, badge: locked ? '' : done ? '★'.repeat(done) : m.stub ? '…' : '' };
     }));
     const arcs = [];
     crossFound().forEach((x) => {

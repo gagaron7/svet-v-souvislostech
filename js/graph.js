@@ -18,15 +18,20 @@ window.Graph = (function () {
       const alpha = 1 - it / 320;
       for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
         const a = nodes[i], b = nodes[j]; let dx = a.x - b.x, dy = a.y - b.y; let d2 = dx * dx + dy * dy || 1; const d = Math.sqrt(d2);
-        const f = Math.min(40, 9000 / d2) * alpha; dx /= d; dy /= d;
+        const f = Math.min(50, 26000 / d2) * alpha; dx /= d; dy /= d;
         a.x += dx * f; a.y += dy * f; b.x -= dx * f; b.y -= dy * f;
       }
       for (const e of edges) {
         const a = byId[e.a], b = byId[e.b]; if (!a || !b) continue;
-        const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, want = e.cross ? 150 : 95;
+        const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, want = e.cross ? 190 : 120;
         const f = (d - want) * 0.04 * alpha; a.x += dx / d * f; a.y += dy / d * f; b.x -= dx / d * f; b.y -= dy / d * f;
       }
       for (const n of nodes) { n.x *= 0.995; n.y *= 0.995; }
+    }
+    // rozstrčení překryvů (kolize)
+    for (let it = 0; it < 60; it++) for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+      const a = nodes[i], b = nodes[j]; const dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy) || 1, min = 96;
+      if (d < min) { const f = (min - d) / 2; a.x += dx / d * f; a.y += dy / d * f; b.x -= dx / d * f; b.y -= dy / d * f; }
     }
     nodes.forEach((n) => { pos[n.id] = { x: n.x, y: n.y }; });
   }

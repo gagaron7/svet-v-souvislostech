@@ -43,7 +43,10 @@ p{line-height:1.5;margin:.4em 0 .7em}
 .marker:active .mk-in{transform:scale(.9)}
 .marker.avail .mk-in::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid var(--c);animation:pulse 1.8s ease-out infinite;opacity:0}
 .marker.done .mk-in{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,207,74,.3),0 3px 10px rgba(0,0,0,.45)}
-.marker.locked .mk-in{filter:grayscale(1) brightness(.75);opacity:.75;width:34px;height:34px;left:-17px;top:-17px;font-size:16px}
+.marker.locked{z-index:0}
+.marker.locked .mk-in{opacity:.7;width:24px;height:24px;left:-12px;top:-12px;font-size:11px;border-width:2px;background:#dfe6f3}
+.marker.locked::before{content:"";position:absolute;left:-22px;top:-22px;width:44px;height:44px}
+.marker:not(.locked){z-index:1}
 .marker.stub .mk-in{border-style:dashed;opacity:.85}
 .mk-b{position:absolute;left:8px;top:-30px;font-size:11px;background:#0b1a33;color:var(--gold);border-radius:8px;padding:1px 5px;white-space:nowrap;border:1px solid var(--line);font-weight:800}
 .marker.locked .mk-b{left:4px;top:-24px;color:#fff}
@@ -181,7 +184,7 @@ p{line-height:1.5;margin:.4em 0 .7em}
 .bar{height:10px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--pri2))}
 .export{text-align:center;margin:10px 0}
-.code-out{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:18px;font-weight:800;letter-spacing:.04em;background:#0a1834;border:1px dashed var(--gold);border-radius:12px;padding:12px;word-break:break-all;user-select:all;-webkit-user-select:all}
+.code-out{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:18px;font-weight:800;letter-spacing:.04em;background:#0a1834;border:1px dashed var(--gold);border-radius:12px;padding:12px;word-break:normal;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .qr{width:180px;height:180px;margin:12px auto;background:#fff;border-radius:12px;padding:6px}
 .qr svg{width:100%;height:100%;display:block}
 .settings{display:flex;flex-direction:column;gap:8px}

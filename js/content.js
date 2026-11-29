@@ -62,7 +62,20 @@ window.CONTENT = (function () {
     'tektonika':    { n: 'Pohyb zemských desek', e: '🏔️', l: 'veda', d: 'Povrch Země tvoří desky, které se pomalu pohybují. Srážka indické a euroasijské desky vytvořila Himálaj.' },
     'vodarenska-vez': { n: 'Vodárenská věž Asie', e: '🗻', l: 'priroda', d: 'Ledovce a sníh Himálaje napájejí velké řeky. Na vodě z těchto hor závisí přes miliardu lidí.' },
     'prizpusobeni': { n: 'Přizpůsobení', e: '🧗', l: 'lide', d: 'Lidé se umí přizpůsobit náročnému prostředí – Šerpové například vysoké nadmořské výšce s řídkým vzduchem.' },
-    'adaptace':     { n: 'Adaptace na změnu klimatu', e: '🛟', l: 'lide', d: 'Připravit se na změny, které už přicházejí: šetřit vodou, varovat před povodněmi, sázet stromy.' }
+    'adaptace':     { n: 'Adaptace na změnu klimatu', e: '🛟', l: 'lide', d: 'Připravit se na změny, které už přicházejí: šetřit vodou, varovat před povodněmi, sázet stromy.' },
+    // Kapitola 4 – Pralesy
+    'biodiverzita': { n: 'Biodiverzita', e: '🦜', l: 'priroda', d: 'Rozmanitost života. V Amazonii žije zhruba každý desátý známý druh rostlin a živočichů na světě.' },
+    'letajici-reky': { n: 'Létající řeky', e: '☁️', l: 'priroda', d: 'Stromy odpařují vodu a nad pralesem vznikají obří proudy vodní páry. Přinášejí déšť i do oblastí daleko od pralesa.' },
+    'uhlik-les':    { n: 'Les jako zásobárna uhlíku', e: '🌳', l: 'veda', d: 'Stromy berou ze vzduchu oxid uhličitý a ukládají uhlík do dřeva. Když les shoří, uhlík se vrátí do vzduchu.' },
+    'puvod-rostlin':{ n: 'Cestování plodin', e: '🌽', l: 'historie', d: 'Kakao, maniok, ananas nebo kešu pocházejí z tropické Ameriky. Lidé je rozvezli po celém světě.' },
+    'chuda-puda':   { n: 'Chudá pralesní půda', e: '🟫', l: 'priroda', d: 'Většina živin v pralese je v rostlinách, ne v půdě. Vykácená půda proto rychle ztrácí úrodnost.' },
+    'tradicni-znalosti': { n: 'Tradiční znalosti', e: '🌿', l: 'kultura', d: 'Původní národy znají stovky užitečných a léčivých rostlin. Jsou to zkušenosti tisíců let.' },
+    'nelegalni-tezba': { n: 'Nelegální těžba zlata', e: '⛏️', l: 'lide', d: 'Hledači zlata kácejí les a používají rtuť, která otravuje řeky, ryby i lidi.' },
+    'prava-puvodnich': { n: 'Práva původních obyvatel', e: '🛡️', l: 'lide', d: 'Na územích, kde mají původní obyvatelé zajištěná práva k půdě, se les kácí méně.' },
+    'odlesnovani':  { n: 'Odlesňování', e: '🪓', l: 'ekonomika', d: 'Kácení lesa a jeho přeměna na pastviny a pole. V Amazonii vzniká nejvíc pastvin pro dobytek.' },
+    'krmivo':       { n: 'Sója jako krmivo', e: '🫘', l: 'ekonomika', d: 'Většina sóji na světě se zkrmí zvířatům – kuřatům, prasatům a krávám, i v Evropě.' },
+    'satelity':     { n: 'Hlídání ze satelitů', e: '🛰️', l: 'veda', d: 'Satelity ukazují, kde se kácí les. Díky kontrolám a zákonům se kácení Amazonie v letech 2004–2012 výrazně snížilo.' },
+    'zodpovedny-spotrebitel': { n: 'Zodpovědný nákup', e: '🛒', l: 'kultura', d: 'Tím, co jíme a kupujeme, ovlivňujeme lesy, vodu i lidi daleko od nás.' }
   };
 
   /* Souvislosti napříč misemi – objeví se, až hráč zná oba pojmy */
@@ -87,7 +100,22 @@ window.CONTENT = (function () {
     ['prehrada', 'adaptace', 'Nádrže na vodu pomáhají přečkat sucha – ale mění řeky.'],
     ['ekokatastrofa', 'sklenikovy-efekt', 'Lidská činnost dokáže změnit krajinu i podnebí.'],
     ['tradicni-zivot', 'prizpusobeni', 'Inuité i Šerpové žijí v drsné přírodě díky tradičním znalostem.'],
-    ['urodna-puda', 'monokultura', 'Půda potřebuje péči – když se pořád pěstuje jedna plodina, slábne.']
+    ['urodna-puda', 'monokultura', 'Půda potřebuje péči – když se pořád pěstuje jedna plodina, slábne.'],
+    ['virtualni-voda', 'odlesnovani', 'Hovězí maso potřebuje hodně vody i půdy – kvůli pastvinám se kácí prales.'],
+    ['monokultura', 'krmivo', 'Obrovská pole sóji jsou monokultura.'],
+    ['tropicka-plodina', 'puvod-rostlin', 'Kakao pochází z Amazonie, dnes roste hlavně v Africe.'],
+    ['kolonie', 'puvod-rostlin', 'V době kolonií se plodiny rozvážely po celém světě.'],
+    ['uhlik-les', 'sklenikovy-efekt', 'Vypálený les uvolní uhlík a zesílí skleníkový efekt.'],
+    ['letajici-reky', 'sladka-voda', 'Prales vyrábí déšť – sladkou vodu pro celý kontinent.'],
+    ['tradicni-znalosti', 'tradicni-zivot', 'Inuité i Yanomamové: znalosti předávané po generace.'],
+    ['nelegalni-tezba', 'ekokatastrofa', 'Rtuť z těžby otravuje řeky – podobně jako chemikálie z polí u Aralu.'],
+    ['prava-puvodnich', 'klimaticka-spravedlnost', 'Ti, kdo přírodu chrání, by o ní měli mít slovo.'],
+    ['zodpovedny-spotrebitel', 'ferovy-obchod', 'Nákupem můžeš podpořit férové a šetrné výrobky.'],
+    ['zodpovedny-spotrebitel', 'vodni-stopa', 'Co jíš, ovlivňuje vodu i lesy daleko od tebe.'],
+    ['satelity', 'ledove-jadro', 'Věda pomáhá sledovat, jak se planeta mění.'],
+    ['biodiverzita', 'monokultura', 'Prales jsou tisíce druhů, plantáž jen jeden.'],
+    ['biodiverzita', 'koralovy-utes', 'Pralesy a korálové útesy patří k nejbohatším místům života.'],
+    ['chuda-puda', 'urodna-puda', 'Nil přinášel úrodné bahno, pralesní půda je naopak chudá.']
   ];
 
   /* Kapitoly (≈ 2 vyučovací hodiny na kapitolu) */
@@ -102,8 +130,8 @@ window.CONTENT = (function () {
       checkpoint: { t: 'Kdo za změnu klimatu může a kdo ji odnese?', q: ['Proč tání ledu v Grónsku ohrožuje Maledivy na druhém konci světa?', 'Co je klimatická spravedlnost? Souhlasíš s ní?', 'Na co se může připravit naše obec?'] },
       sources: ['NASA – Climate Change: Vital Signs (climate.nasa.gov)', 'NSIDC – Národní datové centrum pro sníh a led (nsidc.org)', 'IPCC – shrnutí pro politiky (ipcc.ch)', 'ICIMOD – Himálajské ledovce (icimod.org)', 'OSN – Maledivy a stoupání hladiny moří'] },
     { id: 4, n: 'Pralesy a lidé', e: '🌳', c: '#2fae5a', code: '19h0x0a',
-      checkpoint: { t: 'Komu patří prales?', q: ['Jak souvisí hamburger v Evropě s pralesem v Brazílii?', 'Proč jsou území původních obyvatel často nejlépe chráněným lesem?'] },
-      sources: ['FAO – Global Forest Resources Assessment', 'WWF – Amazonie', 'Survival International – původní národy'] },
+      checkpoint: { t: 'Komu patří prales?', q: ['Jak souvisí kuřecí řízek nebo hamburger v Česku s pralesem v Brazílii?', 'Proč jsou území původních obyvatel často nejlépe chráněným lesem?', 'Má Brazílie právo využívat svůj prales, jak chce? Co by za to měl nabídnout zbytek světa?'] },
+      sources: ['FAO – Global Forest Resources Assessment 2020 (fao.org)', 'FAO a FILAC – Forest governance by indigenous and tribal peoples (2021)', 'INPE – satelitní sledování odlesňování PRODES (inpe.br)', 'WWF – Amazonie (wwf.org)', 'Survival International – Yanomamové (survivalinternational.org)', 'Evropská komise – nařízení o odlesňování (EUDR)'] },
     { id: 5, n: 'Oceány a plasty', e: '🐋', c: '#2c6fd6', code: '6z6k1y',
       checkpoint: { t: 'Kam odplave tvůj odpad?', q: ['Proč je plast v oceánu problém i pro nás?', 'Co můžeme udělat ve škole a v obci?'] },
       sources: ['UNEP – znečištění plasty', 'NOAA – Marine Debris Program', 'EKO-KOM – třídění odpadu v ČR'] },
@@ -421,11 +449,108 @@ window.CONTENT = (function () {
     links: [['tektonika', 'vodarenska-vez', 'Vysoké hory zachytí sníh a led'], ['vodarenska-vez', 'adaptace', 'Méně ledu = nutnost se připravit'], ['prizpusobeni', 'tektonika', 'Život ve výšce, kterou vytvořily desky']],
     sum: ['Himálaj vytvořila srážka zemských desek.', 'Voda z hor živí přes miliardu lidí.', 'Lidé se přizpůsobují – výšce i měnícímu se klimatu.'] });
 
-  /* ---------------- KAPITOLY 4–8: připravované výpravy (osnova) ---------------- */
+  /* ---------------- KAPITOLA 4: PRALESY ---------------- */
+  add({ id: 'amazonie', ch: 4, t: 'Amazonie – zelené srdce planety', place: 'Brazílie, Amazonie', lat: -3.4, lon: -62, k: 'SA', e: '🦜',
+    intro: 'Letíš nad nekonečným zeleným kobercem. Pod tebou se klikatí Amazonka.',
+    steps: [
+      { l: 'priroda', txt: 'Amazonka je řeka s největším průtokem na světě – do oceánu přitéká víc vody než z kterékoli jiné řeky. Kolem ní roste největší deštný prales na Zemi.',
+        q: 'Jak velká část známých druhů rostlin a živočichů žije v Amazonii?',
+        o: [['Jen pár desítek druhů', 0, 'Mnohem víc! Amazonie je jedno z nejbohatších míst života.'],
+            ['Zhruba každý desátý známý druh na světě', 1, 'Ano! Vědci tu stále objevují nové druhy – žab, ryb, hmyzu i rostlin.'],
+            ['Žádné – je tam příliš mokro', 0, 'Právě teplo a vlhko život podporují.']],
+        gain: 'biodiverzita' },
+      { l: 'priroda', txt: 'Stromy nasávají vodu kořeny a listy ji odpařují do vzduchu. Nad pralesem tak vznikají „létající řeky“ – obrovské proudy vodní páry, které přinášejí déšť i do vzdálených oblastí Jižní Ameriky.',
+        q: 'Co se stane s deštěm, když se velká část pralesa vykácí?',
+        o: [['Bude pršet víc', 0, 'Naopak – bez stromů se do vzduchu odpaří méně vody.'],
+            ['Bude pršet méně – i na polích daleko od pralesa', 1, 'Ano. Prales je jako obří zavlažovač. Bez něj trpí suchem i farmáři, kteří prales kácejí.'],
+            ['Nic se nezmění', 0, 'Změní – les a déšť spolu úzce souvisí.']],
+        gain: 'letajici-reky' },
+      { l: 'veda', txt: 'Amazonii se říká „plíce planety“. Stromy při fotosyntéze berou ze vzduchu oxid uhličitý a ukládají uhlík do dřeva, listů a půdy.',
+        q: 'Co se stane s uhlíkem, když se prales vypálí?',
+        o: [['Uvolní se do vzduchu jako oxid uhličitý a přispěje k oteplování', 1, 'Přesně. Vědci upozorňují, že kyslík, který prales vyrobí, si z velké části sám spotřebuje. Důležitější je, kolik uhlíku drží – a ten se při požáru uvolní.'],
+            ['Úplně zmizí', 0, 'Uhlík nezmizí – změní se v plyn.'],
+            ['Promění se v kyslík', 0, 'Při hoření se kyslík naopak spotřebovává.']],
+        gain: 'uhlik-les' },
+      { l: 'historie', txt: 'Spoustu plodin z tropické Ameriky známe z kuchyně: kakao, maniok, ananas, kešu nebo para ořechy. Kakaovník, který dnes roste hlavně v Africe, pochází z Amazonie.',
+        q: 'Co to ukazuje?',
+        o: [['Rostliny cestují s lidmi a obchodem po celém světě', 1, 'Ano. Plodiny se po staletí šířily s lidmi – a mění kuchyně i krajinu na celém světě.'],
+            ['Že v Africe dřív nic nerostlo', 0, 'V Africe rostly a rostou tisíce vlastních rostlin.'],
+            ['Že prales je jen jedna velká zahrada', 0, 'Prales je divoký ekosystém – ale lidé z něj odedávna čerpají.']],
+        gain: 'puvod-rostlin' }
+    ],
+    link: { a: 'letajici-reky', b: 'uhlik-les', q: 'Jak prales pomáhá podnebí – v Jižní Americe i na celé Zemi?',
+      o: [['Vyrábí déšť a drží uhlík, který by jinak oteplil Zemi', 1], ['Vyrábí sníh', 0], ['Nijak, podnebí ovlivňuje jen slunce', 0]] },
+    links: [['biodiverzita', 'letajici-reky', 'Bohatý les = vlhký les'], ['letajici-reky', 'uhlik-les', 'Prales pomáhá podnebí dvakrát'], ['biodiverzita', 'puvod-rostlin', 'Z rozmanitosti pralesa pochází mnoho plodin']],
+    sum: ['V Amazonii žije zhruba každý desátý známý druh.', 'Prales si sám vyrábí déšť – „létající řeky“.', 'Les drží uhlík; když hoří, Země se víc otepluje.'] });
+
+  add({ id: 'yanomami', ch: 4, t: 'Lidé pralesa', place: 'Brazílie a Venezuela', lat: 2.5, lon: -64, k: 'SA', e: '🏹',
+    intro: 'V pralese žijí lidé tisíce let. Jsi na území Yanomamů, na pomezí Brazílie a Venezuely.',
+    steps: [
+      { l: 'lide', txt: 'Yanomamové patří k největším původním národům Amazonie. Žijí ve velkých kruhových společných obydlích a živí se lovem, rybolovem, sběrem a pěstováním na malých políčkách.',
+        q: 'Proč Yanomamové po pár letech mění místa, kde pěstují plodiny?',
+        o: [['Pralesní půda je chudá a musí si odpočinout', 1, 'Ano. Většina živin je v rostlinách, ne v půdě. Když se políčko nechá zarůst, les se obnoví.'],
+            ['Protože se jim nelíbí výhled', 0, 'Důvod je praktický – souvisí s půdou.'],
+            ['Protože jim plodiny sežerou opice', 0, 'Zvířata jsou problém, ale hlavním důvodem je půda.']],
+        gain: 'chuda-puda' },
+      { l: 'kultura', txt: 'Původní obyvatelé znají stovky užitečných a léčivých rostlin. I mnoho moderních léků má původ v rostlinách – například chinin proti malárii pochází z kůry chinovníku z And.',
+        q: 'Proč je důležité chránit znalosti původních národů?',
+        o: [['Jsou to tisíce let zkušeností s přírodou, které jinde nenajdeme', 1, 'Přesně. Když zmizí jazyk nebo kultura, zmizí s nimi i tyto znalosti.'],
+            ['Nejsou důležité, všechno je na internetu', 0, 'Spoustu znalostí o pralese zatím nikdo nezapsal – znají je jen lidé, kteří v něm žijí.'],
+            ['Jen kvůli turistům', 0, 'Nejde o turisty, ale o cenné vědění.']],
+        gain: 'tradicni-znalosti' },
+      { l: 'lide', txt: 'Na území Yanomamů se nelegálně těží zlato. Hledači zlata kácejí les, rozrývají břehy řek a používají rtuť, která otravuje vodu.',
+        q: 'Kdo na tom nejvíc tratí?',
+        o: [['Nikdo, zlato je pod zemí', 0, 'Těžba poškozuje řeky i les nad zemí.'],
+            ['Lidé a zvířata, kteří z řeky pijí a jedí ryby', 1, 'Ano. Rtuť se hromadí v rybách a škodí zdraví lidí, kteří je jedí. Hledači navíc přinášejí nemoci.'],
+            ['Jen hledači zlata', 0, 'Nejvíc tratí ti, kdo u řek žijí.']],
+        gain: 'nelegalni-tezba' },
+      { l: 'lide', type: 'volba', txt: 'Výzkumy ukazují, že na územích, kde mají původní obyvatelé zajištěná práva k půdě, se prales kácí méně.',
+        q: 'Jak bys prales chránil(a) ty?',
+        o: [['Uznat původním obyvatelům právo na jejich území', 1, 'Lidé, pro které je les domovem, ho chrání nejdéle.'],
+            ['Hlídat prales ze satelitů a zastavit nelegální těžbu', 1, 'Brazílie satelity opravdu používá – kontroly ale musí přijet i na místo.'],
+            ['Nekupovat výrobky z vykáceného pralesa', 1, 'I zákazníci daleko od pralesa mají vliv.']],
+        gain: 'prava-puvodnich' }
+    ],
+    link: { a: 'tradicni-znalosti', b: 'prava-puvodnich', q: 'Proč se les kácí méně tam, kde mají původní obyvatelé práva k půdě?',
+      o: [['Znají les a žijí v něm dlouhodobě – chrání ho jako svůj domov', 1], ['Protože tam nikdo nebydlí', 0], ['Protože tam neprší', 0]] },
+    links: [['chuda-puda', 'tradicni-znalosti', 'Umí hospodařit s chudou půdou'], ['tradicni-znalosti', 'prava-puvodnich', 'Kdo les zná, chrání ho'], ['nelegalni-tezba', 'prava-puvodnich', 'Práva k půdě brání vetřelcům']],
+    sum: ['Pralesní půda je chudá – živiny jsou v rostlinách.', 'Původní národy mají cenné znalosti o přírodě.', 'Kde mají práva k půdě, prales lépe přežívá.'] });
+
+  add({ id: 'soja', ch: 4, t: 'Hamburger a prales', place: 'Brazílie, Mato Grosso', lat: -12.6, lon: -55.7, k: 'SA', e: '🐄',
+    intro: 'Stojíš na okraji pralesa v brazilském státě Mato Grosso. Na jedné straně stromy, na druhé nekonečná pole a pastviny.',
+    steps: [
+      { l: 'ekonomika', txt: 'Brazílie patří k největším vývozcům hovězího masa a sóji na světě.',
+        q: 'Co je hlavní příčinou kácení Amazonie?',
+        o: [['Stavba nových měst', 0, 'Města rostou, ale zabírají jen malou část plochy.'],
+            ['Pastviny pro dobytek', 1, 'Ano. Většina vykácené plochy Amazonie se mění na pastviny. Další část na pole, hlavně sóji.'],
+            ['Těžba dřeva na nábytek', 0, 'Těžba dřeva je také problém, ale největší plochy se mění na pastviny.']],
+        gain: 'odlesnovani' },
+      { l: 'ekonomika', txt: 'Většinu sóji na světě lidé nesnědí přímo. Zpracuje se na krmivo pro kuřata, prasata a krávy – i v Evropě.',
+        q: 'Jak může kuřecí řízek v Česku souviset s pralesem?',
+        o: [['Nijak, kuřata jsou z Česka', 0, 'Kuře může být z Česka – ale čím bylo krmené?'],
+            ['Kuře mohlo jíst krmivo ze sóji z půdy, kde dřív rostl les', 1, 'Přesně. Cesta od pralesa na talíř vede přes krmivo. Proto se firmy i státy snaží sledovat, odkud sója pochází.'],
+            ['Kuřata žijí v pralese', 0, 'Chovná kuřata v pralese nežijí. Souvislost je v krmivu.']],
+        gain: 'krmivo' },
+      { l: 'veda', txt: 'Kácení se dá sledovat ze satelitů. Brazilský vědecký ústav INPE měří každý rok, kolik pralesa zmizelo. V letech 2004–2012 se kácení díky kontrolám a zákonům podařilo výrazně snížit.',
+        q: 'Co z toho plyne?',
+        o: [['Kácení se dá zbrzdit, když se lidé a státy rozhodnou', 1, 'Ano. Satelity, kontroly a zákony fungovaly. Později se kácení zase zrychlilo – ochrana potřebuje vytrvalost.'],
+            ['Satelity stromy zachraňují samy', 0, 'Satelity jen ukazují, kde se kácí. Zastavit to musí lidé.'],
+            ['Nic se nedá dělat', 0, 'Data ukazují opak – dá se.']],
+        gain: 'satelity' },
+      { l: 'kultura', type: 'volba', txt: 'Evropská unie přijala pravidla, podle kterých by se do EU neměly prodávat výrobky jako sója, hovězí, kakao nebo káva z nově odlesněné půdy.',
+        q: 'Co můžeš udělat ty?',
+        o: [['Jíst méně masa, hlavně hovězího', 1, 'Hovězí potřebuje nejvíc půdy i vody. Menší porce nebo bezmasý den pomáhají.'],
+            ['Ptát se, odkud jídlo pochází', 1, 'Otázky zákazníků nutí obchody i firmy původ hlídat.'],
+            ['Neplýtvat jídlem', 1, 'Vyhozené jídlo je vyhozená půda, voda – a kus lesa.']],
+        gain: 'zodpovedny-spotrebitel' }
+    ],
+    link: { a: 'krmivo', b: 'odlesnovani', q: 'Jak souvisí krmivo pro zvířata v Evropě s kácením Amazonie?',
+      o: [['Sója na krmivo se pěstuje i na půdě, kde dřív rostl prales', 1], ['Krmivo se vyrábí ze stromů', 0], ['Nesouvisí', 0]] },
+    links: [['odlesnovani', 'krmivo', 'Pole sóji na místě pralesa'], ['odlesnovani', 'satelity', 'Kácení je vidět z vesmíru'], ['krmivo', 'zodpovedny-spotrebitel', 'Řetěz od pole po talíř']],
+    sum: ['Nejvíc pralesa mizí kvůli pastvinám a sóji.', 'Sója z Brazílie krmí zvířata i v Evropě.', 'Satelity, zákony i zákazníci mohou kácení brzdit.'] });
+
+  /* ---------------- KAPITOLY 5–8: připravované výpravy (osnova) ---------------- */
   const stub = (id, ch, t, place, lat, lon, k, e, teaser) => add({ id, ch, t, place, lat, lon, k, e, stub: true, teaser });
-  stub('amazonie', 4, 'Amazonie – plíce i srdce planety', 'Brazílie, Amazonie', -3.4, -62, 'SA', '🦜', 'Největší deštný prales světa si sám vyrábí déšť a žije v něm zhruba každý desátý známý druh zvířat a rostlin.');
-  stub('yanomami', 4, 'Lidé pralesa', 'Brazílie a Venezuela', 2.5, -64, 'SA', '🏹', 'Původní obyvatelé pralesa znají tisíce rostlin. Jejich území patří k nejlépe zachovaným lesům.');
-  stub('soja', 4, 'Hamburger a prales', 'Brazílie, Mato Grosso', -12.6, -55.7, 'SA', '🐄', 'Hlavní příčinou kácení Amazonie jsou pastviny pro dobytek a pole sóji, která se používá i jako krmivo v Evropě.');
   stub('skvrna', 5, 'Odpadková skvrna v Tichém oceánu', 'Severní Tichý oceán', 32, -145, 'OC', '🧴', 'Není to ostrov z odpadků, ale „polévka“ drobných kousků plastu, kterou drží mořské proudy.');
   stub('bariera', 5, 'Velký bariérový útes', 'Austrálie', -18.3, 147.7, 'OC', '🐠', 'Největší stavba vytvořená živými organismy – a co se s ní děje, když se moře ohřívá.');
   stub('vltava', 5, 'Z Chýně až do Severního moře', 'Labe, Hamburk', 53.9, 8.7, 'EU', '♻️', 'Vltava teče do Labe a Labe do Severního moře. Kam doplave odpad, který skončí v řece?');

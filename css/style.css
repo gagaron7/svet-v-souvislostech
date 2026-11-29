@@ -146,6 +146,9 @@ p{line-height:1.5;margin:.4em 0 .7em}
 .map-stats b{color:var(--tx);font-size:16px}
 #graph-box{position:relative;height:min(52vh,460px);margin:10px 0;border-radius:18px;background:radial-gradient(circle at 50% 40%,#173a72,#0a1834);border:1px solid var(--line);overflow:hidden;touch-action:none}
 .graph{width:100%;height:100%;display:block}
+.graph-ctrl{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}
+.graph-ctrl .icon-btn{width:38px;height:38px;font-size:16px}
+@media (min-width:860px){#graph-box{height:min(60vh,560px)}}
 .edge{stroke:rgba(170,200,255,.35);stroke-width:2}
 .edge.cross{stroke:#ffcf4a;stroke-width:2.5;stroke-dasharray:7 5;opacity:.85}
 .edge.fresh{animation:drawin 1.2s ease-out}

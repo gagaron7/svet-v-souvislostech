@@ -71,6 +71,11 @@ window.Graph = (function () {
       gN.appendChild(g);
     }
     container.appendChild(svg);
+    const zc = document.createElement('div'); zc.className = 'graph-ctrl';
+    zc.innerHTML = '<button class="icon-btn" data-z="in" aria-label="Přiblížit mapu">＋</button><button class="icon-btn" data-z="out" aria-label="Oddálit mapu">－</button><button class="icon-btn" data-z="fit" aria-label="Celá mapa">⟲</button>';
+    container.appendChild(zc);
+    const vb0 = vb.slice();
+    zc.onclick = (e) => { const b = e.target.closest('[data-z]'); if (!b) return; if (b.dataset.z === 'fit') { vb = vb0.slice(); setVB(); } else zoomTo(vb.slice(), b.dataset.z === 'in' ? 0.7 : 1.4); };
 
     // posun / zoom / výběr
     const pts = new Map(); let st = null, pinch = null, moved = false;

@@ -26,7 +26,7 @@ window.Graph = (function () {
         const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, want = e.cross ? 190 : 120;
         const f = (d - want) * 0.04 * alpha; a.x += dx / d * f; a.y += dy / d * f; b.x -= dx / d * f; b.y -= dy / d * f;
       }
-      for (const n of nodes) { n.x *= 0.995; n.y *= 0.995; }
+      for (const n of nodes) { const ci = chs.indexOf(n.ch), ang = (ci / Math.max(1, chs.length)) * Math.PI * 2 - Math.PI / 2, R = chs.length > 1 ? 120 + chs.length * 40 : 0; n.x += (Math.cos(ang) * R - n.x) * 0.03 * alpha; n.y += (Math.sin(ang) * R - n.y) * 0.03 * alpha; }
     }
     // rozstrčení překryvů (kolize)
     for (let it = 0; it < 60; it++) for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {

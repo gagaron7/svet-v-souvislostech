@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Svět v souvislostech: Výprava</title>
+<meta name="description" content="Výuková hra pro předmět Svět v souvislostech – objevuj Zemi a propojuj, co spolu souvisí.">
+<meta name="theme-color" content="#0b1a33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Výprava">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <button class="brand" id="btn-home" aria-label="Glóbus"><span class="brand-globe">🌍</span><span class="brand-t"><b>Svět v souvislostech</b><small>Výprava</small></span></button>
+    <div class="top-r">
+      <button id="rank-chip" class="chip rank-chip" aria-label="Profil"><span id="rank-e">🎒</span><span id="rank-n">Nováček</span><span class="xp" id="xp-n">0 b.</span></button>
+      <button id="btn-mute" class="icon-btn" aria-label="Zvuk">🔊</button>
+      <button id="btn-fs" class="icon-btn" aria-label="Celá obrazovka">⛶</button>
+    </div>
+  </header>
+
+  <main id="stage">
+    <div id="globe-wrap">
+      <canvas id="globe"></canvas>
+      <div id="markers"></div>
+      <div id="country-tip" class="hidden"></div>
+      <div class="globe-ctrl">
+        <button id="zoom-in" class="icon-btn" aria-label="Přiblížit">＋</button>
+        <button id="zoom-out" class="icon-btn" aria-label="Oddálit">－</button>
+        <button id="zoom-home" class="icon-btn" aria-label="Celá Země">⟲</button>
+      </div>
+      <div id="globe-hint" class="hidden">👆 Táhni a otáčej Zemí · roztažením prstů přibliž</div>
+    </div>
+    <div id="continents" class="scroller" aria-label="Kontinenty"></div>
+    <aside id="panel" class="hidden" aria-live="polite">
+      <div class="panel-head"><h2 id="panel-title"></h2><button class="icon-btn" id="panel-close" aria-label="Zavřít">✕</button></div>
+      <div id="panel-body"></div>
+    </aside>
+  </main>
+
+  <nav id="nav">
+    <button data-tab="globe" class="active"><span>🌍</span>Glóbus</button>
+    <button data-tab="chapters"><span>🗂️</span>Kapitoly</button>
+    <button data-tab="map"><span>🕸️</span>Souvislosti<i id="nav-badge" class="hidden"></i></button>
+    <button data-tab="profile"><span>🎒</span>Profil</button>
+  </nav>
+</div>
+
+<div id="sheet" class="hidden"></div>
+<div id="modal" class="hidden"></div>
+<div id="toasts"></div>
+
+<script src="js/vendor/d3-array.min.js"></script>
+<script src="js/vendor/d3-geo.min.js"></script>
+<script src="js/vendor/topojson-client.min.js"></script>
+<script src="js/vendor/qrcode.js"></script>
+<script src="data/world.js"></script>
+<script src="js/content.js"></script>
+<script src="js/store.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/globe.js"></script>
+<script src="js/graph.js"></script>
+<script src="js/cert.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

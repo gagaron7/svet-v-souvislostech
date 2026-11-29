@@ -147,7 +147,7 @@ window.Globe = (function () {
     const from = [-rot[0], -rot[1]], to = [lon, lat];
     const gi = d3.geoInterpolate(from, to);
     anim = { t0: performance.now(), dur: dur || 1100, ri: (e) => { const p = gi(e); return [-p[0], -p[1]]; }, z0: zoom, z1: z == null ? zoom : z };
-    vel = [0, 0]; lastInteract = performance.now(); autoSpin = false;
+    vel = [0, 0]; lastInteract = performance.now(); autoSpin = false; hideTip();
   }
   function setZoom(z) { zoom = Math.max(ZMIN, Math.min(ZMAX, z)); dirty = true; lastInteract = performance.now(); }
 
@@ -173,6 +173,7 @@ window.Globe = (function () {
       if (!start) return;
       if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 7) moved = true;
       if (!moved) return;
+      hideTip();
       const k = 180 / Math.PI / (baseR * zoom);
       const dx = (e.clientX - prev.x) * k, dy = (e.clientY - prev.y) * k;
       rot[0] += dx; rot[1] = clampLat(rot[1] - dy);

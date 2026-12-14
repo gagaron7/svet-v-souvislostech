@@ -51,6 +51,7 @@
     const app = U.el('<div class="sv-app"><div id="globe-wrap" class="gw"><canvas></canvas><div class="g-markers" id="markers"></div><div class="g-tip hidden" id="country-tip"></div><div class="g-ctrl">' + '<button class="sv-iconbtn" data-g="in" aria-label="Přiblížit">' + ic('plus', 20) + '</button><button class="sv-iconbtn" data-g="out" aria-label="Oddálit">' + ic('minus', 20) + '</button><button class="sv-iconbtn" data-g="home" aria-label="Celá Země">' + ic('target', 20) + '</button></div></div><div class="hudw"></div><div class="nora-bar"><div class="nb-say"></div><div class="nb-act"></div></div><div class="net" hidden></div></div>');
     document.body.innerHTML = ''; document.body.appendChild(app);
     noraBox = $('.nb-say', app);
+    noraBox.addEventListener('click', (e) => { if (e.target.closest('.sv-avatar')) $('.nora-bar').classList.toggle('is-min'); });
     dock = U.dock({ items: [{ id: 'globe', icon: 'globe', label: 'Glóbus' }, { id: 'ch', icon: 'atlas', label: 'Kapitoly' }, { id: 'net', icon: 'network', label: 'Síť' }, { id: 'me', icon: 'profile', label: 'Profil' }], active: 'globe', onSelect: tab });
     app.appendChild(dock.el);
     window.Globe.init({ wrap: $('#globe-wrap'), mode: TMA ? 'tma' : 'svet', onMarker: onMarker });
@@ -68,7 +69,7 @@
   }
   function say(text, act, opt) {
     opt = opt || {};
-    $('.nora-bar').classList.add('is-on');
+    $('.nora-bar').classList.add('is-on'); $('.nora-bar').classList.remove('is-min');
     const n = U.narrator.say(noraBox, { name: opt.zk ? 'Zkratka' : 'Nora', glyph: opt.zk ? 'Z' : 'N', text: G.tx(text), accent: opt.zk ? '#8b97a0' : 'var(--sv-ember)', speed: 16 });
     $('.nb-act').innerHTML = act ? U.btn({ label: act.label, icon: act.icon || 'next', kind: act.kind || 'ember', small: true, cls: 'nb-go' }) : '';
     if (act) $('.nb-go').onclick = () => { n.skip(); act.fn(); };
@@ -83,9 +84,10 @@
       const ch = CH[i];
       for (const m of ch.missions.map(byId)) {
         const locked = m.final && !finalOpen(ch);
-        list.push({ id: m.id, label: m.t, color: ch.color, icon: ic(m.icon || U.lensIcon(m.lens), 18), lon: m.lon, lat: m.lat, cls: (S.done[m.id] ? 'done' : locked ? 'locked' : 'avail') + (S.deep[m.id] ? ' deep' : '') + (ch !== curChapter() ? ' past' : '') });
+        const dot = ch !== curChapter() && S.done[m.id];
+        list.push({ id: m.id, label: m.t, color: ch.color, icon: dot ? '' : ic(m.icon || U.lensIcon(m.lens), 18), lon: m.lon, lat: m.lat, small: dot, cls: dot ? 'dot' + (S.deep[m.id] ? ' deep' : '') : (S.done[m.id] ? 'done' : locked ? 'locked' : 'avail') + (S.deep[m.id] ? ' deep' : '') });
       }
-      if (ch.xr.length) list.push({ id: 'xr:' + ch.id, label: 'Křižovatka – kapitola ' + ch.id, color: 'var(--sv-sand)', icon: ic('network', 18), lon: ch.lon, lat: ch.lat, cls: 'xr ' + (S.xr[ch.id] ? 'done' : xrOpen(ch) ? 'avail' : 'locked') + (ch !== curChapter() ? ' past' : '') });
+      if (ch.xr.length && !(ch !== curChapter() && S.xr[ch.id])) list.push({ id: 'xr:' + ch.id, label: 'Křižovatka – kapitola ' + ch.id, color: 'var(--sv-sand)', icon: ic('network', 18), lon: ch.lon, lat: ch.lat, cls: 'xr ' + (S.xr[ch.id] ? 'done' : xrOpen(ch) ? 'avail' : 'locked') });
     }
     list.push({ id: 'home', label: 'Chýně – Stanice Atlas', color: 'var(--sv-ember)', icon: ic('compass', 14), lon: HOME[0], lat: HOME[1], small: true, cls: 'home' });
     window.Globe.setMarkers(list);
@@ -107,7 +109,7 @@
     return out;
   }
   const amb = () => Math.min(0.9, 0.06 + (Object.keys(S.done).length / MS.length) * 0.8);
-  function lightMission(m, instant) { window.Globe.lightUp({ id: m.id, lon: m.lon, lat: m.lat, radius: (m.light && m.light.r) || 10, countries: (m.light && m.light.countries) || [], ambient: amb(), dur: instant ? 1 : undefined, flash: !instant }); }
+  function lightMission(m, instant) { window.Globe.lightUp({ id: m.id, lon: m.lon, lat: m.lat, radius: (m.light && m.light.r) || 10, countries: (m.light && m.light.countries) || [], oceans: (m.light && m.light.oceans) || [], ambient: amb(), dur: instant ? 1 : undefined, flash: !instant }); }
   function lightChapter(ch, instant) { window.Globe.lightUp({ id: 'ch' + ch.id, lon: ch.lon, lat: ch.lat, radius: 26, continents: ch.light.continents, oceans: ch.light.oceans, ambient: amb(), dur: instant ? 1 : undefined, flash: !instant }); }
   function rebuildLights() {
     window.Globe.resetLights(); window.Globe.setStation({ lon: HOME[0], lat: HOME[1], radius: 3.5 });
@@ -157,6 +159,7 @@
   }
   async function start(m, opts, from) {
     hush();
+    if (TMA && !S.done[m.id] && !m.final) window.Globe.lightUp({ id: 'sig:' + m.id, lon: m.lon, lat: m.lat, radius: 5, flash: false });   // signál: místo mise slabě zasvítí
     const lens = C.LENSES[m.lens];
     if (!opts.deepOnly) await U.scene.mission({ title: m.t, eyebrow: (m.final ? 'Finále' : 'Mise') + ' · ' + lens.n, sub: m.place, icon: m.icon || lens.icon, color: chOf(m).color, from, auto: 1800 });
     else await U.scene.mission({ title: 'Hloubkový vrt', eyebrow: 'Výzva navíc', sub: m.t, icon: 'peak', color: 'var(--sv-sand)', from, auto: 1500 });
@@ -288,7 +291,7 @@
       const open = ch.id <= S.unlocked;
       h += '<section class="chs-c' + (open ? '' : ' is-locked') + '" style="--c:' + ch.color + '"><header><span class="chs-n sv-num">' + ch.id + '</span><div><b class="sv-title">' + esc(ch.t) + '</b><span class="sv-note">' + esc(ch.sub) + '</span></div>' + (chDone(ch) ? '<span class="sv-chip sv-chip--moss">' + ic('check', 14) + 'hotovo</span>' : open ? '' : '<span class="sv-chip">' + ic('lock', 14) + 'kód</span>') + '</header>';
       if (open) {
-        h += '<div class="chs-m">' + ch.missions.map(byId).map((m) => U.missionCard({ id: m.id, title: m.t, lens: m.lens, icon: m.icon, state: S.done[m.id] ? 'done' : m.final && !finalOpen(ch) ? 'locked' : 'open', progress: S.prog[m.id] ? Math.round((S.prog[m.id] / m.steps.length) * 100) : 0, steps: m.steps.length, lights: S.done[m.id] ? (S.deep[m.id] ? 3 : 2) : 0 })).join('') +
+        h += '<div class="chs-m">' + ch.missions.map(byId).map((m) => U.missionCard({ id: m.id, title: m.t, lens: m.lens, icon: m.icon, state: S.done[m.id] ? 'done' : m.final && !finalOpen(ch) ? 'locked' : 'open', progress: S.prog[m.id] ? Math.round((S.prog[m.id] / m.steps.length) * 100) : 0, steps: m.steps.length, lights: S.done[m.id] ? 3 : 0 })).join('') +
           U.missionCard({ id: 'xr:' + ch.id, title: 'Křižovatka', lens: 'ekonomika', icon: 'network', state: S.xr[ch.id] ? 'done' : xrOpen(ch) ? 'open' : 'locked', steps: ch.xr.length, lights: S.xr[ch.id] ? 3 : 0 }) +
           '<button class="sv-btn sv-btn--soft sv-btn--sm chs-br" data-br="' + ch.id + '">' + ic('people', 18) + '<span>Brífink: ' + esc(ch.brief.t) + '</span></button></div>';
       }
@@ -320,7 +323,8 @@
     for (const ch of CH) for (const id of ch.xr.flatMap((p) => [p[0], p[1]])) if (S.concepts[id] && !nodes.find((n) => n.id === id)) { const c = C.CONCEPTS[id]; nodes.push({ id, n: c.n, l: c.l, ch: ch.id }); }
     for (const ch of CH) if (S.xr[ch.id]) ch.xr.forEach((p) => { if (S.concepts[p[0]] && S.concepts[p[1]]) edges.push({ a: p[0], b: p[1], cross: true }); });
     net.innerHTML = '<div class="net-h"><div><span class="sv-eyebrow">Tvoje síť</span><b class="sv-title">' + nodes.length + ' pojmů · ' + edges.filter((e) => e.cross).length + ' dálkových spojnic</b></div></div><div class="net-g"></div><div class="net-d" hidden></div>';
-    window.Graph.render($('.net-g', net), { nodes, edges }, (id) => {
+    const lastCh = Math.max(1, ...nodes.map((n) => n.ch));
+    window.Graph.render($('.net-g', net), { nodes, edges, focus: nodes.filter((n) => n.ch === lastCh).map((n) => n.id) }, (id) => {
       const d = $('.net-d', net); if (!id) { d.hidden = true; return; }
       const c = C.CONCEPTS[id], l = C.LENSES[c.l]; const links = CH.flatMap((ch) => ch.xr.filter((p) => S.xr[ch.id] && (p[0] === id || p[1] === id)).map((p) => p[2]));
       d.hidden = false; d.innerHTML = '<span class="sv-chip" style="color:' + l.c + '">' + ic(l.icon, 14) + esc(l.n) + '</span><b class="sv-title">' + esc(c.n) + '</b><p class="sv-body">' + esc(c.d) + '</p>' + links.map((t) => '<p class="sv-note">' + ic('thread', 14) + esc(t) + '</p>').join('');

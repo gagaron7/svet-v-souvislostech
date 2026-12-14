@@ -50,7 +50,7 @@ SVV.mission({
 
 SVV.mission({
   id: 'kobalt', ch: 6, t: 'Co je uvnitř mobilu', place: 'Kolwezi · Čína · Chýně', lat: -10.72, lon: 25.47, lens: 'lide', icon: 'people',
-  light: { countries: ['Demokratická republika Kongo', 'Čína', 'Indonésie'], r: 12 },
+  light: { countries: ['DR Kongo', 'Čína', 'Indonésie'], r: 12 },
   nora: 'Každý mobil je z dětské práce. Kobalt přece těží děti.',
   zk: 'Mobil = vina. Hotovo.',
   steps: [

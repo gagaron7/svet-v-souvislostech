@@ -50,7 +50,7 @@ SVV.mission({
 
 SVV.mission({
   id: 'emise', ch: 3, t: 'Kdo za to může?', place: 'Čína · USA · Indie · Česko', lat: 35.0, lon: 103.0, lens: 'ekonomika', icon: 'bars',
-  light: { countries: ['Čína', 'Spojené státy americké', 'Indie', 'Česko'], r: 14 },
+  light: { countries: ['Čína', 'Spojené státy', 'Indie', 'Česko'], r: 14 },
   nora: 'Kdo vypouští nejvíc? To je přece jasné, jedno číslo a hotovo.',
   zk: 'Viník: jeden. Hotovo.',
   steps: [
@@ -67,7 +67,7 @@ SVV.mission({
 
 SVV.mission({
   id: 'maledivy', ch: 3, t: 'Maledivy: mýtus nebo fakt?', place: 'Maledivy · Indický oceán', lat: 3.2, lon: 73.2, lens: 'priroda', icon: 'water',
-  light: { countries: ['Maledivy', 'Indie', 'Srí Lanka'], r: 12, oceans: ['Indický oceán'] },
+  light: { countries: ['Indie', 'Srí Lanka'], r: 12, oceans: ['Indický oceán'] },
   nora: 'Maledivy do roku 2100 prostě zmizí pod vodou. Tak to píšou všude.',
   zk: 'Ostrovy zmizí. Konec příběhu.',
   steps: [

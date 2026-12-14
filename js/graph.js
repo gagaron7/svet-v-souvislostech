@@ -75,6 +75,13 @@ window.Graph = (function () {
     zc.innerHTML = window.UI.iconBtn({ icon: 'plus', label: 'Přiblížit síť' }).replace('<button', '<button data-z="in"') + window.UI.iconBtn({ icon: 'minus', label: 'Oddálit síť' }).replace('<button', '<button data-z="out"') + window.UI.iconBtn({ icon: 'target', label: 'Celá síť' }).replace('<button', '<button data-z="fit"');
     container.appendChild(zc);
     const vb0 = vb.slice();
+    if (data.focus && data.focus.length > 2 && data.focus.length < nodes.length) {   // začni přiblížený na poslední kapitolu
+      const f = nodes.filter((n) => data.focus.includes(n.id));
+      let a = Infinity, b2 = Infinity, c = -Infinity, d = -Infinity; f.forEach((n) => { a = Math.min(a, n.x); b2 = Math.min(b2, n.y); c = Math.max(c, n.x); d = Math.max(d, n.y); });
+      const r = container.getBoundingClientRect(), asp = (r.width || 1) / (r.height || 1);
+      let w = c - a + 200, h = d - b2 + 200; if (w / h < asp) w = h * asp; else h = w / asp;
+      vb = [(a + c) / 2 - w / 2, (b2 + d) / 2 - h / 2, w, h]; setVB();
+    }
     zc.onclick = (e) => { const b = e.target.closest('[data-z]'); if (!b) return; if (b.dataset.z === 'fit') { vb = vb0.slice(); setVB(); } else zoomTo(vb.slice(), b.dataset.z === 'in' ? 0.7 : 1.4); };
 
     // posun / zoom / výběr

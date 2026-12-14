@@ -34,7 +34,7 @@ SVV.concepts([
 
 SVV.mission({
   id: 'lagos', ch: 7, t: 'Megaměsto Lagos', place: 'Lagos · Nigérie', lat: 6.52, lon: 3.38, lens: 'lide', icon: 'city',
-  light: { countries: ['Nigérie', 'Egypt', 'Demokratická republika Kongo'], r: 12 },
+  light: { countries: ['Nigérie', 'Egypt', 'DR Kongo'], r: 12 },
   nora: 'Lagos je největší město Afriky a většina lidí žije v megaměstech. To aspoň vím.',
   zk: 'Město = peníze. Hotovo.',
   steps: [
@@ -52,7 +52,7 @@ SVV.mission({
 
 SVV.mission({
   id: 'migrace', ch: 7, t: 'Češi v Americe', place: 'Praha · Texas · Chýně', lat: 31.8, lon: -97.1, lens: 'historie', icon: 'history',
-  light: { countries: ['Spojené státy americké', 'Česko'], r: 12 },
+  light: { countries: ['Spojené státy', 'Česko'], r: 12 },
   nora: 'Češi nikdy neemigrovali. U nás se jen přistěhovávají cizinci.',
   steps: [
     { k: 'volba', l: 'historie', txt: 'Z Čech a Moravy odešlo do USA do roku 1914 asi 350 000 lidí. V Texasu se první Češi usazují od 50. let 19. století.', easy: 'Proč odcházeli Češi v 19. století do Ameriky?', q: 'Co bylo hlavním důvodem odchodu Čechů do Texasu?', o: [['Víc důvodů najednou: levná půda, branná povinnost a politické a náboženské tlaky.', 1, 'Ano. Lidi táhla půda a vytlačovaly tlaky doma. Jediná příčina to nebyla.'], ['Jen peníze.', 0, 'Peníze a půda hrály roli, ale ne samy. Šlo i o brannou povinnost a tlaky doma.'], ['Turistika.', 0, 'Šlo o stěhování natrvalo, ne o cestování.']], h: ['Co potřebuje farmář?', 'Půdu. A co ho vytlačilo z domova?', 'Více důvodů najednou.'], gain: 'cesi-texas' },

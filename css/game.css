@@ -24,6 +24,12 @@ body.sv-game { touch-action:none; }
 .marker.locked::before { content:""; position:absolute; left:-22px; top:-22px; width:44px; height:44px; }
 .marker.past:not(.avail) .mk-in { transform:scale(.72); opacity:.85; }
 .marker.xr .mk-in { border-radius:16px 16px 16px 5px; }
+.marker.dot .mk-in { left:-7px; top:-7px; width:14px; height:14px; background:var(--c); box-shadow:0 0 0 2px rgba(244,236,218,.7), 0 0 16px var(--c); }
+.marker.dot.deep .mk-in { box-shadow:0 0 0 2px var(--sv-sand), 0 0 16px var(--c); }
+.marker.dot::before { content:""; position:absolute; left:-20px; top:-20px; width:40px; height:40px; }
+.nora-bar .sv-avatar { cursor:pointer; }
+.nora-bar.is-min .sv-bubble, .nora-bar.is-min .nb-act { display:none; }
+.nora-bar.is-min { width:auto; }
 .marker.home .mk-in { left:-11px; top:-11px; width:22px; height:22px; background:var(--sv-ember); color:#2a0f06; box-shadow:0 0 0 3px rgba(255,123,79,.3), 0 0 22px var(--sv-ember); }
 .marker.home .mk-in .sv-ic { width:14px; height:14px; --ic-node:#2a0f06; }
 .marker.mk-try .mk-in { left:-14px; top:-28px; width:28px; height:28px; background:transparent; box-shadow:none; color:var(--sv-paper); filter:drop-shadow(0 2px 4px rgba(0,0,0,.8)); }
@@ -39,7 +45,7 @@ body.sv-game { touch-action:none; }
 .nb-act { display:flex; justify-content:flex-end; }
 .nb-act:empty { display:none; }
 .is-playing .nora-bar, .is-net .nora-bar { opacity:0; pointer-events:none; }
-.is-playing .sv-dock, .is-playing .g-ctrl { opacity:0; pointer-events:none; }
+.is-playing .sv-dock, .is-playing .g-ctrl, .is-net .g-ctrl { opacity:0; pointer-events:none; }
 .sv-dock { transition:opacity .3s; }
 
 /* přehrávač mise */
@@ -51,7 +57,7 @@ body.sv-game { touch-action:none; }
 .is-peek .gw { bottom:26%; }
 .pl-top { flex:none; display:flex; align-items:center; gap:12px; padding:16px 16px 10px 22px; }
 .pl-ttl { flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; }
-.pl-ttl b { font:500 19px/1.2 var(--sv-serif); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pl-ttl b { font:500 19px/1.2 var(--sv-serif); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .pl-dots { display:flex; align-items:center; }
 .pl-dots i { width:9px; height:9px; border-radius:50%; background:var(--sv-paper-4); transition:background .3s, box-shadow .3s; }
 .pl-dots i.on { background:var(--c); }
@@ -248,7 +254,7 @@ form.shake { animation:st-shake .4s; }
 .cert-img { width:100%; border-radius:18px; margin-bottom:14px; box-shadow:0 20px 50px -20px rgba(0,0,0,.8); }
 
 /* síť */
-.net { position:absolute; inset:0; z-index:12; background:radial-gradient(90% 70% at 50% 40%, rgba(13,24,34,.9), rgba(5,9,13,.97)); display:flex; flex-direction:column; animation:net-in .5s var(--sv-ease); }
+.net { position:absolute; inset:0; z-index:12; background:radial-gradient(90% 70% at 50% 40%, rgba(13,24,34,.95), rgba(5,9,13,.985)); display:flex; flex-direction:column; animation:net-in .5s var(--sv-ease); }
 @keyframes net-in { from { opacity:0; } }
 .net-h { padding:calc(var(--sv-st) + 78px) 22px 4px; }
 .net-h > div { display:flex; flex-direction:column; gap:6px; }

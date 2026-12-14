@@ -113,7 +113,7 @@ window.UI = (function () {
   function missionCard(m) {
     const st = m.state || 'open';
     const end = st === 'locked' ? ic('lock', 20) : st === 'done' ? ic('check', 22) : ic('next', 20);
-    return '<button class="sv-mcard is-' + st + '" data-m="' + esc(m.id) + '" style="--lens:' + lensVar(m.lens) + ';--p:' + (st === 'done' ? 100 : (m.progress || 0)) + '"' + (st === 'locked' ? ' aria-disabled="true"' : '') + '><span class="sv-mcard__glyph">' + ic(m.icon || lensIcon(m.lens), 26) + '</span><span class="sv-mcard__txt"><b>' + esc(m.title) + '</b><span class="sv-mcard__meta">' + (m.minutes ? '<span>' + ic('timer', 14) + m.minutes + ' min</span>' : '') + (m.steps ? '<span>' + ic('thread', 14) + m.steps + ' souvislostí</span>' : '') + (st === 'done' ? lights(m.lights || 0) : '') + '</span></span><span class="sv-mcard__end">' + end + '</span></button>';
+    return '<button class="sv-mcard is-' + st + '" data-m="' + esc(m.id) + '" style="--lens:' + lensVar(m.lens) + ';--p:' + (st === 'done' ? 100 : (m.progress || 0)) + '"' + (st === 'locked' ? ' aria-disabled="true"' : '') + '><span class="sv-mcard__glyph">' + ic(m.icon || lensIcon(m.lens), 26) + '</span><span class="sv-mcard__txt"><b>' + esc(m.title) + '</b><span class="sv-mcard__meta">' + (m.minutes ? '<span>' + ic('timer', 14) + m.minutes + ' min</span>' : '') + (m.steps ? '<span>' + ic('thread', 14) + m.steps + (m.steps >= 2 && m.steps <= 4 ? ' souvislosti' : ' souvislostí') + '</span>' : '') + (st === 'done' ? lights(m.lights || 0) : '') + '</span></span><span class="sv-mcard__end">' + end + '</span></button>';
   }
 
   /* ---------- vypravěč ---------- */

@@ -277,7 +277,7 @@ form.shake { animation:st-shake .4s; }
 
 @media (max-width:520px) {
   .sv-hud__name b { font-size:15px; }
-  .sv-hud__name .sv-eyebrow { max-width:50vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .sv-hud__name .sv-eyebrow { max-width:62vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .sv-rank__txt { display:none; }
   .sv-hud__right .sv-iconbtn#b-fs { display:none; }
   .g-ctrl { top:auto; bottom:calc(var(--sv-sb) + 86px); transform:none; }

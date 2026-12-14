@@ -35,7 +35,10 @@
   const finalOpen = (ch) => doneCount(ch) >= stations(ch).length;
   const chDone = (ch) => doneCount(ch) === stations(ch).length && S.xr[ch.id] && (!finalOf(ch) || S.done[finalOf(ch).id]);
   const lights = () => Object.keys(S.concepts).length + Object.keys(S.xr).length * 3 + Object.keys(S.deep).length;
-  function rank() { const p = lights(); let r = C.RANKS[0], nx = null; for (const x of C.RANKS) { if (p >= x[0]) r = x; else { nx = x; break; } } return { name: r[1], icon: r[2], pct: nx ? Math.round(((p - r[0]) / (nx[0] - r[0])) * 100) : 100, points: p + ' světel', next: nx }; }
+  const RANK_F = { 'Stážista': 'Stážistka', 'Analytik': 'Analytička', 'Terénní analytik': 'Terénní analytička', 'Koordinátor': 'Koordinátorka', 'Kartograf souvislostí': 'Kartografka souvislostí' };
+  const rankName = (n) => (S && S.gender === 'f' && RANK_F[n]) || n;
+  const svetel = (p) => p + (p === 1 ? ' světlo' : p >= 2 && p <= 4 ? ' světla' : ' světel');
+  function rank() { const p = lights(); let r = C.RANKS[0], nx = null; for (const x of C.RANKS) { if (p >= x[0]) r = x; else { nx = x; break; } } return { name: rankName(r[1]), icon: r[2], pct: nx ? Math.round(((p - r[0]) / (nx[0] - r[0])) * 100) : 100, points: svetel(p), next: nx }; }
   function curChapter() { for (let i = 0; i < S.unlocked; i++) if (!chDone(CH[i])) return CH[i]; return CH[Math.min(S.unlocked, CH.length) - 1]; }
   function myConcepts(n) { const ids = Object.keys(S.concepts); const xr = CH.flatMap((c) => c.xr.flatMap((p) => [p[0], p[1]])).filter((id) => S.concepts[id]); return [...new Set(xr.concat(ids))].slice(0, n).map((id) => C.CONCEPTS[id]); }
   function hashCode(s) { let x = 2166136261; for (const c of s) { x ^= c.charCodeAt(0); x = Math.imul(x, 16777619) >>> 0; } return x.toString(36); }
@@ -211,7 +214,7 @@
   }
 
   /* ---------- brífink a kódy ---------- */
-  const ROLES = [['Zpravodaj', 'shrne mapu kapitoly'], ['Skeptik', 'hledá, co by mohla být polopravda'], ['Obhájce', 'hájí jedno stanovisko'], ['Cestář', 'sleduje cestu věci po světě na glóbu']];
+  const ROLES = [['Zpravodaj/ka', 'shrne mapu kapitoly'], ['Skeptik/čka', 'hledá, co by mohla být polopravda'], ['Obhájce/kyně', 'hájí jedno stanovisko'], ['Cestář/ka', 'sleduje cestu věci po světě na glóbu']];
   function brief(ch) {
     const node = U.el('<div class="br"><p class="sv-body">Brífink je ve třídě se skutečným vedoucím výpravy. Ve dvojicích nebo čtveřicích si rozdělte role:</p><div class="br-roles">' + ROLES.map((r) => '<div><b>' + r[0] + '</b><span>' + r[1] + '</span></div>').join('') + '</div><div class="sv-eyebrow">Otázky</div><ol class="br-q">' + ch.brief.q.map((q) => '<li>' + esc(q) + '</li>').join('') + '</ol><p class="sv-note">Na konci vyberte tři nejdůležitější souvislosti kapitoly.</p>' + (ch.id < CH.length ? '<div class="sv-eyebrow">Kód od vedoucího výpravy</div>' + codeForm() : '') + '</div>');
     U.sheet.open({ eyebrow: 'Brífink · Kapitola ' + ch.id, title: ch.brief.t, node, snap: 'full', onClose: () => guide() });
@@ -333,7 +336,7 @@
   function profile() {
     const r = rank();
     const total = MS.length, done = Object.keys(S.done).length;
-    const node = U.el('<div class="pf"><div class="pf-top"><div class="pf-av" style="--p:' + r.pct + '">' + ic(C.AVATARS[S.avatar] || 'compass', 34) + '</div><div><b class="sv-title">' + esc(S.name || 'Stážista') + '</b><span class="sv-note">' + esc(r.name) + ' · ' + r.points + (r.next ? ' · další role: ' + esc(r.next[1]) + ' od ' + r.next[0] : '') + '</span></div></div>' +
+    const node = U.el('<div class="pf"><div class="pf-top"><div class="pf-av" style="--p:' + r.pct + '">' + ic(C.AVATARS[S.avatar] || 'compass', 34) + '</div><div><b class="sv-title">' + esc(S.name || 'Stážista') + '</b><span class="sv-note">' + esc(r.name) + ' · ' + r.points + (r.next ? ' · další role: ' + esc(rankName(r.next[1])) + ' od ' + svetel(r.next[0]) : '') + '</span></div></div>' +
       '<div class="pf-st"><div><b class="sv-num">' + done + '</b><span>z ' + total + ' míst</span></div><div><b class="sv-num">' + Object.keys(S.concepts).length + '</b><span>pojmů</span></div><div><b class="sv-num">' + Object.keys(S.xr).length + '</b><span>Křižovatek</span></div><div><b class="sv-num">' + Object.keys(S.deep).length + '</b><span>vrtů</span></div></div>' +
       (S.finale ? '<div class="pf-cert">' + U.btn({ label: 'Certifikát', icon: 'medal', kind: 'ember', cls: 'b-cert' }) + '</div>' : '<p class="sv-note">Certifikát se odemkne po finále v kapitole 8.</p>') +
       '<div class="sv-eyebrow">Obtížnost</div><div class="pf-lv"></div>' +
@@ -364,7 +367,7 @@
   }
   function cert() {
     const done = MS.filter((m) => S.done[m.id] && !m.final);
-    const c = window.Cert.make({ name: S.name || 'Stážista', rank: rank().name, places: done.length, concepts: Object.keys(S.concepts).length, links: Object.keys(S.xr).length, deep: Object.keys(S.deep).length, points: done.map((m) => [m.lon, m.lat, chOf(m).color]), arcs: arcs().map((a) => ({ from: a.from, to: a.to, gold: a.gold })), date: new Date().toLocaleDateString('cs-CZ'), school: 'ZŠ VIDA Chýně · Svět v souvislostech', line: CH[CH.length - 1].nora.end });
+    const c = window.Cert.make({ name: S.name || rankName('Stážista'), rank: rank().name, places: done.length, concepts: Object.keys(S.concepts).length, links: Object.keys(S.xr).length, deep: Object.keys(S.deep).length, points: done.map((m) => [m.lon, m.lat, chOf(m).color]), arcs: arcs().map((a) => ({ from: a.from, to: a.to, gold: a.gold })), date: new Date().toLocaleDateString('cs-CZ'), school: 'ZŠ VIDA Chýně · Svět v souvislostech', line: CH[CH.length - 1].nora.end });
     const url = c.toDataURL('image/png');
     U.sheet.open({ eyebrow: 'Certifikát', title: 'Kartograf souvislostí', html: '<img class="cert-img" src="' + url + '" alt="Certifikát"><div class="row">' + '<a class="sv-btn sv-btn--ember" download="certifikat-svet-v-souvislostech.png" href="' + url + '">' + ic('next', 18) + '<span>Stáhnout PNG</span></a><button class="sv-btn sv-btn--soft" onclick="print()">' + ic('atlas', 18) + '<span>Vytisknout</span></button></div>', snap: 'full' });
   }
@@ -374,8 +377,8 @@
     return new Promise((res) => {
       const s = U.el('<div class="sv story is-intro"><div class="story-in"><div class="story-n"></div>' + U.btn({ label: 'Pokračovat', icon: 'next', kind: 'ember', cls: 'story-go' }) + '<button class="sv-btn sv-btn--ghost sv-btn--sm story-skip">Přeskočit úvod</button></div></div>');
       document.body.appendChild(s); requestAnimationFrame(() => s.classList.add('is-in'));
-      const T = TMA ? ['Slyšíš mě? Dobře. Já jsem Nora. Mám noční směnu a ty sis vybral' + G.tx('{a}') + ' nejdivnější den, jak začít.', 'Tohle je Atlas. Skoro celý je ve tmě. Svítí jen naše stanice v Chýni. Spojnice mezi místy zmizely – a s nimi i světlo.', 'Každá souvislost, kterou obnovíš, rozsvítí kus světa. Umíš se dívat a klást otázky? To stačí.']
-        : ['Slyšíš mě? Dobře. Já jsem Nora. Mám noční směnu a ty sis vybral' + G.tx('{a}') + ' nejdivnější den, jak začít.', 'Tohle je Atlas. Každé světýlko je místo, o kterém něco víme. A všimni si, co mezi nimi chybí: nic. Spojnice jsou pryč.', 'Bez spojnic je atlas jen seznam. Potřebuju někoho, kdo je zase napojí. Umíš se dívat a klást otázky? To stačí.'];
+      const T = TMA ? ['Slyšíš mě? Dobře. Já jsem Nora. Mám noční směnu a začínáme zrovna v nejdivnější chvíli.', 'Tohle je Atlas. Skoro celý je ve tmě. Svítí jen naše stanice v Chýni. Spojnice mezi místy zmizely – a s nimi i světlo.', 'Každá souvislost, kterou obnovíš, rozsvítí kus světa. Umíš se dívat a klást otázky? To stačí.']
+        : ['Slyšíš mě? Dobře. Já jsem Nora. Mám noční směnu a začínáme zrovna v nejdivnější chvíli.', 'Tohle je Atlas. Každé světýlko je místo, o kterém něco víme. A všimni si, co mezi nimi chybí: nic. Spojnice jsou pryč.', 'Bez spojnic je atlas jen seznam. Potřebuju někoho, kdo je zase napojí. Umíš se dívat a klást otázky? To stačí.'];
       let i = 0, n = null;
       const show = () => { n = U.narrator.say($('.story-n', s), { name: 'Nora', glyph: 'N', text: T[i], accent: 'var(--sv-ember)', speed: 20 }); };
       const close = () => { s.classList.remove('is-in'); setTimeout(() => { s.remove(); res(); }, 400); };

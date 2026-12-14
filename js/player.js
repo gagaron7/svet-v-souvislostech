@@ -10,7 +10,7 @@ window.Player = (function () {
     good: ['Přesně. Atlas to potvrzuje.', 'Sedí. Tahle souvislost drží.', 'Dobrá volba. Spojnice svítí.', 'Souhlasím. Přesně tak to je.', 'Hotovo – a spojnice svítí.'],
     bad: ['Zajímavé. Proč tě to napadlo? Podívej se ještě jednou do textu.', 'Tahle možnost vypadá logicky – proto je dobrá past. Zkus jinou.', 'Ještě ne. Zkus to znovu.', 'To by dávalo smysl, kdyby platil opak. Tady se děje něco jiného.'],
     second: 'Nic se neděje. Chceš Radu? Je to normální nástroj.',
-    third: 'Ukážu ti to. Pojem se odkryje stejně, tohle je v pořádku.',
+    third: 'Ukážu ti odpověď. Nový pojem získáš stejně, tohle je v pořádku.',
     order: 'Podívej se na velikosti. Pořadí, které vypadá logicky, nemusí být to správné.',
     myth: 'To zní skoro pravdivě – to je na polopravdách to nebezpečné.',
     volba: 'Tohle není test. Každá možnost má cenu. Hledej tu s nejmenší.'

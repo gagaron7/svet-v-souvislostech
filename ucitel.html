@@ -83,7 +83,7 @@
 (function () {
   const C = window.CONTENT, D = window.DataStore;
   const CODES = { 1: 'KAPKA', 2: 'KAKAO', 3: 'LEDOVEC', 4: 'PRALES', 5: 'VLNA', 6: 'ENERGIE', 7: 'MESTO' };
-  const ROLES = 'Zpravodaj (shrne mapu) · Skeptik (hledá polopravdy) · Obhájce (hájí stanovisko) · Cestář (sleduje cestu věci na glóbu)';
+  const ROLES = 'Zpravodaj/ka (shrne mapu) · Skeptik/čka (hledá polopravdy) · Obhájce/kyně (hájí stanovisko) · Cestář/ka (sleduje cestu věci na glóbu)';
   const REASON = { nepravdivy: 'Nepravdivý údaj', zastarale: 'Zastaralé', zavadejici: 'Zavádějící', jine: 'Jiné' };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const title = (id) => { const m = C.MISSIONS.find((x) => x.id === id); return m ? m.t : /^xr\d/.test(id) ? 'Křižovatka – kapitola ' + id.slice(2) : id; };

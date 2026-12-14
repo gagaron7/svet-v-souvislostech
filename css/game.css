@@ -277,8 +277,8 @@ form.shake { animation:st-shake .4s; }
 
 @media (max-width:520px) {
   .sv-hud__name b { font-size:15px; }
-  .sv-hud__name .sv-eyebrow { max-width:42vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .sv-rank__txt span { display:none; }
+  .sv-hud__name .sv-eyebrow { max-width:50vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .sv-rank__txt { display:none; }
   .sv-hud__right .sv-iconbtn#b-fs { display:none; }
   .g-ctrl { top:auto; bottom:calc(var(--sv-sb) + 86px); transform:none; }
   .nora-bar { width:calc(100% - 76px); left:14px; transform:translate(0,24px); }
@@ -288,3 +288,5 @@ form.shake { animation:st-shake .4s; }
 }
 @media print { .sv-app, .sv-toasts { display:none; } .sv-layer { position:static; } .sv-sheet { position:static; transform:none !important; height:auto; background:#fff; } .sv-sheet__head, .sv-scrim, .row { display:none; } .cert-img { box-shadow:none; } }
 @media (prefers-reduced-motion:reduce) { .pl, .gw, .nora-bar { transition:none; } .marker.avail .mk-in::after { animation:none; } }
+
+.sv-hud__name .sv-eyebrow { line-height:1.5; margin-top:-4px; }

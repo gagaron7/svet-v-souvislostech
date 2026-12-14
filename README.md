@@ -9,3 +9,8 @@ Výuková hra pro předmět **Svět v souvislostech** (6. ročník, ZŠ VIDA Ch�
 - Ukládání: `js/store.js` (localStorage + kód postupu; připraveno na pozdější Firebase).
 
 Licence knihoven: d3-geo, d3-array, topojson-client (ISC), world-atlas (ISC, data Natural Earth – public domain), qrcode-generator (MIT).
+
+## Designový kit „Světelný atlas“
+- Ukázka: design.html · tokeny a komponenty: css/design.css, js/ui-kit.js, ikony js/icons.js, písma fonts/ (OFL).
+- Popisky oceánů a moří: data/seas.js (ověření: node tools/check-seas.mjs).
+- Varianty světa: bez parametru = A (svět viditelný), ?svet=tma = B (Rozsvěcení ze tmy). Popis: svv-team/vizual.md.

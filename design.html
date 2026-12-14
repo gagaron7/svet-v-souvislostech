@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Světelný atlas – designový kit</title>
+<meta name="theme-color" content="#09121a">
+<link rel="icon" href="img/icon-192.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/design.css">
+<style>
+  html,body{margin:0;background:#09121a;}
+  body.sv{min-height:100dvh;overflow-x:hidden;overflow-y:auto;background:radial-gradient(120% 60% at 80% -10%,#19303f,transparent 60%),radial-gradient(90% 50% at 0% 40%,rgba(255,123,79,.07),transparent 60%),#09121a;}
+  .pg{max-width:1040px;margin:0 auto;padding:calc(var(--sv-st) + 28px) 20px 120px;}
+  .pg>header{padding:34px 0 8px}
+  .pg h1{margin:12px 0 14px;font-size:clamp(40px,9vw,84px)}
+  .pg h1 em{color:var(--sv-ember);font-style:italic}
+  .lead{max-width:44ch;font-size:18px;line-height:1.5;color:var(--sv-paper-2);margin:0}
+  section{margin-top:64px}
+  section>.sv-eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  section>.sv-eyebrow::after{content:"";height:1px;flex:1;background:var(--sv-paper-5)}
+  section>h2{margin:10px 0 6px;font-size:30px}
+  section>p.sv-note{max-width:60ch;margin:0 0 22px}
+  .sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px}
+  .sw div{height:84px;border-radius:var(--sv-r-card);padding:12px;display:flex;flex-direction:column;justify-content:flex-end;font:600 12.5px/1.25 var(--sv-sans)}
+  .sw small{font-weight:500;opacity:.7;font-family:ui-monospace,Menlo,monospace;font-size:11px}
+  .ic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+  .ic-grid div{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 4px 12px;border-radius:var(--sv-r-card);background:var(--sv-paper-5);font:500 11.5px/1 var(--sv-sans);color:var(--sv-paper-3)}
+  .ic-grid .sv-ic{color:var(--sv-paper)}
+  .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .stack{display:flex;flex-direction:column;gap:12px;max-width:560px}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;align-items:start}
+  .hudframe{position:relative;height:150px;border-radius:30px;overflow:hidden;background:radial-gradient(60% 120% at 70% 60%,#1b4153,#0a1620)}
+  .hudframe .sv-hud{padding-top:14px}
+  .hudframe .sv-dock{bottom:12px}
+  .gwrap{position:relative;display:grid;place-items:center;height:min(88vw,430px);touch-action:none;border-radius:34px;background:radial-gradient(70% 70% at 50% 50%,#10283a,#060d13);overflow:hidden}
+  .gwrap canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  .gwrap .sv-chip{position:absolute;left:16px;bottom:16px}
+  #gcap b{margin-right:12px;color:var(--sv-paper)}
+  .type1{font-size:clamp(34px,6vw,56px)}
+  .shapes{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+  .shapes div{background:var(--sv-ink-700);display:grid;place-items:center;font:600 12px/1 var(--sv-sans);color:var(--sv-paper-3)}
+</style>
+</head>
+<body class="sv">
+<div class="pg">
+  <header>
+    <div class="sv-eyebrow">Svět v souvislostech · designový kit v1</div>
+    <h1 class="sv-display">Světelný <em>atlas</em></h1>
+    <p class="lead">Svět je tma a každá nová souvislost je nit světla, která ji rozsvítí. Klidný noční atlas pro celý 2. stupeň: bez dětských prvků, bez rámečků, s jasnou hierarchií.</p>
+  </header>
+
+  <section><div class="sv-eyebrow">01 · Barvy</div><h2 class="sv-title">Inkoust, papír, světlo</h2>
+    <p class="sv-note">Povrchy se liší jen tónem. Barva je vzácná: ember = akce a nitě, tide = voda a info, sand = odměny a nápověda, moss = hotovo.</p>
+    <div class="sw" id="sw"></div></section>
+
+  <section><div class="sv-eyebrow">02 · Písmo a tvar</div><h2 class="sv-title">Redakční serif a čistý sans</h2>
+    <div class="grid2"><div>
+      <div class="sv-display type1">Voda je zdroj všeho</div>
+      <p class="sv-body" style="margin:14px 0 0">Instrument Sans pro text a ovládání. Fraunces jen pro nadpisy, čísla a názvy: dává hře důstojný, knižní tón. Čísla jsou tabulková.</p>
+      <p class="sv-note">Fraunces 420–500 · Instrument Sans 450–650</p></div>
+    <div class="shapes"><div style="width:120px;height:86px;border-radius:var(--sv-r-card)">karta</div><div style="width:150px;height:70px;border-radius:var(--sv-r-bubble)">bublina</div><div style="width:110px;height:56px;border-radius:999px">pilulka</div><div style="width:92px;height:92px;border-radius:50%">uzel</div></div></div>
+  </section>
+
+  <section><div class="sv-eyebrow">03 · Ikony</div><h2 class="sv-title">Linka a jeden uzel světla</h2>
+    <p class="sv-note">Vlastní sada 24 px, 1,6 px linka, každá ikona má jeden plný uzel (souvislost). Žádné emoji.</p>
+    <div class="ic-grid" id="icons"></div></section>
+
+  <section><div class="sv-eyebrow">04 · Tlačítka</div><h2 class="sv-title">Jedna hlavní akce na obrazovku</h2>
+    <div class="row" id="btns" style="margin-bottom:14px"></div>
+    <div class="row" id="ibtns"></div></section>
+
+  <section><div class="sv-eyebrow">05 · HUD a dok</div><h2 class="sv-title">Plovoucí, bez lišty</h2>
+    <div class="hudframe" id="hudframe"></div></section>
+
+  <section><div class="sv-eyebrow">06 · Karty misí</div><h2 class="sv-title">Čočka = barva, kruh = postup</h2>
+    <div class="stack" id="mcards"></div></section>
+
+  <section><div class="sv-eyebrow">07 · Vypravěč</div><h2 class="sv-title">Hlas, který vede příběh</h2>
+    <div id="narr" style="min-height:96px"></div><div class="row" style="margin-top:10px"><button class="sv-btn sv-btn--soft sv-btn--sm" id="narr-again">Přehrát znovu</button></div></section>
+
+  <section><div class="sv-eyebrow">08 · Diferenciace</div><h2 class="sv-title">Pomoc pro toho, kdo ji chce. Těžší výzva pro toho, kdo chce víc.</h2>
+    <p class="sv-note">Nápověda se odhaluje po krocích (směr → zúžení → vysvětlení) a stojí světla. Volba výzvy mění nápovědy, čas i násobek odměny.</p>
+    <div class="grid2"><div><div class="sv-eyebrow" style="margin-bottom:12px">Nápověda</div><div id="hint"></div></div><div><div class="sv-eyebrow" style="margin-bottom:12px">Volba výzvy</div><div id="level"></div></div></div></section>
+
+  <section><div class="sv-eyebrow">09 · Sheet</div><h2 class="sv-title">Spodní panel s pružinou</h2>
+    <p class="sv-note">Na výšku se táhne a přichytává (náhled, půl, plný). Na šířku od 900 px se otevře jako boční panel.</p>
+    <div class="row"><button class="sv-btn" id="b-sheet">Otevřít sheet</button><button class="sv-btn sv-btn--soft" id="b-toast">Toast</button></div></section>
+
+  <section><div class="sv-eyebrow">10 · Přechody scén</div><h2 class="sv-title">Svět se skládá po nitích</h2>
+    <p class="sv-note">Každá scéna je celoobrazovková clona s vlastním tempem. Klepnutím nebo tlačítkem se zavře.</p>
+    <div class="row"><button class="sv-btn sv-btn--soft" id="s-ch">Úvod kapitoly</button><button class="sv-btn sv-btn--soft" id="s-mi">Vstup do mise</button><button class="sv-btn sv-btn--soft" id="s-re">Odhalení souvislosti</button><button class="sv-btn sv-btn--soft" id="s-en">Konec kapitoly</button></div></section>
+
+  <section><div class="sv-eyebrow">11 · Dvě varianty světa</div><h2 class="sv-title">Svět viditelný, nebo svět ve tmě</h2>
+    <p class="sv-note">Přepíná se parametrem URL: <b>?svet=tma</b> zapne variantu B, bez parametru je A. Obě ukázky níž běží na skutečném globu hry (globe.js). Klikej na „Další souvislost“ a sleduj rozdíl. Globy se dají otáčet.</p>
+    <div class="row" style="margin-bottom:16px"><button class="sv-btn sv-btn--ember" id="g-next"><svg class="sv-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13.5M13 6.2l5.8 5.8-5.8 5.8"/></svg><span>Další souvislost</span></button><button class="sv-btn sv-btn--soft" id="g-reset"><span>Od začátku</span></button><span class="sv-chip" id="gchip">0 / 7</span></div>
+    <div class="sv-note" id="gcap" style="margin:0 0 16px;font-size:15px;color:var(--sv-paper-2)"></div>
+    <div class="grid2">
+      <div><div class="sv-eyebrow" style="margin-bottom:10px">Varianta A · Svět viditelný, svítí nitě</div><div class="gwrap" id="gA"><canvas></canvas><div class="g-tip hidden"></div></div></div>
+      <div><div class="sv-eyebrow" style="margin-bottom:10px">Varianta B · Rozsvěcení</div><div class="gwrap" id="gB"><canvas></canvas><div class="g-tip hidden"></div></div></div>
+    </div></section>
+</div>
+
+<script src="js/vendor/d3-array.min.js"></script>
+<script src="js/vendor/d3-geo.min.js"></script>
+<script src="js/vendor/topojson-client.min.js"></script>
+<script src="data/world.js"></script>
+<script src="data/seas.js"></script>
+<script src="js/content.js"></script>
+<script src="js/globe.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/ui-kit.js"></script>
+<script src="js/design-demo.js"></script>
+</body>
+</html>

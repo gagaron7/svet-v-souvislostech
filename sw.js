@@ -1,5 +1,5 @@
-const V = 'svv-v1.0.2';
-const FILES = ['./', 'index.html', 'css/style.css', 'js/vendor/d3-array.min.js', 'js/vendor/d3-geo.min.js', 'js/vendor/topojson-client.min.js', 'js/vendor/qrcode.js', 'data/world.js', 'js/content.js', 'js/store.js', 'js/sound.js', 'js/globe.js', 'js/graph.js', 'js/cert.js', 'js/app.js', 'ucitel.html', 'manifest.webmanifest', 'img/icon-192.png', 'img/icon-180.png'];
+const V = 'svv-v1.1.0';
+const FILES = ['./', 'index.html', 'css/style.css', 'js/vendor/d3-array.min.js', 'js/vendor/d3-geo.min.js', 'js/vendor/topojson-client.min.js', 'js/vendor/qrcode.js', 'data/world.js', 'data/seas.js', 'css/fonts.css', 'css/design.css', 'fonts/fraunces-italic-latin.woff2', 'fonts/fraunces-italic-latin-ext.woff2', 'fonts/fraunces-normal-latin.woff2', 'fonts/fraunces-normal-latin-ext.woff2', 'fonts/instrumentsans-normal-latin.woff2', 'fonts/instrumentsans-normal-latin-ext.woff2', 'js/icons.js', 'js/ui-kit.js', 'js/design-demo.js', 'design.html', 'js/content.js', 'js/store.js', 'js/sound.js', 'js/globe.js', 'js/graph.js', 'js/cert.js', 'js/app.js', 'ucitel.html', 'manifest.webmanifest', 'img/icon-192.png', 'img/icon-180.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 // síť napřed (aby se nové verze projevily hned), při výpadku cache

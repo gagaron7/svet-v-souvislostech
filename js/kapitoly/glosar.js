@@ -38,7 +38,7 @@
   const rx = G.map(([k, d]) => [k, d, new RegExp('(^|[^\\p{L}])' + k, 'iu')]);
   for (const m of window.CONTENT.MISSIONS) {
     for (const st of [...m.steps, ...m.deep]) {
-      const t = String(st.txt || ''); const have = st.w || {}; let n = Object.keys(have).length;
+      const t = [st.txt, st.q, st.easy].filter(Boolean).join(' '); const have = st.w || {}; let n = Object.keys(have).length;
       const hits = rx.filter(([k, , r]) => r.test(t) && !have[k]).map(([k, d, r]) => [t.search(r), k, d]).sort((a, b) => a[0] - b[0]);
       for (const [, k, d] of hits) { if (n >= 3) break; (st.w = st.w || {})[k] = d; n++; }
     }

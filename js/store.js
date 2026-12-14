@@ -12,7 +12,7 @@
 
   function fresh() {
     return { v: 2, name: '', avatar: 0, gender: 'n', level: 'zaklad', textMode: 'full', done: {}, deep: {}, xr: {}, brief: {}, unlocked: 1, codeUsed: false,
-      concepts: {}, prog: {}, lights: null, muted: false, created: Date.now(), onboard: 0, signals: {}, ends: {}, finale: null, migrated: 0 };
+      concepts: {}, prog: {}, lights: null, muted: false, created: Date.now(), onboard: 0, signals: {}, ends: {}, finale: null, migrated: 0, plan: 'hodiny', links: {} };
   }
   // převod uloženého postupu verze 1: hvězdičky → splněno (binárně), pojmy se znovu odkryjí z kroků splněných misí
   function migrate1(o) {

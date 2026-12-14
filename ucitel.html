@@ -64,13 +64,24 @@
 
   <h2>Jak hra funguje</h2>
   <ul>
-    <li>Kapitola = 4 mise na glóbu + <b>Křižovatka</b> (otevře se po třech misích) + <b>brífink</b> ve třídě. Po brífinku dáte kód a ten odemkne další kapitolu. Opozdilci si starší kapitoly dohrají kdykoli.</li>
+    <li>Kapitola = 4 mise na glóbu (v kapitole 8 tři mise a finále) + <b>Křižovatka</b> + <b>brífink</b> ve třídě. Po brífinku dáte kód a ten odemkne další kapitolu. Opozdilci si starší kapitoly dohrají kdykoli.</li>
+    <li>Nové úkoly v Hloubkovém vrtu: <b>porovnání dvou zdrojů</b> (který je důvěryhodnější, nebo proč se čísla liší) a <b>odhad se zdůvodněním</b> (posuvník + jedna věta, pak srovnání se skutečností). Zdůvodnění se ukládají do tabulky Vlastní vysvětlení (název mise · odhad).</li>
+    <li>U každé zastávky je tlačítko <b>Jednoduše</b>: jedna prostá věta s klíčovým faktem. Další čísla a zdroje jsou schované pod rozbalovacím <b>Detaily a zdroje</b>.</li>
     <li>Kapitola 8 končí <b>slyšením před Radou</b> (Velká mapa souvislostí, Páka) a certifikátem s vlastní sítí žáka.</li>
     <li>Obtížnost volí žák: <b>Průvodce</b> (Rada po krocích, tlačítko Jednoduše), <b>Výzva</b> (bez Rady, po misi nepovinný Hloubkový vrt), <b>Expert</b> (Vrt přímo v misi a vlastní vysvětlení). Nikde není časomíra ani žebříček.</li>
     <li>Dvě varianty: <a href="./">A – svět viditelný, rozsvěcují se nitě</a>; <a href="./?svet=tma">B – svět ve tmě se postupně rozsvěcí</a> a končí úsvitem. Obě sdílejí stejný postup.</li>
     <li>Postup se ukládá v zařízení. Při změně zařízení: Profil → Kód postupu (QR). Postup z první verze hry se převede automaticky (i starý kód postupu).</li>
     <li>Fakta jsou z ověřených podkladů (stav k prosinci 2026). Zdroje každé mise žák vidí po jejím dokončení; níže jsou souhrnně.</li>
   </ul>
+
+  <h2>Plán hodin</h2>
+  <p>Výchozí nastavení: <b>každá kapitola na dvě vyučovací hodiny (2 × 45 min)</b>. Hra ukazuje „Hodina 1/2“ a „Hodina 2/2“ v horní liště, v přehledu Kapitoly i u každé mise. Postup se ukládá průběžně, takže druhá hodina navazuje přesně tam, kde žák skončil.</p>
+  <div class="tw"><table><thead><tr><th>Hodina</th><th>Co žáci hrají</th><th>Orientační čas</th></tr></thead><tbody>
+    <tr><td><b>1/2</b></td><td>Mise 1 a 2 → <b>Křižovatka</b> jen ze spojnic, jejichž pojmy už znají. Na konci hra oznámí „Hodina 1 je hotová“.</td><td>5 min úvod · 2 × 15 min mise · 5 min Křižovatka · 5 min rezerva</td></tr>
+    <tr><td><b>2/2</b></td><td>Mise 3 a 4 (v kapitole 8 mise 3 a finále) → <b>brífink</b> ve třídě a kód. Zbylé spojnice Křižovatky jsou nepovinné (tlačítko v brífinku).</td><td>2 × 15 min mise · 15 min brífink</td></tr>
+  </tbody></table></div>
+  <p><b>Krátký režim „Jen 3 mise“</b> (žák si ho zapne v Profilu → Plán kapitoly): Křižovatka se otevře po třech misích a po ní je kapitola hotová; čtvrtá mise zůstává nepovinná. Hodí se, když na kapitolu máte jen jednu delší hodinu nebo když třída nestíhá. V kapitole 8 se nic nemění (tři mise + finále).</p>
+  <p class="muted">Kdo je rychlejší, má v každé misi Hloubkový vrt (Výzva po misi, Expert přímo v misi), takže na konci hodiny nikdo nečeká s prázdnou.</p>
 
   <h2>Kapitoly, brífinky a kódy</h2>
   <div id="chapters"></div>
@@ -130,7 +141,7 @@
     const ms = ch.missions.map((id) => C.MISSIONS.find((m) => m.id === id));
     const src = []; ms.forEach((m) => m.src.forEach((s) => { if (!src.find((x) => x[1] === s[1])) src.push(s); }));
     box.insertAdjacentHTML('beforeend', '<div class="card"><div class="sv-eyebrow">Kapitola ' + ch.id + '</div><h3>' + esc(ch.t) + '</h3><p class="muted" style="margin:0 0 10px">' + esc(ch.sub) + '</p>' +
-      '<div class="grid"><div><b>Mise</b><ul>' + ms.map((m) => '<li>' + esc(m.t) + ' <small class="muted">– ' + esc(m.place) + (m.final ? ' (finále)' : '') + '</small></li>').join('') + '<li>Křižovatka <small class="muted">– propojení pojmů kapitoly</small></li></ul>' +
+      '<div class="grid"><div><b>Mise</b><ul>' + ms.map((m, i) => (i === 2 ? '<li><b>Hodina 2/2</b></li>' : i === 0 ? '<li><b>Hodina 1/2</b></li>' : '') + '<li>' + esc(m.t) + ' <small class="muted">– ' + esc(m.place) + (m.final ? ' (finále)' : '') + '</small></li>' + (i === 1 ? '<li>Křižovatka <small class="muted">– propojení pojmů z hodiny 1</small></li>' : '')).join('') + '<li>Brífink <small class="muted">– na konci hodiny 2</small></li></ul>' +
       '<b>Norina ukvapená hypotéza</b><p class="muted" style="margin:4px 0 0">„' + esc(ch.hyp) + '“ – žáci ji během kapitoly opraví nebo doplní.</p></div>' +
       '<div><b>Brífink: ' + esc(ch.brief.t) + '</b><ol>' + ch.brief.q.map((q) => '<li>' + esc(q) + '</li>').join('') + '</ol><p class="muted" style="margin:0">Role: ' + ROLES + '. Na konci třída vybere tři nejdůležitější souvislosti.</p>' +
       (CODES[ch.id] ? '<p style="margin:12px 0 0"><b>Kód po brífinku</b> (odemkne kapitolu ' + (ch.id + 1) + '): <span class="code">' + CODES[ch.id] + '</span></p>' : '<p style="margin:12px 0 0"><b>Poslední kapitola.</b> Po finále si žáci v Profilu stáhnou certifikát.</p>') + '</div></div>' +

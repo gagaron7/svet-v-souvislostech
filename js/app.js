@@ -31,9 +31,23 @@
   const stations = (ch) => ch.missions.map(byId).filter((m) => !m.final);
   const finalOf = (ch) => ch.missions.map(byId).find((m) => m.final);
   const doneCount = (ch) => stations(ch).filter((m) => S.done[m.id]).length;
-  const xrOpen = (ch) => doneCount(ch) >= Math.min(3, stations(ch).length);
-  const finalOpen = (ch) => doneCount(ch) >= stations(ch).length;
-  const chDone = (ch) => doneCount(ch) === stations(ch).length && S.xr[ch.id] && (!finalOf(ch) || S.done[finalOf(ch).id]);
+  // Plán: 'hodiny' = kapitola na dvě vyučovací hodiny (2 mise + Křižovatka | zbytek + brífink), 'kratky' = jen 3 mise
+  const hodiny = () => !S || S.plan !== 'kratky';
+  const need = (ch) => hodiny() ? stations(ch).length : Math.min(3, stations(ch).length);   // kolik stanovišť je povinných
+  const xrNeed = (ch) => Math.min(hodiny() ? 2 : 3, stations(ch).length);
+  const xrOpen = (ch) => doneCount(ch) >= xrNeed(ch);
+  const finalOpen = (ch) => doneCount(ch) >= need(ch);
+  const coreDone = (ch) => doneCount(ch) >= need(ch) && !!S.xr[ch.id];
+  const chDone = (ch) => coreDone(ch) && (!finalOf(ch) || S.done[finalOf(ch).id]);
+  const lessonOfM = (m) => { const ch = chOf(m); return m.final || stations(ch).indexOf(m) >= xrNeed(ch) ? 2 : 1; };
+  const lessonOf = (ch) => (S.xr[ch.id] ? 2 : 1);
+  const xrLeft = (ch) => ch.xr.filter((p) => C.CONCEPTS[p[0]] && C.CONCEPTS[p[1]] && !(S.links && S.links[p[0] + '|' + p[1]]));
+  function xrPairs(ch) {   // 1. hodina: jen spojnice z pojmů, které už hráč zná
+    if (S.xr[ch.id]) return xrLeft(ch).length ? xrLeft(ch) : ch.xr;
+    if (!hodiny()) return ch.xr;
+    const known = ch.xr.filter((p) => S.concepts[p[0]] && S.concepts[p[1]]);
+    return known.length ? known : ch.xr;
+  }
   const lights = () => Object.keys(S.concepts).length + Object.keys(S.xr).length * 3 + Object.keys(S.deep).length;
   const RANK_F = { 'Stážista': 'Stážistka', 'Analytik': 'Analytička', 'Terénní analytik': 'Terénní analytička', 'Koordinátor': 'Koordinátorka', 'Kartograf souvislostí': 'Kartografka souvislostí' };
   const rankName = (n) => (S && S.gender === 'f' && RANK_F[n]) || n;
@@ -63,7 +77,7 @@
   function paintHud() {
     const w = $('.hudw'); if (!w || !S) return;
     const r = rank(), ch = curChapter();
-    w.innerHTML = U.hud({ eyebrow: TMA ? 'Svět ve tmě · Kapitola ' + ch.id : 'Kapitola ' + ch.id + ' · ' + ch.t, title: 'Svět v souvislostech', rank: r, buttons: [{ id: 'b-snd', icon: S.muted ? 'mute' : 'sound', label: S.muted ? 'Zapnout zvuk' : 'Vypnout zvuk' }, { id: 'b-fs', icon: 'fullscreen', label: 'Celá obrazovka' }] });
+    w.innerHTML = U.hud({ eyebrow: TMA ? 'Svět ve tmě · Kapitola ' + ch.id : 'Kapitola ' + ch.id + (hodiny() && !chDone(ch) ? ' · Hodina ' + lessonOf(ch) + '/2' : ' · ' + ch.t), title: 'Svět v souvislostech', rank: r, buttons: [{ id: 'b-snd', icon: S.muted ? 'mute' : 'sound', label: S.muted ? 'Zapnout zvuk' : 'Vypnout zvuk' }, { id: 'b-fs', icon: 'fullscreen', label: 'Celá obrazovka' }] });
     $('.sv-rank', w).onclick = () => { dock.set('me'); tab('me'); };
     $('#b-snd', w).onclick = () => { S.muted = !S.muted; window.Sound.setMuted(S.muted); G.save(); };
     $('#b-fs', w).onclick = () => { const d = document; if (d.fullscreenElement) d.exitFullscreen && d.exitFullscreen(); else d.documentElement.requestFullscreen && d.documentElement.requestFullscreen().catch(() => {}); };
@@ -90,7 +104,7 @@
         const dot = ch !== curChapter() && S.done[m.id];
         list.push({ id: m.id, label: m.t, color: ch.color, icon: dot ? '' : ic(m.icon || U.lensIcon(m.lens), 18), lon: m.lon, lat: m.lat, small: dot, cls: dot ? 'dot' + (S.deep[m.id] ? ' deep' : '') : (S.done[m.id] ? 'done' : locked ? 'locked' : 'avail') + (S.deep[m.id] ? ' deep' : '') });
       }
-      if (ch.xr.length && !(ch !== curChapter() && S.xr[ch.id])) list.push({ id: 'xr:' + ch.id, label: 'Křižovatka – kapitola ' + ch.id, color: 'var(--sv-sand)', icon: ic('network', 18), lon: ch.lon, lat: ch.lat, cls: 'xr ' + (S.xr[ch.id] ? 'done' : xrOpen(ch) ? 'avail' : 'locked') });
+      if (ch.xr.length && !(ch !== curChapter() && S.xr[ch.id])) list.push({ id: 'xr:' + ch.id, label: 'Křižovatka – kapitola ' + ch.id, color: 'var(--sv-sand)', icon: ic('network', 18), lon: ch.lon, lat: ch.lat, cls: 'xr ' + (S.xr[ch.id] ? (xrLeft(ch).length ? 'done avail' : 'done') : xrOpen(ch) ? 'avail' : 'locked') });
     }
     list.push({ id: 'home', label: 'Chýně – Stanice Atlas', color: 'var(--sv-ember)', icon: ic('compass', 14), lon: HOME[0], lat: HOME[1], small: true, cls: 'home' });
     window.Globe.setMarkers(list);
@@ -133,9 +147,9 @@
     if (chDone(ch) && ch.id === CH.length) return say(TMA ? (ch.tma.end || ch.nora.end) : ch.nora.end, { label: 'Certifikát', icon: 'medal', fn: () => { dock.set('me'); tab('me'); } });
     if (chDone(ch)) return say('Kapitola je hotová. Teď brífink ve třídě a kód od vedoucího výpravy.', { label: 'Brífink a kód', icon: 'people', fn: () => brief(ch) });
     if (left.length === st.length) return say(TMA ? ch.tma.start : ch.nora.start, { label: 'Další signál', icon: 'pin', fn: () => focus(left[0]) });
-    if (left.length && !xrOpen(ch)) return say('Signál čeká: ' + left[0].place + '. Klepni na blikající místo na glóbu.', { label: 'Ukaž mi ho', icon: 'pin', fn: () => focus(left[0]) });
-    if (!S.xr[ch.id]) return say('Křižovatka je otevřená. Tam se pojmy z různých míst spojí do jedné sítě.' + (left.length ? ' Zbylé stanoviště můžeš dohrát kdykoli.' : ''), { label: 'Na Křižovatku', icon: 'network', fn: () => startCross(ch) });
-    if (left.length) return say('Ještě jedno stanoviště: ' + left[0].place + '.', { label: 'Ukaž mi ho', icon: 'pin', fn: () => focus(left[0]) });
+    if (left.length && !xrOpen(ch)) return say((hodiny() ? 'Hodina 1. ' : '') + 'Signál čeká: ' + left[0].place + '. Klepni na blikající místo na glóbu.', { label: 'Ukaž mi ho', icon: 'pin', fn: () => focus(left[0]) });
+    if (!S.xr[ch.id]) return say('Křižovatka je otevřená. Tam se pojmy z různých míst spojí do jedné sítě.' + (hodiny() ? ' Pak je hodina 1 hotová.' : left.length ? ' Zbylé stanoviště můžeš dohrát kdykoli.' : ''), { label: 'Na Křižovatku', icon: 'network', fn: () => startCross(ch) });
+    if (left.length && doneCount(ch) < need(ch)) return say((hodiny() ? 'Hodina 2. ' : '') + (need(ch) - doneCount(ch) === 1 ? 'Ještě jedno stanoviště: ' : 'Další stanoviště: ') + left[0].place + '.', { label: 'Ukaž mi ho', icon: 'pin', fn: () => focus(left[0]) });
     const f = finalOf(ch); if (f && !S.done[f.id]) return say(ch.nora.before || f.nora, { label: 'Slyšení', icon: 'teacher', fn: () => openMission(f) });
   }
   function focus(m) { window.Globe.flyTo(m.lon, m.lat, 1.8, 1200); setTimeout(() => openMission(m), 900); }
@@ -144,7 +158,7 @@
   function onMarker(id) {
     G.sound('tap');
     if (id === 'home') return U.toast('Chýně – tady sedí Stanice Atlas.', { icon: 'compass' });
-    if (id.startsWith('xr:')) { const ch = CH[+id.slice(3) - 1]; if (!xrOpen(ch)) return U.toast('Křižovatka se otevře po třech stanovištích.', { icon: 'lock' }); return startCross(ch); }
+    if (id.startsWith('xr:')) { const ch = CH[+id.slice(3) - 1]; if (!xrOpen(ch)) return U.toast('Křižovatka se otevře po ' + (xrNeed(ch) === 2 ? 'dvou' : 'třech') + ' stanovištích.', { icon: 'lock' }); if (S.xr[ch.id] && !xrLeft(ch).length) return U.toast('Křižovatka je hotová.', { icon: 'check' }); return startCross(ch); }
     const m = byId(id); if (m) openMission(m);
   }
   function openMission(m) {
@@ -152,7 +166,7 @@
     if (m.final && !finalOpen(ch)) return U.toast('Slyšení začne, až dokončíš všechna stanoviště kapitoly.', { icon: 'lock' });
     const lens = C.LENSES[m.lens];
     const done = S.done[m.id], resume = S.prog[m.id];
-    const node = U.el('<div class="ms"><p class="ms-place">' + ic('pin', 16) + esc(m.place) + '</p><div class="ms-chips"><span class="sv-chip" style="color:' + lens.c + '">' + ic(lens.icon, 14) + esc(lens.n) + '</span><span class="sv-chip">' + ic('thread', 14) + m.steps.length + ' zastávky</span>' + (m.deep.length ? '<span class="sv-chip' + (S.deep[m.id] ? ' sv-chip--moss' : '') + '">' + ic('peak', 14) + (S.deep[m.id] ? 'Vrt hotový' : 'Hloubkový vrt') + '</span>' : '') + (done ? '<span class="sv-chip sv-chip--moss">' + ic('check', 14) + 'Splněno</span>' : '') + '</div><div class="ms-n"></div><div class="ms-lv"><div class="sv-eyebrow">Jak chceš hrát?</div></div><div class="ms-go">' + U.btn({ label: done ? 'Hrát znovu' : resume ? 'Pokračovat' : 'Vyrazit', icon: 'play', kind: 'ember', cls: 'go' }) + (done && m.deep.length && !S.deep[m.id] ? U.btn({ label: 'Hloubkový vrt', icon: 'peak', kind: 'soft', cls: 'go-deep' }) : '') + '</div></div>');
+    const node = U.el('<div class="ms"><p class="ms-place">' + ic('pin', 16) + esc(m.place) + '</p><div class="ms-chips"><span class="sv-chip" style="color:' + lens.c + '">' + ic(lens.icon, 14) + esc(lens.n) + '</span>' + (hodiny() ? '<span class="sv-chip sv-chip--lesson">' + ic('timer', 14) + 'Hodina ' + lessonOfM(m) + '/2</span>' : !m.final && stations(ch).indexOf(m) >= need(ch) ? '<span class="sv-chip">nepovinná</span>' : '') + '<span class="sv-chip">' + ic('thread', 14) + m.steps.length + ' zastávky</span>' + (m.deep.length ? '<span class="sv-chip' + (S.deep[m.id] ? ' sv-chip--moss' : '') + '">' + ic('peak', 14) + (S.deep[m.id] ? 'Vrt hotový' : 'Hloubkový vrt') + '</span>' : '') + (done ? '<span class="sv-chip sv-chip--moss">' + ic('check', 14) + 'Splněno</span>' : '') + '</div><div class="ms-n"></div><div class="ms-lv"><div class="sv-eyebrow">Jak chceš hrát?</div></div><div class="ms-go">' + U.btn({ label: done ? 'Hrát znovu' : resume ? 'Pokračovat' : 'Vyrazit', icon: 'play', kind: 'ember', cls: 'go' }) + (done && m.deep.length && !S.deep[m.id] ? U.btn({ label: 'Hloubkový vrt', icon: 'peak', kind: 'soft', cls: 'go-deep' }) : '') + '</div></div>');
     const lv = U.level({ value: S.level, onChange: (v) => { S.level = v; G.save(); } }); $('.ms-lv', node).appendChild(lv.el);
     const sh = U.sheet.open({ eyebrow: 'Kapitola ' + m.ch + ' · ' + ch.t, title: m.t, node, snap: 'half' });
     U.narrator.say($('.ms-n', node), { name: 'Nora', glyph: 'N', text: G.tx(m.nora), accent: 'var(--sv-ember)', speed: 12 });
@@ -181,7 +195,8 @@
       const a = gained[0], b = gained[gained.length - 1];
       await new Promise((res) => setTimeout(res, 900));
       if (a && b) await U.scene.reveal({ a: { icon: C.LENSES[a.l].icon, label: a.n, color: C.LENSES[a.l].c }, b: { icon: C.LENSES[b.l].icon, label: b.n, color: C.LENSES[b.l].c }, title: TMA ? 'Místo se rozsvítilo' : 'Spojnice svítí', text: m.sum[0], points: gained.length, cta: 'Zpět na glóbus' });
-      if (xrOpen(ch) && !S.xr[ch.id] && doneCount(ch) === Math.min(3, stations(ch).length)) U.toast('Otevřela se Křižovatka', { icon: 'network', ms: 3000 });
+      if (xrOpen(ch) && !S.xr[ch.id] && doneCount(ch) === xrNeed(ch)) U.toast('Otevřela se Křižovatka', { icon: 'network', ms: 3000 });
+      if (coreDone(ch) && !S.ends[ch.id]) { await chapterEnd(ch); if (!finalOf(ch)) return brief(ch); }
     }
     guide();
   }
@@ -189,13 +204,18 @@
     hush();
     await U.scene.mission({ title: 'Křižovatka', eyebrow: 'Kapitola ' + ch.id, sub: 'Znovu napoj atlas', icon: 'network', color: 'var(--sv-sand)', auto: 1600 });
     const first = !S.xr[ch.id];
-    const ok = await Player.cross(ch);
+    const ok = await Player.cross(ch, { pairs: xrPairs(ch) });
     if (!ok) return guide();
     paintMarkers();
     window.Globe.flyTo(ch.lon, ch.lat, 1.1, 1100);
     if (TMA) { lightChapter(ch); G.save(); } else world();
-    if (first) await chapterEnd(ch);
-    if (!finalOf(ch)) brief(ch); else guide();
+    if (coreDone(ch) && !S.ends[ch.id]) { await chapterEnd(ch); if (!finalOf(ch)) return brief(ch); return guide(); }
+    if (first && hodiny() && !coreDone(ch)) {
+      const left = stations(ch).filter((m) => !S.done[m.id]);
+      await U.scene.end({ title: 'Hodina 1 je hotová', total: xrNeed(ch) + 1, done: xrNeed(ch) + 1, points: lights(), text: 'Postup je uložený na tomto zařízení. Příště pokračuješ stanovištěm ' + (left[0] ? left[0].place : '') + '.', cta: 'Pokračovat' });
+      return guide();
+    }
+    guide();
   }
   async function chapterEnd(ch) {
     if (S.ends[ch.id]) return; S.ends[ch.id] = 1; G.save();
@@ -216,8 +236,9 @@
   /* ---------- brífink a kódy ---------- */
   const ROLES = [['Zpravodaj/ka', 'shrne mapu kapitoly'], ['Skeptik/čka', 'hledá, co by mohla být polopravda'], ['Obhájce/kyně', 'hájí jedno stanovisko'], ['Cestář/ka', 'sleduje cestu věci po světě na glóbu']];
   function brief(ch) {
-    const node = U.el('<div class="br"><p class="sv-body">Brífink je ve třídě se skutečným vedoucím výpravy. Ve dvojicích nebo čtveřicích si rozdělte role:</p><div class="br-roles">' + ROLES.map((r) => '<div><b>' + r[0] + '</b><span>' + r[1] + '</span></div>').join('') + '</div><div class="sv-eyebrow">Otázky</div><ol class="br-q">' + ch.brief.q.map((q) => '<li>' + esc(q) + '</li>').join('') + '</ol><p class="sv-note">Na konci vyberte tři nejdůležitější souvislosti kapitoly.</p>' + (ch.id < CH.length ? '<div class="sv-eyebrow">Kód od vedoucího výpravy</div>' + codeForm() : '') + '</div>');
-    U.sheet.open({ eyebrow: 'Brífink · Kapitola ' + ch.id, title: ch.brief.t, node, snap: 'full', onClose: () => guide() });
+    const node = U.el('<div class="br"><p class="sv-body">Brífink je ve třídě se skutečným vedoucím výpravy. Ve dvojicích nebo čtveřicích si rozdělte role:</p><div class="br-roles">' + ROLES.map((r) => '<div><b>' + r[0] + '</b><span>' + r[1] + '</span></div>').join('') + '</div><div class="sv-eyebrow">Otázky</div><ol class="br-q">' + ch.brief.q.map((q) => '<li>' + esc(q) + '</li>').join('') + '</ol><p class="sv-note">Na konci vyberte tři nejdůležitější souvislosti kapitoly.</p>' + (S.xr[ch.id] && xrLeft(ch).length ? '<div class="br-xr"><span class="sv-note">Nepovinné: na Křižovatce zbývá ' + xrLeft(ch).length + ' ' + (xrLeft(ch).length === 1 ? 'spojnice' : xrLeft(ch).length < 5 ? 'spojnice' : 'spojnic') + ' ze 2. hodiny.</span>' + U.btn({ label: 'Dokončit Křižovatku', icon: 'network', kind: 'soft', small: true, cls: 'br-xr-go' }) + '</div>' : '') + (ch.id < CH.length ? '<div class="sv-eyebrow">Kód od vedoucího výpravy</div>' + codeForm() : '') + '</div>');
+    const bsh = U.sheet.open({ eyebrow: 'Brífink · Kapitola ' + ch.id, title: ch.brief.t, node, snap: 'full', onClose: () => guide() });
+    const xg = $('.br-xr-go', node); if (xg) xg.onclick = () => { bsh.close(); setTimeout(() => startCross(ch), 350); };
     bindCode(node);
   }
   const codeForm = () => '<form class="code" autocomplete="off"><input name="code" maxlength="24" placeholder="Kód" aria-label="Kód od vedoucího výpravy" autocapitalize="characters" spellcheck="false"><button class="sv-btn sv-btn--ember sv-btn--sm" type="submit">' + ic('lock', 18) + '<span>Odemknout</span></button></form>';
@@ -294,8 +315,12 @@
       const open = ch.id <= S.unlocked;
       h += '<section class="chs-c' + (open ? '' : ' is-locked') + '" style="--c:' + ch.color + '"><header><span class="chs-n sv-num">' + ch.id + '</span><div><b class="sv-title">' + esc(ch.t) + '</b><span class="sv-note">' + esc(ch.sub) + '</span></div>' + (chDone(ch) ? '<span class="sv-chip sv-chip--moss">' + ic('check', 14) + 'hotovo</span>' : open ? '' : '<span class="sv-chip">' + ic('lock', 14) + 'kód</span>') + '</header>';
       if (open) {
-        h += '<div class="chs-m">' + ch.missions.map(byId).map((m) => U.missionCard({ id: m.id, title: m.t, lens: m.lens, icon: m.icon, state: S.done[m.id] ? 'done' : m.final && !finalOpen(ch) ? 'locked' : 'open', progress: S.prog[m.id] ? Math.round((S.prog[m.id] / m.steps.length) * 100) : 0, steps: m.steps.length, lights: S.done[m.id] ? 3 : 0 })).join('') +
-          U.missionCard({ id: 'xr:' + ch.id, title: 'Křižovatka', lens: 'ekonomika', icon: 'network', state: S.xr[ch.id] ? 'done' : xrOpen(ch) ? 'open' : 'locked', steps: ch.xr.length, lights: S.xr[ch.id] ? 3 : 0 }) +
+        const card = (m) => U.missionCard({ id: m.id, title: m.t, lens: m.lens, icon: m.icon, state: S.done[m.id] ? 'done' : m.final && !finalOpen(ch) ? 'locked' : 'open', progress: S.prog[m.id] ? Math.round((S.prog[m.id] / m.steps.length) * 100) : 0, steps: m.steps.length, lights: S.done[m.id] ? 3 : 0 });
+        const xcard = U.missionCard({ id: 'xr:' + ch.id, title: 'Křižovatka', lens: 'ekonomika', icon: 'network', state: S.xr[ch.id] ? 'done' : xrOpen(ch) ? 'open' : 'locked', steps: xrPairs(ch).length, lights: S.xr[ch.id] ? 3 : 0 });
+        const ms = ch.missions.map(byId), lh = (n, t) => '<div class="chs-h sv-eyebrow">' + ic('timer', 14) + 'Hodina ' + n + '/2 · ' + t + '</div>';
+        h += '<div class="chs-m">' + (hodiny()
+          ? lh(1, 'mise a Křižovatka') + ms.filter((m) => lessonOfM(m) === 1).map(card).join('') + xcard + lh(2, (finalOf(ch) ? 'mise a finále' : 'mise a brífink')) + ms.filter((m) => lessonOfM(m) === 2).map(card).join('')
+          : ms.map(card).join('') + xcard) +
           '<button class="sv-btn sv-btn--soft sv-btn--sm chs-br" data-br="' + ch.id + '">' + ic('people', 18) + '<span>Brífink: ' + esc(ch.brief.t) + '</span></button></div>';
       }
       h += '</section>';
@@ -342,13 +367,14 @@
       '<div class="sv-eyebrow">Obtížnost</div><div class="pf-lv"></div>' +
       '<div class="sv-eyebrow">Oslovení</div><div class="seg" data-k="gender">' + [['m', 'zvládl'], ['f', 'zvládla'], ['n', 'neutrálně']].map((x) => '<button data-v="' + x[0] + '" class="' + (S.gender === x[0] ? 'is-on' : '') + '">' + x[1] + '</button>').join('') + '</div>' +
       '<div class="sv-eyebrow">Jak chceš text?</div><div class="seg" data-k="textMode">' + [['short', 'Krátce a jasně'], ['full', 'Celý text']].map((x) => '<button data-v="' + x[0] + '" class="' + (S.textMode === x[0] ? 'is-on' : '') + '">' + x[1] + '</button>').join('') + '</div>' +
+      '<div class="sv-eyebrow">Plán kapitoly</div><div class="seg" data-k="plan">' + [['hodiny', 'Na 2 hodiny'], ['kratky', 'Jen 3 mise']].map((x) => '<button data-v="' + x[0] + '" class="' + ((S.plan || 'hodiny') === x[0] ? 'is-on' : '') + '">' + x[1] + '</button>').join('') + '</div><p class="sv-note">' + (hodiny() ? 'Kapitola na dvě vyučovací hodiny: 2 mise a Křižovatka, potom 2 mise a brífink.' : 'Krátký režim: Křižovatka po 3 misích, čtvrtá mise je nepovinná.') + '</p>' +
       '<div class="sv-eyebrow">Svět</div><div class="seg seg--link"><a href="./" class="' + (TMA ? '' : 'is-on') + '">Viditelný (A)</a><a href="./?svet=tma" class="' + (TMA ? 'is-on' : '') + '">Ve tmě (B)</a></div>' +
       (S.notes && Object.keys(S.notes).length ? '<div class="sv-eyebrow">Moje vysvětlení</div><ul class="pf-notes">' + Object.keys(S.notes).map((id) => '<li><b>' + esc((byId(id) || { t: id }).t) + '</b>' + esc(S.notes[id]) + '</li>').join('') + '</ul>' : '') +
       '<div class="sv-eyebrow">Kód postupu</div><p class="sv-note">Přenese postup na jiné zařízení. Vyfoť si QR nebo opiš kód.</p><div class="row">' + U.btn({ label: 'Zobrazit můj kód', icon: 'eye', kind: 'soft', small: true, cls: 'b-code' }) + '</div><div class="pf-code" hidden></div><form class="imp" autocomplete="off"><input name="k" placeholder="Načíst kód postupu" aria-label="Kód postupu" spellcheck="false"><button class="sv-btn sv-btn--soft sv-btn--sm" type="submit"><span>Načíst</span></button></form>' +
       '<div class="row pf-misc">' + U.btn({ label: 'Úvod znovu', icon: 'play', kind: 'ghost', small: true, cls: 'b-intro' }) + U.btn({ label: 'Smazat postup', icon: 'close', kind: 'ghost', small: true, cls: 'b-reset' }) + '</div></div>');
     const lv = U.level({ value: S.level, onChange: (v) => { S.level = v; G.save(); } }); $('.pf-lv', node).appendChild(lv.el);
     const sh = U.sheet.open({ eyebrow: 'Profil', title: 'Stanice Atlas', node, snap: 'full', onClose: () => { if (dock.active === 'me') dock.set('globe'); } });
-    $$('.seg[data-k] button', node).forEach((b) => (b.onclick = () => { const k = b.parentNode.dataset.k; S[k] = b.dataset.v; G.save(); $$('button', b.parentNode).forEach((x) => x.classList.toggle('is-on', x === b)); }));
+    $$('.seg[data-k] button', node).forEach((b) => (b.onclick = () => { const k = b.parentNode.dataset.k; S[k] = b.dataset.v; G.save(); $$('button', b.parentNode).forEach((x) => x.classList.toggle('is-on', x === b)); if (k === 'plan') { const n = b.parentNode.nextElementSibling; if (n) n.textContent = hodiny() ? 'Kapitola na dvě vyučovací hodiny: 2 mise a Křižovatka, potom 2 mise a brífink.' : 'Krátký režim: Křižovatka po 3 misích, čtvrtá mise je nepovinná.'; paintHud(); paintMarkers(); } }));
     $('.b-code', node).onclick = () => {
       const code = window.ProgressCode.encode(S), url = location.origin + location.pathname + (TMA ? '?svet=tma' : '') + '#kod=' + code;
       let qr = ''; try { const q = qrcode(0, 'M'); q.addData(url); q.make(); qr = q.createSvgTag(4, 8); } catch (e) {}

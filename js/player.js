@@ -15,7 +15,7 @@ window.Player = (function () {
     myth: 'To zní skoro pravdivě – to je na polopravdách to nebezpečné.',
     volba: 'Tohle není test. Každá možnost má cenu. Hledej tu s nejmenší.'
   };
-  const KIND = { quiz: 'Otázka', volba: 'Rozhodnutí', order: 'Seřaď', odhad: 'Odhad', mytus: 'Mýtus, fakt, nebo polopravda?', najdi: 'Najdi na glóbu' };
+  const KIND = { quiz: 'Otázka', volba: 'Rozhodnutí', order: 'Seřaď', odhad: 'Odhad', mytus: 'Mýtus, fakt, nebo polopravda?', najdi: 'Najdi na glóbu', zdroje: 'Porovnej dva zdroje', obhajoba: 'Odhadni a zdůvodni' };
 
   /* ---------- panel ---------- */
   let panel = null;
@@ -61,9 +61,9 @@ window.Player = (function () {
       const lens = C.LENSES[st.l] || C.LENSES.priroda;
       b.innerHTML = '<div class="st' + (isDeep ? ' st--deep' : '') + '">' +
         '<div class="st-meta"><span class="sv-chip" style="color:' + lens.c + '">' + ic(lens.icon, 14) + esc(lens.n) + '</span>' + (isDeep ? '<span class="sv-chip sv-chip--ember">' + ic('peak', 14) + 'Hloubkový vrt</span>' : '<span class="sv-note">Zastávka ' + (idx + 1) + ' z ' + total + '</span>') + '</div>' +
-        '<p class="st-txt"></p><div class="st-gl" hidden></div>' +
+        '<p class="st-txt"></p>' + (st.more ? '<details class="st-more"><summary>' + ic('eye', 16) + '<span>Detaily a zdroje</span></summary><p>' + esc(G.tx(st.more)) + '</p></details>' : '') + '<div class="st-gl" hidden></div>' +
         '<div class="st-tools">' + (st.easy ? '<button class="tool" data-t="easy" aria-pressed="false">' + ic('minus', 16) + '<span>Jednoduše</span></button>' : '') + '<button class="tool" data-t="say" hidden>' + ic('sound', 16) + '<span>Poslech</span></button></div>' +
-        '<div class="st-kind sv-eyebrow">' + esc(KIND[st.k] || '') + '</div><h3 class="st-q sv-title">' + esc(G.tx(st.q || '')) + '</h3>' +
+        '<div class="st-kind sv-eyebrow">' + esc(KIND[st.k] || '') + '</div><h3 class="st-q sv-title">' + gloss(st.q || '', st.w) + '</h3>' +
         '<div class="st-play"></div><div class="st-hint"></div><div class="st-fb" aria-live="polite"></div>' +
         '<div class="st-next"></div>' +
         '<button class="st-report">' + ic('shield', 15) + '<span>Myslím, že to není správně</span></button></div>';
@@ -193,6 +193,47 @@ window.Player = (function () {
     };
   };
 
+  W.zdroje = function (a) {
+    const st = a.st, card = (s, k) => '<div class="src2-c"><span class="src2-k sv-eyebrow">Zdroj ' + k + '</span><b>' + esc(G.tx(s[0])) + '</b><p>„' + esc(G.tx(s[1])) + '“</p></div>';
+    a.play.innerHTML = '<div class="src2">' + card(st.a, 'A') + card(st.b, 'B') + '</div><div class="src2-o"></div>';
+    return W.quiz(Object.assign({}, a, { play: $('.src2-o', a.play) }));
+  };
+
+  W.obhajoba = function (a) {
+    const st = a.st, S = G.S; let min = st.min, max = st.max, locked = false, why = '';
+    const unit = st.unit ? ' ' + st.unit : '';
+    let val = Math.round(((min + max) / 2) / st.step) * st.step;
+    function paint() {
+      a.play.innerHTML = '<div class="est ob"><output class="est-v sv-num">' + fmt(val) + '<small>' + esc(unit) + '</small></output><input type="range" min="' + min + '" max="' + max + '" step="' + st.step + '" value="' + val + '" aria-label="Můj odhad"' + (locked ? ' disabled' : '') + '><div class="est-sc"><span>' + fmt(min) + '</span><span>' + fmt(max) + '</span></div>' +
+        (locked ? '' : '<label class="sv-note" for="ob-why">' + esc(G.tx(st.why || 'Proč si to myslíš? Jedna věta.')) + '</label><textarea id="ob-why" class="ob-why" maxlength="300" rows="2" placeholder="Protože…">' + esc(why) + '</textarea><div class="ord-go">' + U.btn({ label: 'Porovnat se skutečností', icon: 'target', kind: 'soft', cls: 'est-go' }) + '</div>') + '</div>';
+      const r = $('input', a.play); r.oninput = () => { val = +r.value; $('.est-v', a.play).innerHTML = fmt(val) + '<small>' + esc(unit) + '</small>'; };
+      const t = $('.ob-why', a.play); if (t) t.oninput = () => { why = t.value; };
+      const g = $('.est-go', a.play); if (g) g.onclick = check;
+    }
+    paint();
+    function reveal(mine) {
+      const good = Math.abs(mine - st.ans) <= st.tol;
+      const bar = (v) => Math.max(0, Math.min(100, (v - st.min) / (st.max - st.min) * 100));
+      const html = '<div class="ob-cmp"><div class="ob-bar"><i class="ob-m" style="left:' + bar(mine) + '%"></i><i class="ob-a" style="left:' + bar(st.ans) + '%"></i></div>' +
+        '<p><span class="ob-k ob-k--m"></span>Tvůj odhad: <b>' + fmt(mine) + esc(unit) + '</b></p><p><span class="ob-k ob-k--a"></span>Podle zdroje: <b>' + fmt(st.ans) + esc(unit) + '</b></p>' +
+        (why ? '<p class="ob-y">Tvoje zdůvodnění: „' + esc(why) + '“</p>' : '') + '<p>' + esc(G.tx(st.fb || '')) + '</p></div>';
+      return { good, html };
+    }
+    function check() {
+      const t = $('.ob-why', a.play); why = (t ? t.value : why).trim();
+      if (why.length < 3) { if (t) t.focus(); a.react('Napiš krátce, proč si to myslíš. Stačí jedna věta.', false); return; }
+      locked = true; const mine = val; paint();
+      const r = reveal(mine);
+      try { window.DataStore.note({ pupil: S.name, mission: a.m.id, ch: a.m.ch, title: a.m.t + ' · odhad', text: 'Odhad ' + fmt(mine) + unit + ' (zdroj ' + fmt(st.ans) + unit + '): ' + why }); } catch (e) { /* ukládání je nepovinné */ }
+      a.react(r.good ? 'Blízko a se zdůvodněním. Přesně tak pracuje badatel.' : 'Dobrý pokus. Porovnej svůj odhad se skutečností a podívej se, kde se úvaha rozešla.', r.good);
+      a.done(r.good, r.html);
+    }
+    return {
+      onHint(i) { if (i === 1 && !locked) { const span = Math.max(st.tol * 4, st.step * 4); min = Math.max(st.min, Math.floor((st.ans - span) / st.step) * st.step); max = Math.min(st.max, Math.ceil((st.ans + span * 0.8) / st.step) * st.step); val = Math.max(min, Math.min(max, val)); paint(); } },
+      show() { if (locked) return; locked = true; why = why.trim(); const mine = val; paint(); a.done(false, reveal(mine).html); }
+    };
+  };
+
   W.mytus = function (a) {
     const st = a.st; let k = 0, miss = 0, locked = false;
     const NAME = { f: 'Fakt', m: 'Mýtus', p: 'Polopravda' };
@@ -312,9 +353,9 @@ window.Player = (function () {
   }
 
   /* ---------- Křižovatka ---------- */
-  function cross(ch) {
+  function cross(ch, o) {
     return new Promise((resolve) => {
-      const S = G.S, pairs = ch.xr.filter((p) => C.CONCEPTS[p[0]] && C.CONCEPTS[p[1]]);
+      const S = G.S, pairs = ((o && o.pairs) || ch.xr).filter((p) => C.CONCEPTS[p[0]] && C.CONCEPTS[p[1]]);
       let i = 0, errors = 0, quit = false;
       openPanel({ eyebrow: 'Kapitola ' + ch.id + ' · Křižovatka', title: 'Znovu napoj atlas', color: ch.color, onClose: () => { quit = true; closePanel(); resolve(false); } });
       G.globe.flyTo(ch.lon, ch.lat, 1.3, 1200);

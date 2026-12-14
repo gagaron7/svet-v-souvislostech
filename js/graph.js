@@ -40,7 +40,7 @@ window.Graph = (function () {
     container.innerHTML = '';
     const { nodes, edges, fresh } = data;
     if (!nodes.length) {
-      container.innerHTML = '<div class="graph-empty"><div class="ge-i">🕸️</div><p>Tvoje mapa souvislostí je zatím prázdná.</p><p>Dokonči první výpravu na glóbusu a objevíš první pojmy. Každý pojem se pak propojí s dalšími – i z úplně jiných koutů světa.</p></div>';
+      container.innerHTML = '<div class="graph-empty">' + window.Icons.svg('network', { size: 44 }) + '<p class="sv-title">Síť je zatím prázdná.</p><p class="sv-body">Dokonči první misi na glóbu. Každý objevený pojem se tu objeví jako uzel světla a propojí se s dalšími – i z úplně jiných koutů světa.</p></div>';
       return;
     }
     layout(nodes, edges);
@@ -67,12 +67,12 @@ window.Graph = (function () {
       g.setAttribute('transform', `translate(${n.x.toFixed(1)},${n.y.toFixed(1)})`);
       g.dataset.id = n.id;
       const lens = C.LENSES[n.l];
-      g.innerHTML = `<circle r="25" class="nb" style="stroke:${lens.c}"></circle><text class="ne" y="1">${n.e}</text>${label(n.n)}`;
+      g.innerHTML = `<circle r="25" class="nb" style="stroke:${lens.c}"></circle><g style="color:${lens.c}">${window.Icons.svg(lens.icon, { size: 22 }).replace('<svg', '<svg x="-11" y="-11"')}</g>${label(n.n)}`;
       gN.appendChild(g);
     }
     container.appendChild(svg);
     const zc = document.createElement('div'); zc.className = 'graph-ctrl';
-    zc.innerHTML = '<button class="icon-btn" data-z="in" aria-label="Přiblížit mapu">＋</button><button class="icon-btn" data-z="out" aria-label="Oddálit mapu">－</button><button class="icon-btn" data-z="fit" aria-label="Celá mapa">⟲</button>';
+    zc.innerHTML = window.UI.iconBtn({ icon: 'plus', label: 'Přiblížit síť' }).replace('<button', '<button data-z="in"') + window.UI.iconBtn({ icon: 'minus', label: 'Oddálit síť' }).replace('<button', '<button data-z="out"') + window.UI.iconBtn({ icon: 'target', label: 'Celá síť' }).replace('<button', '<button data-z="fit"');
     container.appendChild(zc);
     const vb0 = vb.slice();
     zc.onclick = (e) => { const b = e.target.closest('[data-z]'); if (!b) return; if (b.dataset.z === 'fit') { vb = vb0.slice(); setVB(); } else zoomTo(vb.slice(), b.dataset.z === 'in' ? 0.7 : 1.4); };

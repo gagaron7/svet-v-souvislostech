@@ -29,7 +29,7 @@
     let rot = [-15, -30, 0], zoom = 1, baseR = 200, cx = 0, cy = 0;
     const proj = d3.geoOrthographic().clipAngle(90).precision(0.6);
     let path = d3.geoPath(proj), pathL = null, pathM = null;
-    let markers = [], arcs = [], selectedCountry = null, onMarker = () => {}, onCountry = () => {}, onLight = () => {};
+    let markers = [], arcs = [], selectedCountry = null, onMarker = () => {}, onCountry = () => {}, onLight = () => {}, onTap = null;
     let dirty = true, anim = null, autoSpin = true, vel = [0, 0], lastInteract = 0;
     let occupied = [], seaHits = [], showSeas = true;
     // ---- svět: A / B ----
@@ -208,8 +208,8 @@
         const tip = e < 1 ? d3.geoInterpolate(a.from, a.to)(e) : a.to;
         const ls = { type: 'LineString', coordinates: e < 1 ? sample(a.from, tip) : [a.from, a.to] };
         ctx.beginPath(); path(ls);
-        ctx.strokeStyle = 'rgba(255,123,79,0.26)'; ctx.lineWidth = 7; ctx.stroke();
-        ctx.strokeStyle = 'rgba(255,196,160,0.96)'; ctx.lineWidth = 1.8; ctx.setLineDash(e < 1 ? [] : [6, 5]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = a.gold ? 'rgba(242,193,102,0.28)' : 'rgba(255,123,79,0.26)'; ctx.lineWidth = a.gold ? 8 : 7; ctx.stroke();
+        ctx.strokeStyle = a.gold ? 'rgba(255,226,160,0.98)' : 'rgba(255,196,160,0.96)'; ctx.lineWidth = 1.8; ctx.setLineDash(e < 1 ? [] : [6, 5]); ctx.stroke(); ctx.setLineDash([]);
         if (e < 1) {                                          // jiskra na špičce rozsvěcované nitě
           const p = proj(tip);
           if (p) { const gp = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], 14); gp.addColorStop(0, 'rgba(255,255,255,1)'); gp.addColorStop(0.4, 'rgba(255,170,110,.7)'); gp.addColorStop(1, 'rgba(255,123,79,0)'); ctx.fillStyle = gp; ctx.beginPath(); ctx.arc(p[0], p[1], 14, 0, 7); ctx.fill(); }
@@ -358,6 +358,7 @@
         el.dataset.id = m.id;
         el.setAttribute('aria-label', m.label);
         el.innerHTML = '<span class="mk-in" style="--c:' + m.color + '">' + m.icon + '</span>' + (m.badge ? '<span class="mk-b">' + m.badge + '</span>' : '');
+        el.addEventListener('click', (e) => { if (e.detail === 0) onMarker(m.id); });   // klávesnice (Enter/mezerník)
         markersEl.appendChild(el);
         return { ...m, el };
       });
@@ -447,6 +448,7 @@
       const p = proj.invert([x - r.left, y - r.top]);
       if (!p || Math.hypot(x - r.left - cx, y - r.top - cy) > baseR * zoom) { selectedCountry = null; hideTip(); dirty = true; return; }
       const f = countries.find((c) => d3.geoContains(c, p));
+      if (onTap && onTap(p, f) === true) { selectedCountry = f || null; dirty = true; return; }
       if (mode === 'tma' && litAt(p[0], p[1]) < 0.3 && !(f && litCountry(f) > 0.3)) {   // ve tmě nic nevidíš
         selectedCountry = null; dirty = true; showTip({ properties: { n: 'Zatím ve tmě', kindText: 'Obnov souvislosti a rozsvítíš to' } }, x - r.left, y - r.top); return;
       }
@@ -470,7 +472,7 @@
       lcv = document.createElement('canvas'); mcv = document.createElement('canvas'); lctx = lcv.getContext('2d'); mctx = mcv.getContext('2d');
       pathL = d3.geoPath(proj, lctx); pathM = d3.geoPath(proj, mctx);
       markersEl = wrap.querySelector('#markers, .g-markers'); tipEl = wrap.querySelector('#country-tip, .g-tip');
-      onMarker = opts.onMarker || onMarker; onCountry = opts.onCountry || onCountry; onLight = opts.onLight || onLight;
+      onMarker = opts.onMarker || onMarker; onCountry = opts.onCountry || onCountry; onLight = opts.onLight || onLight; onTap = opts.onTap || onTap;
       if (opts.mode) mode = opts.mode === 'tma' ? 'tma' : 'svet';
       if (opts.autoSpin === false) autoSpin = false;
       resize(); bind(opts);
@@ -480,7 +482,8 @@
     }
 
     return {
-      init, setMarkers, setArcs, flyTo, resize,
+      init, setMarkers, setTap(fn) { onTap = fn || null; },
+      project(ll) { const p = proj(ll); const r = canvas.getBoundingClientRect(); return p && visible(ll[0], ll[1], 0) ? [r.left + p[0], r.top + p[1]] : null; }, setArcs, flyTo, resize,
       get state() { return { rot: rot.slice(), zoom }; },
       countryCount: countries.length,
       stopSpin() { autoSpin = false; },

@@ -1,0 +1,354 @@
+/* Přehrávač mise (beta): zastávky quiz / volba / order / odhad / mytus / najdi, Křižovatka, shrnutí se zdroji.
+   Závisí na window.G (js/app.js), window.UI, window.Icons, window.Globe, window.DataStore. */
+window.Player = (function () {
+  const U = window.UI, C = window.CONTENT, esc = U.esc, ic = U.ic;
+  const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0').replace('.', ',');
+  const R = {
+    good: ['Přesně. Atlas to potvrzuje.', 'Sedí. Tahle souvislost drží.', 'Dobrá volba. Spojnice svítí.', 'Souhlasím. Přesně tak to je.', 'Hotovo – a spojnice svítí.'],
+    bad: ['Zajímavé. Proč tě to napadlo? Podívej se ještě jednou do textu.', 'Tahle možnost vypadá logicky – proto je dobrá past. Zkus jinou.', 'Ještě ne. Zkus to znovu.', 'To by dávalo smysl, kdyby platil opak. Tady se děje něco jiného.'],
+    second: 'Nic se neděje. Chceš Radu? Je to normální nástroj.',
+    third: 'Ukážu ti to. Pojem se odkryje stejně, tohle je v pořádku.',
+    order: 'Podívej se na velikosti. Pořadí, které vypadá logicky, nemusí být to správné.',
+    myth: 'To zní skoro pravdivě – to je na polopravdách to nebezpečné.',
+    volba: 'Tohle není test. Každá možnost má cenu. Hledej tu s nejmenší.'
+  };
+  const KIND = { quiz: 'Otázka', volba: 'Rozhodnutí', order: 'Seřaď', odhad: 'Odhad', mytus: 'Mýtus, fakt, nebo polopravda?', najdi: 'Najdi na glóbu' };
+
+  /* ---------- panel ---------- */
+  let panel = null;
+  function openPanel(o) {
+    closePanel();
+    panel = U.el('<section class="pl" role="dialog" aria-label="' + esc(o.title) + '" style="--c:' + (o.color || 'var(--sv-ember)') + '"><header class="pl-top"><div class="pl-ttl"><span class="sv-eyebrow">' + esc(o.eyebrow) + '</span><b>' + esc(o.title) + '</b></div><div class="pl-dots"></div>' + U.iconBtn({ icon: 'close', label: 'Odejít z mise (postup se uloží)' }) + '</header><div class="pl-body"></div></section>');
+    document.querySelector('.sv-app').appendChild(panel);
+    document.body.classList.add('is-playing');
+    requestAnimationFrame(() => panel && panel.classList.add('is-in'));
+    $('.sv-iconbtn', panel).onclick = () => o.onClose && o.onClose();
+    return panel;
+  }
+  function closePanel() {
+    if (!panel) return; const p = panel; panel = null; p.classList.remove('is-in'); p.classList.add('is-out');
+    document.body.classList.remove('is-playing', 'is-peek'); setTimeout(() => p.remove(), 420);
+  }
+  function dots(n, i) {
+    const d = $('.pl-dots', panel); if (!d) return;
+    let h = ''; for (let k = 0; k < n; k++) h += (k ? '<s class="' + (k <= i ? 'on' : '') + '"></s>' : '') + '<i class="' + (k < i ? 'on' : k === i ? 'cur' : '') + '"></i>';
+    d.innerHTML = h;
+  }
+  const body = () => $('.pl-body', panel);
+  function peek(on) { document.body.classList.toggle('is-peek', !!on); }
+
+  /* ---------- texty ---------- */
+  function gloss(txt, w) {
+    let h = esc(G.tx(txt));
+    if (w) Object.keys(w).forEach((k) => { const re = new RegExp('(^|[^\\p{L}])(' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'iu'); h = h.replace(re, (m0, a, b) => a + '<button class="gl" data-w="' + esc(k) + '">' + b + '</button>'); });
+    return h;
+  }
+  function nora(box, text, opt) {
+    opt = opt || {};
+    return U.narrator.say(box, { name: opt.zk ? 'Zkratka' : 'Nora', glyph: opt.zk ? 'Z' : 'N', text: G.tx(text), accent: opt.zk ? '#8b97a0' : 'var(--sv-ember)', speed: 14 });
+  }
+
+  /* ---------- jedna zastávka ---------- */
+  // vrací Promise<{ok, hints, errors}>
+  function runStep(m, st, idx, total, isDeep) {
+    return new Promise((resolve) => {
+      const S = G.S, level = S.level, guided = level === 'zaklad';
+      let easy = S.textMode === 'short' && !!st.easy, errors = 0, hintsUsed = 0, finished = false;
+      const b = body(); b.scrollTop = 0;
+      const lens = C.LENSES[st.l] || C.LENSES.priroda;
+      b.innerHTML = '<div class="st' + (isDeep ? ' st--deep' : '') + '">' +
+        '<div class="st-meta"><span class="sv-chip" style="color:' + lens.c + '">' + ic(lens.icon, 14) + esc(lens.n) + '</span>' + (isDeep ? '<span class="sv-chip sv-chip--ember">' + ic('peak', 14) + 'Hloubkový vrt</span>' : '<span class="sv-note">Zastávka ' + (idx + 1) + ' z ' + total + '</span>') + '</div>' +
+        '<p class="st-txt"></p><div class="st-gl" hidden></div>' +
+        '<div class="st-tools">' + (st.easy ? '<button class="tool" data-t="easy" aria-pressed="false">' + ic('minus', 16) + '<span>Jednoduše</span></button>' : '') + '<button class="tool" data-t="say" hidden>' + ic('sound', 16) + '<span>Poslech</span></button></div>' +
+        '<div class="st-kind sv-eyebrow">' + esc(KIND[st.k] || '') + '</div><h3 class="st-q sv-title">' + esc(G.tx(st.q || '')) + '</h3>' +
+        '<div class="st-play"></div><div class="st-hint"></div><div class="st-fb" aria-live="polite"></div>' +
+        '<div class="st-next"></div>' +
+        '<button class="st-report">' + ic('shield', 15) + '<span>Myslím, že to není správně</span></button></div>';
+      const root = $('.st', b), txtEl = $('.st-txt', root), play = $('.st-play', root), fb = $('.st-fb', root), hintBox = $('.st-hint', root), next = $('.st-next', root);
+      const paintTxt = () => { txtEl.innerHTML = gloss(easy && st.easy ? st.easy : st.txt, st.w); const t = $('[data-t="easy"]', root); if (t) { t.classList.toggle('is-on', easy); t.setAttribute('aria-pressed', easy); } };
+      paintTxt();
+      root.addEventListener('click', (e) => {
+        const g = e.target.closest('.gl'); if (g) { const box = $('.st-gl', root); box.hidden = false; box.innerHTML = '<b>' + esc(g.dataset.w) + '</b> ' + esc(st.w[g.dataset.w]); return; }
+        const t = e.target.closest('.tool'); if (!t) return;
+        if (t.dataset.t === 'easy') { easy = !easy; paintTxt(); G.log('easy', m, idx, isDeep); widget.onEasy && widget.onEasy(easy); }
+        if (t.dataset.t === 'say') G.speak(txtEl.textContent + '. ' + (st.q || ''));
+      });
+      if (G.canSpeak()) $('[data-t="say"]', root).hidden = false;
+      $('.st-report', root).onclick = () => G.report({ m, step: idx, deep: isDeep, q: st.q || st.txt });
+
+      // Rada (3 stupně): Průvodce hned; jinak se nabídne po 2. chybě
+      let hint = null;
+      const hintLevels = (st.h || []).slice(0, 3).map((t, i) => ({ kind: ['Směr', 'Zúžení', 'Ukaž mi'][i], text: G.tx(t) }));
+      function mountHint() {
+        if (hint || !hintLevels.length) return;
+        hint = U.hint({ levels: hintLevels, penalty: 0, onReveal(i) { hintsUsed++; G.log('hint', m, idx, isDeep, i + 1); widget.onHint && widget.onHint(i); if (i === hintLevels.length - 1) widget.show && widget.show(); } });
+        hintBox.appendChild(hint.el);
+      }
+      if (guided) mountHint();
+
+      function react(text, good) { fb.innerHTML = '<div class="fb-n"></div>'; nora($('.fb-n', fb), text); fb.dataset.k = good ? 'good' : 'bad'; }
+      function explain(html) { const d = document.createElement('div'); d.className = 'fb-x'; d.innerHTML = html; fb.appendChild(d); }
+      function done(ok, html) {
+        if (finished) return; finished = true;
+        if (ok) G.sound('good'); 
+        if (html) explain(html);
+        if (st.gain && C.CONCEPTS[st.gain]) { const c = C.CONCEPTS[st.gain]; const fresh = G.gain(st.gain); explain('<div class="gain' + (fresh ? ' is-new' : '') + '" style="--lc:' + (C.LENSES[c.l] || lens).c + '">' + ic((C.LENSES[c.l] || lens).icon, 18) + '<span><small>' + (fresh ? 'Nový pojem' : 'Pojem') + '</small><b>' + esc(c.n) + '</b>' + esc(c.d) + '</span></div>'); }
+        next.innerHTML = U.btn({ label: idx + 1 < total ? 'Další zastávka' : 'Dokončit', icon: 'next', kind: 'ember', cls: 'st-go' });
+        $('.st-go', next).onclick = () => { G.sound('tap'); resolve({ ok, hints: hintsUsed, errors }); };
+        setTimeout(() => { const r = next.getBoundingClientRect(), pb = b.getBoundingClientRect(); if (r.bottom > pb.bottom) b.scrollBy({ top: r.bottom - pb.bottom + 24, behavior: 'smooth' }); }, 80);
+      }
+      function wrong(text, html) {
+        errors++; G.sound('bad');
+        root.classList.remove('shake'); void root.offsetWidth; root.classList.add('shake');
+        if (errors >= 3) { react(R.third, false); G.log('shown', m, idx, isDeep); widget.show(); return; }
+        react(errors === 2 ? R.second : (text || pick(R.bad)), false);
+        if (html) explain(html);
+        if (errors === 2) mountHint();
+      }
+      const api = { st, root, play, fb, react, explain, done, wrong, easy: () => easy, m };
+      const widget = (W[st.k] || W.quiz)(api);
+    });
+  }
+
+  /* ---------- widgety ---------- */
+  const W = {};
+  W.quiz = W.volba = function (a) {
+    const st = a.st; let opts = shuffle(st.o.map((o, i) => ({ t: o[0], ok: !!o[1], fb: o[2], i })));
+    if (st.k === 'volba') a.react(R.volba, true);
+    const paint = () => {
+      const red = a.easy() && opts.length > 2 ? (() => { const c = opts.find((o) => o.ok); const w = opts.find((o) => !o.ok); return opts.filter((o) => o === c || o === w); })() : opts;
+      a.play.innerHTML = '<div class="opts">' + red.map((o) => '<button class="opt" data-i="' + o.i + '"><span class="opt-k"></span><span>' + esc(G.tx(o.t)) + '</span></button>').join('') + '</div>';
+    };
+    paint();
+    let locked = false;
+    a.play.addEventListener('click', (e) => {
+      const btn = e.target.closest('.opt'); if (!btn || locked || btn.disabled) return;
+      const o = opts.find((x) => x.i === +btn.dataset.i);
+      if (o.ok) { locked = true; btn.classList.add('is-ok'); $$('.opt', a.play).forEach((x) => (x.disabled = true)); a.react(pick(R.good), true); a.done(true, esc(G.tx(o.fb || ''))); }
+      else { btn.classList.add('is-no'); btn.disabled = true; a.wrong(null, esc(G.tx(o.fb || ''))); }
+    });
+    return {
+      onEasy: () => { if (!locked) paint(); },
+      onHint(i) { if (i === 1) { const w = $$('.opt:not(:disabled)', a.play).find((x) => !opts.find((o) => o.i === +x.dataset.i).ok); if (w) { w.disabled = true; w.classList.add('is-dim'); } } },
+      show() { if (locked) return; locked = true; const c = opts.find((o) => o.ok); $$('.opt', a.play).forEach((x) => { x.disabled = true; if (+x.dataset.i === c.i) x.classList.add('is-ok'); }); a.done(false, esc(G.tx(c.fb || ''))); }
+    };
+  };
+
+  W.order = function (a) {
+    const st = a.st, tier = st.mode === 'tier';
+    const items = st.items.map((x, i) => ({ t: x[0], w: x[1], lab: x[2], i }));
+    const correct = items.slice().sort((p, q) => tier ? q.w - p.w : p.w - q.w);
+    let cur = shuffle(items); if (cur.every((x, k) => x === correct[k])) cur.reverse();
+    let fixed = 0, sel = null, locked = false;
+    const okAt = (x, k) => tier ? x.w === correct[k].w : x === correct[k];
+    function applyEasy(on) { fixed = on ? 1 : 0; if (on) { cur = cur.filter((x) => x !== correct[0]); cur.unshift(correct[0]); } }
+    function paint(mark) {
+      a.play.innerHTML = '<div class="ord"><div class="ord-end sv-eyebrow">' + ic('chevron', 14) + esc(st.top || 'Nahoře') + '</div><ol>' + cur.map((x, k) => '<li class="ord-i' + (k < fixed ? ' is-fixed' : '') + (sel === k ? ' is-sel' : '') + (mark ? (okAt(x, k) ? ' is-ok' : ' is-no') : '') + '" data-k="' + k + '"><span class="ord-n">' + (k + 1) + '</span><span class="ord-t">' + esc(G.tx(x.t)) + (locked && x.lab ? '<small>' + esc(x.lab) + '</small>' : '') + '</span><span class="ord-b"><button data-mv="-1" aria-label="Posunout výš"' + (k <= fixed ? ' disabled' : '') + '>' + ic('chevron', 18, 'up') + '</button><button data-mv="1" aria-label="Posunout níž"' + (k < fixed || k === cur.length - 1 ? ' disabled' : '') + '>' + ic('chevron', 18, 'down') + '</button></span></li>').join('') + '</ol><div class="ord-end sv-eyebrow">' + esc(st.bottom || 'Dole') + '</div>' + (locked ? '' : '<p class="sv-note">Klepni na dvě položky a prohodí se, nebo použij šipky.</p><div class="ord-go">' + U.btn({ label: 'Zkontrolovat', icon: 'check', kind: 'soft', cls: 'ord-check' }) + '</div>') + '</div>';
+    }
+    if (a.easy()) applyEasy(true);
+    paint();
+    a.play.addEventListener('click', (e) => {
+      if (locked) return;
+      const mv = e.target.closest('[data-mv]'), li = e.target.closest('.ord-i');
+      if (e.target.closest('.ord-check')) return check();
+      if (!li) return; const k = +li.dataset.k; if (k < fixed) return;
+      if (mv) { const j = k + +mv.dataset.mv; if (j < fixed || j >= cur.length) return; [cur[k], cur[j]] = [cur[j], cur[k]]; sel = null; G.sound('tap'); return paint(); }
+      if (sel == null) { sel = k; return paint(); }
+      if (sel !== k) { [cur[k], cur[sel]] = [cur[sel], cur[k]]; G.sound('tap'); }
+      sel = null; paint();
+    });
+    function check() {
+      const ok = cur.every((x, k) => okAt(x, k));
+      if (ok) { locked = true; paint(true); a.react(pick(R.good), true); a.done(true, esc(G.tx(st.fb || ''))); }
+      else { paint(true); const n = cur.filter((x, k) => okAt(x, k)).length; a.wrong(tier ? R.order : null, '<p class="sv-note">Na správném místě: ' + n + ' z ' + cur.length + '.</p>'); }
+    }
+    return {
+      onEasy(on) { if (!locked) { applyEasy(on); paint(); } },
+      onHint(i) { if (i === 1 && !locked) { applyEasy(true); fixed = Math.min(cur.length - 1, 2); cur = correct.slice(0, fixed).concat(cur.filter((x) => correct.indexOf(x) >= fixed)); paint(); } },
+      show() { if (locked) return; locked = true; cur = correct.slice(); paint(true); a.done(false, esc(G.tx(st.fb || ''))); }
+    };
+  };
+
+  W.odhad = function (a) {
+    const st = a.st; let min = st.min, max = st.max, locked = false;
+    const unit = st.unit ? ' ' + st.unit : '';
+    let val = Math.round(((min + max) / 2) / st.step) * st.step;
+    function paint() {
+      a.play.innerHTML = '<div class="est"><output class="est-v sv-num">' + fmt(val) + '<small>' + esc(unit) + '</small></output><input type="range" min="' + min + '" max="' + max + '" step="' + st.step + '" value="' + val + '" aria-label="Odhad"><div class="est-sc"><span>' + fmt(min) + '</span><span>' + fmt(max) + '</span></div>' + (locked ? '' : '<div class="ord-go">' + U.btn({ label: 'Potvrdit odhad', icon: 'target', kind: 'soft', cls: 'est-go' }) + '</div>') + '</div>';
+      const r = $('input', a.play); r.oninput = () => { val = +r.value; $('.est-v', a.play).innerHTML = fmt(val) + '<small>' + esc(unit) + '</small>'; };
+      const g = $('.est-go', a.play); if (g) g.onclick = check;
+    }
+    paint();
+    const ans = () => 'Podle zdroje: <b>' + fmt(st.ans) + esc(unit) + '</b>. ' + esc(G.tx(st.fb || ''));
+    function check() {
+      if (Math.abs(val - st.ans) <= st.tol) { locked = true; paint(); a.react(Math.abs(val - st.ans) <= st.tol / 2 ? 'Skoro na čárku.' : pick(R.good), true); a.done(true, ans()); }
+      else a.wrong(val < st.ans ? 'Ve skutečnosti je to víc. Zkus vyšší číslo.' : 'Ve skutečnosti je to méně. Zkus nižší číslo.');
+    }
+    return {
+      onHint(i) { if (i === 1 && !locked) { const span = Math.max(st.tol * 4, st.step * 4); min = Math.max(st.min, Math.floor((st.ans - span) / st.step) * st.step); max = Math.min(st.max, Math.ceil((st.ans + span * 0.8) / st.step) * st.step); val = Math.max(min, Math.min(max, val)); paint(); } },
+      show() { if (locked) return; locked = true; val = st.ans; paint(); a.done(false, ans()); }
+    };
+  };
+
+  W.mytus = function (a) {
+    const st = a.st; let k = 0, miss = 0, locked = false;
+    const NAME = { f: 'Fakt', m: 'Mýtus', p: 'Polopravda' };
+    function card() {
+      const c = st.cards[k];
+      a.play.innerHTML = '<div class="myth"><div class="myth-n sv-note">Výrok ' + (k + 1) + ' z ' + st.cards.length + '</div><blockquote class="myth-c">' + esc(G.tx(c[0])) + '</blockquote><div class="myth-b">' + ['f', 'p', 'm'].map((x) => '<button class="myth-o" data-v="' + x + '">' + ic(x === 'f' ? 'check' : x === 'm' ? 'close' : 'eye', 18) + '<span>' + NAME[x] + '</span></button>').join('') + '</div><div class="myth-x"></div></div>';
+    }
+    card();
+    a.play.addEventListener('click', (e) => {
+      const o = e.target.closest('.myth-o'), nx = e.target.closest('.myth-next');
+      if (nx) { k++; if (k < st.cards.length) { card(); a.fb.innerHTML = ''; } else finish(); return; }
+      if (!o || locked) return; locked = true;
+      const c = st.cards[k], ok = o.dataset.v === c[1];
+      $$('.myth-o', a.play).forEach((x) => { x.disabled = true; if (x.dataset.v === c[1]) x.classList.add('is-ok'); else if (x === o) x.classList.add('is-no'); });
+      if (ok) { G.sound('good'); a.react(pick(R.good), true); } else { miss++; G.sound('bad'); a.react(c[1] === 'p' || o.dataset.v === 'p' ? R.myth : 'Tohle je ' + NAME[c[1]].toLowerCase() + '. Proč?', false); }
+      $('.myth-x', a.play).innerHTML = '<p><b>' + NAME[c[1]] + '.</b> ' + esc(G.tx(c[2])) + '</p>' + U.btn({ label: k + 1 < st.cards.length ? 'Další výrok' : 'Hotovo', icon: 'next', kind: 'soft', small: true, cls: 'myth-next' });
+      locked = false; $$('.myth-o', a.play).forEach((x) => (x.disabled = true));
+    });
+    function finish() { a.play.innerHTML = '<p class="sv-body">Výroků správně: ' + (st.cards.length - miss) + ' z ' + st.cards.length + '. Mýty i polopravdy se šíří, protože znějí jednoduše.</p>'; a.fb.innerHTML = ''; a.done(miss === 0, ''); }
+    return { onHint() {}, show() { /* u mýtů se vysvětlení ukazuje u každé karty */ } };
+  };
+
+  W.najdi = function (a) {
+    const st = a.st, at = st.at, km = st.km || 300; let locked = false, tries = 0;
+    a.play.innerHTML = '<div class="find"><p class="sv-body">' + ic('globe', 20) + ' Otoč glóbus, přibliž si ho a klepni na místo.</p><div class="find-r sv-note"></div><div class="row">' + U.btn({ label: 'Ukázat glóbus', icon: 'eye', kind: 'soft', small: true, cls: 'find-peek' }) + '</div></div>';
+    G.globe.flyTo(at[0] + 40, Math.max(-50, Math.min(55, at[1] * 0.4)), 1.05, 900);
+    peek(true);
+    $('.find-peek', a.play).onclick = () => peek(!document.body.classList.contains('is-peek'));
+    G.globe.setTap((p) => {
+      if (locked) return false;
+      const d = Math.round(d3.geoDistance(p, at) * 6371);
+      G.globe.setMarkers([{ id: 'try', label: 'Tvůj tip', color: 'var(--sv-paper)', icon: ic('pin', 16), lon: p[0], lat: p[1], small: true, cls: 'mk-try' }]);
+      if (d <= km) { locked = true; ok(true, d); }
+      else { tries++; $('.find-r', a.play).textContent = 'Tvůj tip je asi ' + fmt(Math.round(d / 50) * 50) + ' km od cíle.'; peek(false); a.wrong(d < km * 3 ? 'Blízko. Ještě kousek.' : null); }
+      return true;
+    });
+    function ok(good, d) {
+      G.globe.setTap(null); peek(false);
+      G.globe.setMarkers([{ id: 'goal', label: 'Cíl', color: 'var(--sv-moss)', icon: ic('target', 18), lon: at[0], lat: at[1], cls: 'mk-goal' }]);
+      G.globe.flyTo(at[0], at[1], 2.4, 1200);
+      if (good) { a.react(pick(R.good), true); }
+      a.done(good, esc(G.tx(st.fb || '')));
+    }
+    return {
+      onHint(i) { if (i === 1) { G.globe.flyTo(at[0] + 6, at[1] + 4, 1.8, 1000); peek(true); } },
+      show() { if (locked) return; locked = true; ok(false); }
+    };
+  };
+
+  /* ---------- celá mise ---------- */
+  // opts: { deepOnly }
+  async function play(m, opts) {
+    opts = opts || {};
+    const S = G.S, ch = C.CHAPTERS[m.ch - 1];
+    const expert = S.level === 'expert';
+    const list = opts.deepOnly ? m.deep.map((s) => [s, true]) : m.steps.map((s) => [s, false]).concat(expert && !S.deep[m.id] ? m.deep.map((s) => [s, true]) : []);
+    let start = opts.deepOnly ? 0 : Math.min(S.prog[m.id] || 0, list.length - 1);
+    if (S.done[m.id] && !opts.deepOnly) start = 0;
+    let quit = false;
+    const res = { hints: 0, errors: 0 };
+    openPanel({ eyebrow: (opts.deepOnly ? 'Hloubkový vrt · ' : 'Kapitola ' + m.ch + ' · ') + m.place, title: m.t, color: ch.color, onClose: () => { quit = true; G.globe.setTap(null); closePanel(); G.afterMission(m, null); } });
+    G.globe.setMarkers([]);
+    // úvod: Nora + Zkratka
+    if (!opts.deepOnly && start === 0) {
+      const b = body();
+      b.innerHTML = '<div class="intro"><div class="intro-n"></div>' + (m.zk ? '<div class="intro-z"></div>' : '') + '<div class="intro-meta">' + '<span class="sv-chip">' + ic('thread', 14) + list.length + ' zastávky</span>' + (m.deep.length && !expert ? '<span class="sv-chip">' + ic('peak', 14) + 'Vrt po misi</span>' : '') + '</div>' + U.btn({ label: 'Vyrazit', icon: 'play', kind: 'ember', cls: 'intro-go' }) + '</div>';
+      const n = nora($('.intro-n', b), m.nora);
+      if (m.zk) n.done.then(() => { const z = $('.intro-z', b); if (z) nora(z, m.zk, { zk: true }); });
+      G.globe.flyTo(m.lon, m.lat, 2.2, 1300);
+      await new Promise((r) => { $('.intro-go', b).onclick = () => { n.skip(); r(); }; });
+      if (quit) return;
+    }
+    for (let i = start; i < list.length; i++) {
+      if (quit) return;
+      dots(list.length, i);
+      const [st, deep] = list[i];
+      if (st.k !== 'najdi') G.globe.flyTo(m.lon, m.lat, 2.2, 1000);
+      const r = await runStep(m, st, i, list.length, deep);
+      if (quit) return;
+      G.globe.setTap(null); peek(false);
+      res.hints += r.hints; res.errors += r.errors;
+      if (!opts.deepOnly && !deep) { S.prog[m.id] = i + 1; G.save(); }
+    }
+    if (quit) return;
+    dots(list.length, list.length);
+    const firstTime = opts.deepOnly ? !S.deep[m.id] : !S.done[m.id];
+    if (opts.deepOnly || (expert && m.deep.length)) S.deep[m.id] = 1;
+    if (!opts.deepOnly) { S.done[m.id] = 1; delete S.prog[m.id]; }
+    G.save();
+    await summary(m, opts, firstTime);
+    closePanel();
+    G.afterMission(m, { firstTime, deepOnly: !!opts.deepOnly });
+  }
+
+  function summary(m, opts, firstTime) {
+    return new Promise((resolve) => {
+      const S = G.S, b = body(); b.scrollTop = 0;
+      const expert = S.level === 'expert', canDeep = !opts.deepOnly && m.deep.length && !S.deep[m.id];
+      let note = (S.notes && S.notes[m.id]) || '';
+      b.innerHTML = '<div class="sum">' +
+        '<div class="sv-eyebrow">' + (opts.deepOnly ? 'Vrt dokončen' : 'Co teď víš') + '</div>' +
+        (opts.deepOnly ? '<p class="sv-body">Zlatý okraj razítka je tvůj. Vrt nic nepodmiňuje – je to výzva navíc.</p>' : '<ol class="sum-l">' + m.sum.map((s) => '<li>' + esc(G.tx(s)) + '</li>').join('') + '</ol>') +
+        '<details class="sum-w"' + (expert || m.final ? ' open' : '') + '><summary>' + ic('say', 18) + '<span>' + (m.final ? 'Tvoje věta pro Radu' : 'Vysvětli to vlastními slovy') + '</span><small>nepovinné</small></summary>' +
+        '<label class="sv-note" for="own">' + esc(m.write || 'Jak bys to vysvětlil' + G.tx('{a}') + ' kamarádovi? Jedna dvě věty.') + '</label>' +
+        (m.final ? '<div class="chips">' + G.myConcepts(6).map((c) => '<button class="sv-chip" data-c="' + esc(c.n) + '">' + esc(c.n) + '</button>').join('') + '</div>' : '') +
+        '<textarea id="own" maxlength="600" rows="3" placeholder="' + esc(m.write || 'Moje vysvětlení…') + '">' + esc(note) + '</textarea><div class="row">' + U.btn({ label: 'Uložit do profilu', icon: 'check', kind: 'soft', small: true, cls: 'own-save' }) + '<span class="sv-note own-ok"></span></div></details>' +
+        '<div class="src"><div class="sv-eyebrow">Zdroje mise</div><ul>' + m.src.map((s) => '<li><a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a></li>').join('') + '</ul><button class="st-report sum-rep">' + ic('shield', 15) + '<span>Myslím, že v misi něco není správně</span></button></div>' +
+        '<div class="sum-go">' + (canDeep ? U.btn({ label: 'Hloubkový vrt', icon: 'peak', kind: 'soft', cls: 'go-deep' }) : '') + U.btn({ label: 'Rozsvítit spojnici', icon: 'spark', kind: 'ember', cls: 'go-on' }) + '</div></div>';
+      const ta = $('#own', b);
+      $$('.chips [data-c]', b).forEach((x) => (x.onclick = () => { ta.value = (ta.value ? ta.value.trim() + ' ' : '') + x.dataset.c; ta.focus(); }));
+      $('.own-save', b).onclick = () => { const v = ta.value.trim(); if (!v) return; if (v === note) return; note = v; S.notes = S.notes || {}; S.notes[m.id] = v; G.save(); window.DataStore.note({ pupil: S.name, mission: m.id, ch: m.ch, title: m.t, text: v }); $('.own-ok', b).textContent = 'Uloženo. Uvidí to i vyučující na tomto zařízení.'; G.sound('tap'); };
+      $('.sum-rep', b).onclick = () => G.report({ m, step: -1, q: m.t });
+      const dp = $('.go-deep', b); if (dp) dp.onclick = () => { resolve(); setTimeout(() => play(m, { deepOnly: true }), 450); };
+      $('.go-on', b).onclick = () => { const v = ta.value.trim(); if (v && v !== note) $('.own-save', b).click(); resolve(); };
+      G.sound(firstTime ? 'win' : 'reveal');
+    });
+  }
+
+  /* ---------- Křižovatka ---------- */
+  function cross(ch) {
+    return new Promise((resolve) => {
+      const S = G.S, pairs = ch.xr.filter((p) => C.CONCEPTS[p[0]] && C.CONCEPTS[p[1]]);
+      let i = 0, errors = 0, quit = false;
+      openPanel({ eyebrow: 'Kapitola ' + ch.id + ' · Křižovatka', title: 'Znovu napoj atlas', color: ch.color, onClose: () => { quit = true; closePanel(); resolve(false); } });
+      G.globe.flyTo(ch.lon, ch.lat, 1.3, 1200);
+      const pool = [...new Set(ch.xr.flatMap((p) => [p[0], p[1]]))].concat(ch.missions.flatMap((id) => C.MISSIONS.find((x) => x.id === id).steps.map((s) => s.gain)).filter(Boolean));
+      function step() {
+        if (quit) return;
+        if (i >= pairs.length) return fin();
+        dots(pairs.length, i); errors = 0;
+        const [a, bId, label] = pairs[i], A = C.CONCEPTS[a];
+        const used = new Set([a, bId]);
+        const distract = shuffle([...new Set(pool)].filter((x) => !used.has(x) && C.CONCEPTS[x])).slice(0, 2);
+        const opts = shuffle([bId].concat(distract));
+        const b = body(); b.scrollTop = 0;
+        const la = C.LENSES[A.l];
+        b.innerHTML = '<div class="xr"><p class="sv-body">' + (i === 0 ? 'Na křižovatce se potkávají pojmy z různých míst. Ke každému najdi ten, se kterým tvoří souvislost.' : 'Další spojnice.') + '</p>' +
+          '<div class="xr-a" style="--lc:' + la.c + '">' + ic(la.icon, 22) + '<span><b>' + esc(A.n) + '</b>' + esc(A.d) + '</span></div><svg class="xr-th" viewBox="0 0 40 60"><path d="M20 0 C 4 20, 36 40, 20 60" pathLength="100"/></svg>' +
+          '<div class="xr-o">' + opts.map((id) => { const c = C.CONCEPTS[id], l = C.LENSES[c.l]; return '<button class="opt xr-b" data-id="' + id + '" style="--lc:' + l.c + '">' + ic(l.icon, 18) + '<span><b>' + esc(c.n) + '</b><small>' + esc(c.d) + '</small></span></button>'; }).join('') + '</div><div class="st-fb"></div><div class="st-next"></div></div>';
+        const fb = $('.st-fb', b);
+        b.querySelector('.xr-o').onclick = (e) => {
+          const o = e.target.closest('.xr-b'); if (!o || o.disabled) return;
+          if (o.dataset.id === bId || errors >= 2) {
+            $$('.xr-b', b).forEach((x) => { x.disabled = true; if (x.dataset.id === bId) x.classList.add('is-ok'); });
+            b.querySelector('.xr').classList.add('is-linked'); G.sound('link');
+            fb.innerHTML = '<div class="fb-n"></div><div class="fb-x"><b>' + esc(label) + '</b></div>'; nora($('.fb-n', fb), o.dataset.id === bId ? pick(R.good) : R.third);
+            G.gain(a); G.gain(bId); S.links = S.links || {}; S.links[a + '|' + bId] = 1; G.save();
+            $('.st-next', b).innerHTML = U.btn({ label: i + 1 < pairs.length ? 'Další spojnice' : 'Dokončit Křižovatku', icon: 'next', kind: 'ember', cls: 'xr-go' });
+            $('.xr-go', b).onclick = () => { i++; step(); };
+          } else { errors++; o.disabled = true; o.classList.add('is-no'); G.sound('bad'); fb.innerHTML = '<div class="fb-n"></div>'; nora($('.fb-n', fb), errors === 2 ? 'Zkus to ještě jednou. Pak ti spojnici ukážu.' : pick(R.bad)); G.log(errors === 2 ? 'shown' : 'xr-miss', { id: 'xr' + ch.id, ch: ch.id }, i, false); }
+        };
+      }
+      function fin() { S.xr[ch.id] = 1; G.save(); closePanel(); resolve(true); }
+      step();
+    });
+  }
+
+  return { play, cross, closePanel, get open() { return !!panel; } };
+})();

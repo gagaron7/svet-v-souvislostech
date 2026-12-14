@@ -141,7 +141,7 @@ window.UI = (function () {
       pips.innerHTML = api.levels.map((_, i) => '<i class="' + (i < api.used ? 'on' : '') + '"></i>').join('');
       $('.lbl', b).textContent = api.used === 0 ? 'Nápověda' : api.used < n ? 'Další krok' : 'Vše odhaleno';
       b.disabled = api.used >= n;
-      const pen = o.penalty == null ? 1 : o.penalty;
+      const pen = o.penalty == null ? 0 : o.penalty;
       cost.textContent = pen ? (api.used === 0 ? 'Nápovědu odkryješ po krocích. Každý krok ubere ' + pen + ' ' + (pen === 1 ? 'světlo' : 'světla') + '.' : 'Použito: ' + api.used + ' z ' + n + ' · −' + api.used * pen + ' světla') : 'Nápovědu odkryješ po krocích.';
     }
     b.onclick = () => {
@@ -156,9 +156,9 @@ window.UI = (function () {
 
   /* ---------- volba obtížnosti ---------- */
   const LEVELS = [
-    { id: 'zaklad', name: 'Průvodce', icon: 'compass', mult: 1, text: 'Nápovědy po krocích a jednodušší vysvětlení pojmů. Ideální, když si nejsi jistý/á.' },
-    { id: 'vyzva', name: 'Výzva', icon: 'peak', mult: 1.5, text: 'Bez nápověd. Otázky chtějí vlastní úsudek a hledání souvislostí mezi kapitolami.' },
-    { id: 'expert', name: 'Expert', icon: 'spark', mult: 2, text: 'Bez nápověd a s časem. Odhaduj důsledky a propoj více oborů najednou.' }
+    { id: 'zaklad', name: 'Průvodce', icon: 'compass', text: 'Rada po krocích, tlačítko Jednoduše a kratší texty. Nic se nepočítá – používej, co pomůže.' },
+    { id: 'vyzva', name: 'Výzva', icon: 'peak', text: 'Bez Rady (nabídne se, jen když uvízneš). Po každé misi čeká nepovinný Hloubkový vrt.' },
+    { id: 'expert', name: 'Expert', icon: 'spark', text: 'Bez Rady, Hloubkový vrt přímo v misi a vlastní vysvětlení. Bez časomíry.' }
   ];
   const prefs = {
     get(k, d) { try { const v = localStorage.getItem('svv.' + k); return v == null ? d : v; } catch (_) { return d; } },
@@ -173,7 +173,7 @@ window.UI = (function () {
       const i = Math.max(0, opts.findIndex((x) => x.id === id)), x = opts[i]; api.value = x.id;
       root.style.setProperty('--i', i); root.dataset.v = x.id;
       root.querySelectorAll('.sv-level__opt').forEach((b) => { const on = b.dataset.id === x.id; b.classList.toggle('is-sel', on); b.setAttribute('aria-checked', on); });
-      info.innerHTML = '<p>' + esc(x.text) + '</p><div class="sv-level__mult">×' + String(x.mult).replace('.', ',') + '<small>světel</small></div>';
+      info.innerHTML = '<p>' + esc(x.text) + '</p>' + (x.mult ? '<div class="sv-level__mult">×' + String(x.mult).replace('.', ',') + '<small>světel</small></div>' : '');
       if (!silent) { prefs.set('level', x.id); o.onChange && o.onChange(x.id, x); }
     } };
     root.addEventListener('click', (e) => { const b = e.target.closest('.sv-level__opt'); if (b) api.set(b.dataset.id); });

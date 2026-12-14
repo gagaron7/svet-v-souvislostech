@@ -4,81 +4,139 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#09121a">
 <link rel="icon" href="img/icon-192.png">
-<title>Pro učitele – Svět v souvislostech: Výprava</title>
+<title>Pro vedoucí výpravy – Svět v souvislostech</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/design.css">
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f5f7fb;color:#1b2433;line-height:1.5}
-  .wrap{max-width:900px;margin:0 auto;padding:24px 18px 60px}
-  h1{font-size:26px;margin:.2em 0} h2{margin-top:1.6em;border-bottom:2px solid #d9e1ef;padding-bottom:4px} h3{margin:.2em 0}
-  .muted{color:#5a6578} .card{background:#fff;border:1px solid #d9e1ef;border-radius:14px;padding:14px 16px;margin:12px 0}
-  .code{display:inline-block;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:20px;letter-spacing:.08em;background:#fff3c8;border:2px dashed #d4a63a;border-radius:10px;padding:4px 12px}
-  table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden} th,td{border:1px solid #d9e1ef;padding:7px 10px;text-align:left;vertical-align:top;font-size:14px} th{background:#eaf0fa}
-  .tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#eaf0fa;margin:2px 2px 0 0}
-  .stub{color:#8a6a1c} ul{padding-left:20px} li{margin:3px 0}
-  .warn{background:#fff8e6;border-color:#f0d58a}
-  @media print{body{background:#fff}.card{break-inside:avoid}.noprint{display:none}}
+  html,body{margin:0;background:#09121a}
+  body.sv{min-height:100vh;background:radial-gradient(120% 50% at 80% -10%,#19303f,transparent 60%),#09121a;line-height:1.5}
+  .pg{max-width:1080px;margin:0 auto;padding:28px 20px 100px}
+  a{color:var(--sv-tide)}
+  h1{font:420 clamp(34px,6vw,56px)/1.05 var(--sv-serif);margin:10px 0 8px}
+  h2{font:500 26px/1.2 var(--sv-serif);margin:48px 0 6px;display:flex;align-items:center;gap:12px}
+  h2::after{content:"";flex:1;height:1px;background:var(--sv-paper-4)}
+  h3{font:500 20px/1.2 var(--sv-serif);margin:0 0 6px}
+  .lead{max-width:62ch;color:var(--sv-paper-2);font-size:17px}
+  .card{background:var(--sv-paper-5);border-radius:var(--sv-r-card);padding:18px 20px;margin:14px 0}
+  .code{display:inline-block;font:700 19px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;padding:8px 14px;border-radius:12px;background:rgba(255,123,79,.14);color:var(--sv-ember-2)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--sv-paper-5)}
+  th{font:600 11px/1.2 var(--sv-sans);letter-spacing:.12em;text-transform:uppercase;color:var(--sv-paper-3)}
+  td small{color:var(--sv-paper-3)}
+  .tw{overflow:auto;max-height:520px;border-radius:16px;background:rgba(5,9,13,.4)}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+  .empty{color:var(--sv-paper-3);padding:14px}
+  .tag{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--sv-paper-5);font-size:12px;margin:2px 4px 2px 0;color:var(--sv-paper-2)}
+  .tag.r-nepravdivy{background:rgba(239,127,142,.18);color:#f3a5b0}.tag.r-zastarale{background:rgba(232,195,122,.18);color:var(--sv-sand)}.tag.r-zavadejici{background:rgba(91,192,232,.16);color:var(--sv-tide)}
+  ol,ul{padding-left:20px} li{margin:4px 0}
+  .src li{font-size:14px}
+  .muted{color:var(--sv-paper-3)}
+  @media print{body.sv{background:#fff;color:#111}.sv-btn,.row,.noprint{display:none!important}.card{background:#f4f4f4;break-inside:avoid}.tw{max-height:none;background:none}h2::after{background:#ccc}a{color:#036}.code{background:#fde3d8;color:#7a2d10}}
 </style>
 </head>
-<body>
-<div class="wrap">
-  <p class="muted noprint"><a href="./">← zpět do hry</a> · <a href="#" onclick="print();return false">🖨️ vytisknout</a></p>
-  <h1>🧭 Svět v souvislostech: Výprava – stránka pro učitele</h1>
-  <p class="muted">Tuto stránku hra nikde neodkazuje. Kódy dávejte žákům až na zastávce ve třídě.</p>
+<body class="sv">
+<div class="pg">
+  <p class="noprint"><a href="./">← do hry</a> · <a href="./?svet=tma">varianta B (svět ve tmě)</a> · <a href="#" onclick="print();return false">vytisknout</a></p>
+  <div class="sv-eyebrow">Stanice Atlas · stránka pro vedoucí výpravy</div>
+  <h1>Svět v souvislostech: Výprava</h1>
+  <p class="lead">Kódy, brífinky, zdroje a záznamy z tohoto zařízení: hlášení chyb od žáků, použité nápovědy a vlastní vysvětlení. Hra tuto stránku neodkazuje. Kódy dávejte žákům až na brífinku ve třídě.</p>
 
-  <div class="card warn"><b>Učitelský kód (odemkne všechny kapitoly):</b> <span class="code">UCITEL-VIDA</span><br><span class="muted">Hodí se na projektor nebo na vyzkoušení. Žákům ho nedávejte. Kódy nezáleží na velikosti písmen ani na diakritice.</span></div>
+  <div class="card"><b>Kód vedoucího výpravy (odemkne všechny kapitoly):</b> <span class="code">UCITEL-VIDA</span><p class="muted" style="margin:8px 0 0">Na projektor nebo na vyzkoušení. Kódy nerozlišují velká a malá písmena ani diakritiku.</p></div>
+
+  <h2>Záznamy z tohoto zařízení</h2>
+  <p class="muted">Vše je uložené jen v tomto prohlížeči (localStorage). Nic se neodesílá. Na sdíleném iPadu nebo Chromebooku tu uvidíte záznamy všech žáků, kteří na něm hráli. Datová vrstva je připravená na pozdější propojení se školním úložištěm (Firebase), zatím ale žádné není.</p>
+
+  <h3 style="margin-top:28px">Hlášení „Myslím, že to není správně“</h3>
+  <div class="row"><button class="sv-btn sv-btn--soft sv-btn--sm" data-x="reports" data-f="csv">Export CSV</button><button class="sv-btn sv-btn--soft sv-btn--sm" data-x="reports" data-f="json">Export JSON</button><button class="sv-btn sv-btn--ghost sv-btn--sm" data-clear="reports">Smazat hlášení</button></div>
+  <div class="tw"><table id="t-reports"><thead><tr><th>Kdy</th><th>Žák</th><th>Mise / zastávka</th><th>Otázka</th><th>Důvod</th><th>Komentář a zdroj</th></tr></thead><tbody></tbody></table></div>
+
+  <h3 style="margin-top:28px">Použité nápovědy (žák × mise)</h3>
+  <p class="muted">Rada = odkrytý stupeň nápovědy (1 směr, 2 zúžení, 3 ukázka). „Ukázáno“ = hra po třech pokusech ukázala odpověď. Jednoduše = přepnutí na kratší text. Žáci tato čísla nikde nevidí.</p>
+  <div class="row"><button class="sv-btn sv-btn--soft sv-btn--sm" data-x="hints" data-f="csv">Export CSV</button><button class="sv-btn sv-btn--soft sv-btn--sm" data-x="hints" data-f="json">Export JSON</button><button class="sv-btn sv-btn--ghost sv-btn--sm" data-clear="hints">Smazat záznamy</button></div>
+  <div class="tw"><table id="t-hints"><thead><tr><th>Žák</th><th>Mise</th><th>Rada (stupně)</th><th>Ukázáno</th><th>Jednoduše</th><th>Obtížnost</th><th>Naposledy</th></tr></thead><tbody></tbody></table></div>
+
+  <h3 style="margin-top:28px">Vlastní vysvětlení žáků</h3>
+  <div class="row"><button class="sv-btn sv-btn--soft sv-btn--sm" data-x="notes" data-f="csv">Export CSV</button><button class="sv-btn sv-btn--soft sv-btn--sm" data-x="notes" data-f="json">Export JSON</button><button class="sv-btn sv-btn--ghost sv-btn--sm" data-clear="notes">Smazat</button></div>
+  <div class="tw"><table id="t-notes"><thead><tr><th>Kdy</th><th>Žák</th><th>Mise</th><th>Text</th></tr></thead><tbody></tbody></table></div>
 
   <h2>Jak hra funguje</h2>
   <ul>
-    <li>Žák zadá přezdívku (bez e-mailu) a vybere si avatara. Na glóbusu klepne na zářící značku a vydá se na výpravu.</li>
-    <li>Každá výprava má 4 zastávky. Na každé je krátký text, otázka a vysvětlení. Žák objeví jeden <b>pojem</b> a jeden <b>pohled</b> (příroda, historie, lidé, ekonomika, kultura, věda). Nakonec pojmy propojí v kroku „Spoj souvislost“.</li>
-    <li>Kroky „🤔 volba“ nemají jedinou správnou odpověď. Jsou to rozhodnutí z pohledu různých lidí a dobře se hodí do diskuse.</li>
-    <li>Objevené pojmy se skládají do <b>Mapy souvislostí</b>. Když žák zná pojmy z různých výprav, které spolu souvisí, objeví se zlatá „souvislost napříč světem“ a na glóbusu se mezi místy natáhne oblouk.</li>
-    <li>Po dokončení všech výprav kapitoly se zobrazí <b>zastávka ve třídě</b> s otázkami k diskusi. Po rozboru napíšete na tabuli kód a ten odemkne další kapitolu. Žáci, kteří chyběli, si starší kapitoly dohrají kdykoli.</li>
-    <li>Na konci si žák v Profilu vytvoří <b>certifikát</b> se jménem (PNG ke stažení nebo k tisku).</li>
+    <li>Kapitola = 4 mise na glóbu + <b>Křižovatka</b> (otevře se po třech misích) + <b>brífink</b> ve třídě. Po brífinku dáte kód a ten odemkne další kapitolu. Opozdilci si starší kapitoly dohrají kdykoli.</li>
+    <li>Kapitola 8 končí <b>slyšením před Radou</b> (Velká mapa souvislostí, Páka) a certifikátem s vlastní sítí žáka.</li>
+    <li>Obtížnost volí žák: <b>Průvodce</b> (Rada po krocích, tlačítko Jednoduše), <b>Výzva</b> (bez Rady, po misi nepovinný Hloubkový vrt), <b>Expert</b> (Vrt přímo v misi a vlastní vysvětlení). Nikde není časomíra ani žebříček.</li>
+    <li>Dvě varianty: <a href="./">A – svět viditelný, rozsvěcují se nitě</a>; <a href="./?svet=tma">B – svět ve tmě se postupně rozsvěcí</a> a končí úsvitem. Obě sdílejí stejný postup.</li>
+    <li>Postup se ukládá v zařízení. Při změně zařízení: Profil → Kód postupu (QR). Postup z první verze hry se převede automaticky (i starý kód postupu).</li>
+    <li>Fakta jsou z ověřených podkladů (stav k prosinci 2026). Zdroje každé mise žák vidí po jejím dokončení; níže jsou souhrnně.</li>
   </ul>
 
-  <h2>Ukládání a přenos mezi zařízeními</h2>
-  <ul>
-    <li>Postup se ukládá jen v daném zařízení a prohlížeči (localStorage). Nic se neodesílá na internet.</li>
-    <li>Pokud žák mění iPad nebo Chromebook: <b>Profil → Kód postupu → Zobrazit můj kód</b>. Kód si opíše nebo vyfotí QR. Na novém zařízení ho zadá při prvním spuštění („mám kód postupu“) nebo v Profilu. Naskenování QR kódu hru otevře rovnou s nabídkou načtení.</li>
-    <li>Doporučení: na konci každé hodiny ať si žáci kód vyfotí nebo zapíšou do sešitu.</li>
-    <li>Na iPadu: Safari → Sdílet → Přidat na plochu. Hra pak běží přes celou obrazovku a funguje i offline.</li>
-  </ul>
-
-  <h2>Návrh plánu na pololetí (18 hodin)</h2>
-  <table id="plan"><tr><th>Hodina</th><th>Co se děje</th><th>Kód na konci zastávky</th></tr></table>
-
-  <h2>Kapitoly, zastávky a kódy</h2>
+  <h2>Kapitoly, brífinky a kódy</h2>
   <div id="chapters"></div>
-
-  <h2>Pro rozšíření</h2>
-  <p>Obsah je v souboru <code>js/content.js</code>. Kapitoly 5–8 mají připravenou kostru (místa na glóbusu, názvy a lákadla), ale ještě nejsou hratelné. Jakmile se doplní kroky, stanou se hratelnými. Certifikát se odemyká po splnění všech hratelných výprav.</p>
 </div>
 <script src="js/content.js"></script>
+<script src="js/kapitoly/k1.js"></script><script src="js/kapitoly/k2.js"></script><script src="js/kapitoly/k3.js"></script><script src="js/kapitoly/k4.js"></script>
+<script src="js/kapitoly/k5.js"></script><script src="js/kapitoly/k6.js"></script><script src="js/kapitoly/k7.js"></script><script src="js/kapitoly/k8.js"></script>
+<script src="js/store.js"></script>
 <script>
-  const C = window.CONTENT;
+(function () {
+  const C = window.CONTENT, D = window.DataStore;
   const CODES = { 1: 'KAPKA', 2: 'KAKAO', 3: 'LEDOVEC', 4: 'PRALES', 5: 'VLNA', 6: 'ENERGIE', 7: 'MESTO' };
-  const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-  const plan = document.getElementById('plan');
-  let h = 1; const row = (a, b, c) => plan.insertAdjacentHTML('beforeend', `<tr><td>${a}</td><td>${b}</td><td>${c || ''}</td></tr>`);
-  row(h++, 'Úvod: co jsou souvislosti? Žáci si založí profil, otáčejí glóbusem, objevují státy a začnou 1. výpravu.');
-  for (const ch of C.CHAPTERS) {
-    const playable = C.MISSIONS.filter((m) => m.ch === ch.id && !m.stub).length;
-    row(h++, `${ch.e} <b>Kapitola ${ch.id}: ${esc(ch.n)}</b>: hraní výprav${playable ? '' : ' <span class="stub">(zatím osnova)</span>'}`);
-    if (ch.id < 8) row(h++, `🏕️ Zastávka: „${esc(ch.checkpoint.t)}“ – společná diskuse`, CODES[ch.id] ? `<span class="code">${CODES[ch.id]}</span>` : '');
+  const ROLES = 'Zpravodaj (shrne mapu) · Skeptik (hledá polopravdy) · Obhájce (hájí stanovisko) · Cestář (sleduje cestu věci na glóbu)';
+  const REASON = { nepravdivy: 'Nepravdivý údaj', zastarale: 'Zastaralé', zavadejici: 'Zavádějící', jine: 'Jiné' };
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const title = (id) => { const m = C.MISSIONS.find((x) => x.id === id); return m ? m.t : /^xr\d/.test(id) ? 'Křižovatka – kapitola ' + id.slice(2) : id; };
+  const when = (ts) => { try { return new Date(ts).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ts; } };
+  const link = (s) => /^https?:\/\//.test(s) ? '<a href="' + esc(s) + '" target="_blank" rel="noopener">' + esc(s) + '</a>' : esc(s);
+  const fill = (id, rows, cols) => { const tb = document.querySelector('#' + id + ' tbody'); tb.innerHTML = rows.length ? rows.join('') : '<tr><td class="empty" colspan="' + cols + '">Zatím nic.</td></tr>'; if (!rows.length) tb.querySelector('tr').removeAttribute('data-r'); };
+  let DATA = {};
+  function hintRows(list) {
+    const g = {};
+    for (const h of list) {
+      const k = h.pupil + '|' + h.mission; const r = g[k] || (g[k] = { pupil: h.pupil, mission: h.mission, title: title(h.mission), ch: h.ch, rada: 0, levels: [], shown: 0, easy: 0, mode: h.mode, last: h.ts });
+      if (h.kind === 'hint') { r.rada++; r.levels.push(h.level); } else if (h.kind === 'shown') r.shown++; else if (h.kind === 'easy') r.easy++;
+      if (h.ts > r.last) r.last = h.ts; r.mode = h.mode || r.mode;
+    }
+    return Object.values(g).sort((a, b) => a.pupil.localeCompare(b.pupil, 'cs') || (a.ch - b.ch));
   }
-  row(h++, 'Finále: velká mapa souvislostí, reflexe, certifikáty.');
+  const MODE = { zaklad: 'Průvodce', vyzva: 'Výzva', expert: 'Expert' };
+  async function load() {
+    DATA.reports = await D.list('reports'); DATA.hints = await D.list('hints'); DATA.notes = await D.list('notes');
+    fill('t-reports', DATA.reports.slice().reverse().map((r) => '<tr data-r><td>' + when(r.ts) + '</td><td>' + esc(r.pupil) + '</td><td>' + esc(r.title || title(r.mission)) + '<br><small>kap. ' + esc(r.ch) + (r.step > 0 ? ' · zastávka ' + esc(r.step) + (r.deep ? ' (vrt)' : '') : ' · celá mise') + ' · var. ' + esc(r.variant || 'A') + '</small></td><td>' + esc(r.question) + '</td><td><span class="tag r-' + esc(r.reason) + '">' + esc(REASON[r.reason] || r.reason) + '</span></td><td>' + esc(r.comment) + (r.source ? '<br><small>Zdroj: ' + link(r.source) + '</small>' : '') + '</td></tr>'), 6);
+    DATA.hintSummary = hintRows(DATA.hints);
+    fill('t-hints', DATA.hintSummary.map((r) => '<tr data-r><td>' + esc(r.pupil) + '</td><td>' + esc(r.title) + '<br><small>kap. ' + esc(r.ch) + '</small></td><td>' + r.rada + (r.levels.length ? ' <small>(' + r.levels.join(', ') + ')</small>' : '') + '</td><td>' + r.shown + '</td><td>' + r.easy + '</td><td>' + esc(MODE[r.mode] || r.mode || '') + '</td><td>' + when(r.last) + '</td></tr>'), 7);
+    fill('t-notes', DATA.notes.slice().reverse().map((n) => '<tr data-r><td>' + when(n.ts) + '</td><td>' + esc(n.pupil) + '</td><td>' + esc(n.title || title(n.mission)) + '</td><td>' + esc(n.text) + '</td></tr>'), 4);
+  }
+  function csv(rows) {
+    if (!rows.length) return '';
+    const cols = [...new Set(rows.flatMap((r) => Object.keys(r)))];
+    const q = (v) => { v = Array.isArray(v) ? v.join(' ') : v == null ? '' : String(v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    return '\ufeff' + cols.join(';') + '\n' + rows.map((r) => cols.map((c) => q(r[c])).join(';')).join('\n');
+  }
+  function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+  document.addEventListener('click', async (e) => {
+    const x = e.target.closest('[data-x]'), c = e.target.closest('[data-clear]');
+    if (x) {
+      const col = x.dataset.x, rows = col === 'hints' && x.dataset.f === 'csv' ? DATA.hintSummary.map((r) => ({ zak: r.pupil, mise: r.title, kapitola: r.ch, rada: r.rada, stupne: r.levels.join(' '), ukazano: r.shown, jednoduse: r.easy, obtiznost: MODE[r.mode] || r.mode, naposledy: r.last })) : DATA[col];
+      const d = new Date().toISOString().slice(0, 10), base = 'svv-' + ({ reports: 'hlaseni', hints: 'napovedy', notes: 'vysvetleni' })[col] + '-' + d;
+      if (x.dataset.f === 'csv') download(base + '.csv', csv(rows), 'text/csv;charset=utf-8'); else download(base + '.json', JSON.stringify(DATA[col], null, 2), 'application/json');
+    }
+    if (c && confirm('Opravdu smazat tyto záznamy v tomto zařízení? Nejdřív si je případně exportujte.')) { await D.clear(c.dataset.clear); load(); }
+  });
+  load();
   const box = document.getElementById('chapters');
   for (const ch of C.CHAPTERS) {
-    const ms = C.MISSIONS.filter((m) => m.ch === ch.id);
-    const concepts = ms.filter((m) => !m.stub).flatMap((m) => m.steps.map((s) => C.CONCEPTS[s.gain]));
-    box.insertAdjacentHTML('beforeend', `<div class="card"><h3>${ch.e} Kapitola ${ch.id}: ${esc(ch.n)}</h3>
-      <p><b>Výpravy:</b></p><ul>${ms.map((m) => `<li>${m.e} <b>${esc(m.t)}</b> – ${esc(m.place)}${m.stub ? ' <span class="stub">(připravuje se: ' + esc(m.teaser) + ')</span>' : ''}</li>`).join('')}</ul>
-      ${concepts.length ? `<p><b>Pojmy:</b> ${concepts.map((c) => `<span class="tag">${c.e} ${esc(c.n)}</span>`).join('')}</p>` : ''}
-      <p><b>🏕️ Zastávka ve třídě: ${esc(ch.checkpoint.t)}</b></p><ul>${ch.checkpoint.q.map((q) => `<li>${esc(q)}</li>`).join('')}</ul>
-      ${CODES[ch.id] ? `<p><b>Kód po zastávce (odemkne kapitolu ${ch.id + 1}):</b> <span class="code">${CODES[ch.id]}</span></p>` : '<p><b>Poslední kapitola</b>: po ní si žáci vytvoří certifikát.</p>'}
-      <p><b>Zdroje:</b></p><ul class="muted">${ch.sources.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div>`);
+    const ms = ch.missions.map((id) => C.MISSIONS.find((m) => m.id === id));
+    const src = []; ms.forEach((m) => m.src.forEach((s) => { if (!src.find((x) => x[1] === s[1])) src.push(s); }));
+    box.insertAdjacentHTML('beforeend', '<div class="card"><div class="sv-eyebrow">Kapitola ' + ch.id + '</div><h3>' + esc(ch.t) + '</h3><p class="muted" style="margin:0 0 10px">' + esc(ch.sub) + '</p>' +
+      '<div class="grid"><div><b>Mise</b><ul>' + ms.map((m) => '<li>' + esc(m.t) + ' <small class="muted">– ' + esc(m.place) + (m.final ? ' (finále)' : '') + '</small></li>').join('') + '<li>Křižovatka <small class="muted">– propojení pojmů kapitoly</small></li></ul>' +
+      '<b>Norina ukvapená hypotéza</b><p class="muted" style="margin:4px 0 0">„' + esc(ch.hyp) + '“ – žáci ji během kapitoly opraví nebo doplní.</p></div>' +
+      '<div><b>Brífink: ' + esc(ch.brief.t) + '</b><ol>' + ch.brief.q.map((q) => '<li>' + esc(q) + '</li>').join('') + '</ol><p class="muted" style="margin:0">Role: ' + ROLES + '. Na konci třída vybere tři nejdůležitější souvislosti.</p>' +
+      (CODES[ch.id] ? '<p style="margin:12px 0 0"><b>Kód po brífinku</b> (odemkne kapitolu ' + (ch.id + 1) + '): <span class="code">' + CODES[ch.id] + '</span></p>' : '<p style="margin:12px 0 0"><b>Poslední kapitola.</b> Po finále si žáci v Profilu stáhnou certifikát.</p>') + '</div></div>' +
+      '<details style="margin-top:12px"><summary><b>Zdroje kapitoly (' + src.length + ')</b></summary><ul class="src">' + src.map((s) => '<li><a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a></li>').join('') + '</ul></details></div>');
   }
+})();
 </script>
 </body>
 </html>

@@ -415,3 +415,12 @@ form.shake { animation:st-shake .4s; }
 .jrn summary { display:flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; font-weight:600; list-style:none; }
 .jrn summary::-webkit-details-marker { display:none; }
 .jrn ul { margin:0; padding-left:18px; display:flex; flex-direction:column; gap:6px; font-size:14px; color:var(--sv-paper-2); }
+
+/* ---------- v3.0 2. kolo: čitelnost HUD, chat bublina hráče, kompaktní Rovnováha ---------- */
+.hudw::before { content:''; position:fixed; top:0; left:0; right:0; height:96px; pointer-events:none; background:linear-gradient(180deg, rgba(8,14,26,.82) 0%, rgba(8,14,26,.36) 62%, rgba(8,14,26,0) 100%); z-index:-1; }
+.hudw { position:relative; z-index:4; }
+.dlg-me { align-self:flex-end; max-width:86%; margin:2px 0 8px auto; padding:9px 14px; border-radius:16px 16px 4px 16px; background:rgba(91,192,232,.18); box-shadow:inset 0 0 0 1px rgba(91,192,232,.35); color:var(--sv-paper); font:500 14.5px/1.35 var(--sv-sans); }
+.rov { gap:9px; }
+.rov-meters { gap:6px; padding:10px 12px; }
+.rov-sl { gap:6px; }
+.rov-s input[type=range] { height:30px; }

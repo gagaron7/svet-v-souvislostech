@@ -31,7 +31,7 @@
       if (trait && trait in S.compass) S.compass[trait] = (S.compass[trait] || 0) + (pts || 1);
       if (note) { S.journal = S.journal || []; S.journal.unshift({ ts: Date.now(), trait: trait || 'zvedavost', text: note }); if (S.journal.length > 40) S.journal.length = 40; }
       G.save();
-      try { window.DataStore.compass({ pupil: S.name || '(bez jména)', trait, pts: pts || 1, note: note || '', totals: { ...S.compass } }); } catch (e) {}
+      if (S.name) try { window.DataStore.compass({ pupil: S.name, trait, pts: pts || 1, note: note || '', totals: { ...S.compass } }); } catch (e) {}
     }
   };
 
@@ -461,7 +461,7 @@
       };
       function show(idx) {
         const b = BEATS[idx];
-        n = U.narrator.say($('.story-n', s), { name: 'Nora', glyph: 'N', text: b.text, accent: 'var(--sv-ember)', speed: 16 });
+        n = U.narrator.say($('.story-n', s), { name: 'Nora', glyph: 'N', text: b.text, accent: 'var(--sv-ember)', speed: 7 });
         const box = $('.story-opts', s);
         box.innerHTML = b.opts.map((o, i) => '<button type="button" class="sv-btn sv-btn--' + o.kind + ' sv-btn--sm story-ch" data-i="' + i + '"><span>' + esc(o.label) + '</span></button>').join('');
         box.onclick = (e) => {

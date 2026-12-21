@@ -268,7 +268,7 @@ window.Player = (function () {
         return;
       }
       if (e.target.closest('.ret-idk')) {
-        if (!humbled) { humbled = true; G.sound('humble'); G.compass && G.compass('otevrenost', 1, 'Řetězec: požádal o první článek'); }
+        if (!humbled) { humbled = true; G.sound('humble'); G.compass && G.compass('otevrenost', 1, 'Řetězec: odkryt 1. článek na vyžádání'); }
         const cur0 = slots[0];
         if (cur0 && cur0.i !== 0) pool.push(cur0);
         const pos = slots.findIndex((x) => x && x.i === 0);
@@ -321,6 +321,7 @@ window.Player = (function () {
       cluesBox.innerHTML = '<div class="sv-eyebrow">Nalezené důkazy</div>' +
         (st.clues || []).map((c, i) => '<div class="det-cl" style="--d:' + (i * 90) + 'ms"><b>' + esc(c[0]) + '</b><p>' + esc(G.tx(c[1])) + '</p></div>').join('');
       p2.hidden = false;
+      setTimeout(() => cluesBox.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
       if (stance === 'agree') {
         p2.innerHTML = '<p class="sv-note">Nové důkazy mluví jinak než titulek. Jak teď upravíš svůj pohled?</p><div class="det-st">' +
           '<button type="button" class="det-b det-b--shift" data-r="change">' + ic('spark', 16) + '<span>Měním názor podle důkazů</span></button>' +
@@ -349,7 +350,7 @@ window.Player = (function () {
         $$('.det-b[data-s]', p1).forEach((x) => { x.disabled = true; x.classList.toggle('is-on', x === sb); });
         if (stance === 'idk') {
           G.sound('humble');
-          G.compass && G.compass('otevrenost', 2, 'Zvolil „Zatím nevím — chci důkazy“ (' + a.m.t + ')');
+          G.compass && G.compass('otevrenost', 2, 'Poctivé „Zatím nevím — chci důkazy“ (' + a.m.t + ')');
           a.react('Skvělý reflex. Počkat si na důkazy, než člověk vynese soud, je znak dobrého geografa.', true);
         } else if (stance === 'doubt') {
           G.sound('snap');
@@ -368,7 +369,7 @@ window.Player = (function () {
         $$('.det-b[data-r]', p2).forEach((x) => { x.disabled = true; x.classList.toggle('is-on', x === rb); });
         if (rb.dataset.r === 'change') {
           G.sound('shift');
-          G.compass && G.compass('otevrenost', 2, 'Změnil názor po nových důkazech (' + a.m.t + ')');
+          G.compass && G.compass('otevrenost', 2, 'Změna názoru po nových důkazech (' + a.m.t + ')');
           a.react('Změnit názor po novém důkazu je síla, ne prohra. Přesně tak se rodí vlastní přemýšlení.', true);
         } else {
           G.sound('tap');
@@ -476,7 +477,7 @@ window.Player = (function () {
       $('.stp-idk', a.play).onclick = () => {
         if (!s || locked) return;
         G.sound('humble');
-        G.compass && G.compass('otevrenost', 1, 'Stopař: požádal o směr (' + s.name + ')');
+        G.compass && G.compass('otevrenost', 1, 'Stopař: vyžádán směr (' + s.name + ')');
         G.globe.flyTo(s.at[0] + 6, s.at[1] + 4, 1.9, 1000);
         peek(true);
         $('.find-r', a.play).textContent = 'Glóbus se natočil blíž k cíli — klepni do vyznačené oblasti.';
@@ -598,7 +599,7 @@ window.Player = (function () {
         '<div class="intro-meta">' + '<span class="sv-chip">' + ic('thread', 14) + list.length + ' zastávky</span>' + (m.deep.length && !expert ? '<span class="sv-chip">' + ic('peak', 14) + 'Vrt po misi</span>' : '') + '</div>' +
         '<div class="intro-act">' + U.btn({ label: dlg ? 'Vyrazit do terénu' : 'Vyrazit', icon: 'play', kind: 'ember', cls: 'intro-go' }) + '<button type="button" class="sv-btn sv-btn--ghost sv-btn--sm intro-back">' + ic('globe', 16) + '<span>Zpět na glóbus</span></button></div></div>';
       const n = dlg
-        ? U.narrator.say($('.intro-n', b), { name: dlg.who, glyph: dlg.glyph || dlg.who[0], text: G.tx(dlg.open), accent: ch.color || 'var(--sv-tide)', speed: 14 })
+        ? U.narrator.say($('.intro-n', b), { name: dlg.who, glyph: dlg.glyph || dlg.who[0], text: G.tx(dlg.open), accent: ch.color || 'var(--sv-tide)', speed: 8 })
         : nora($('.intro-n', b), m.nora);
       if (!dlg && m.zk) n.done.then(() => { const z = $('.intro-z', b); if (z) nora(z, m.zk, { zk: true }); });
       if (dlg) {
@@ -608,9 +609,11 @@ window.Player = (function () {
           const idx = +btn.dataset.i, o = dlg.opts[idx];
           btn.classList.add('is-on');
           if (!asked.has(idx)) { asked.add(idx); G.sound('snap'); G.compass && G.compass(o.trait || 'zvedavost', 1, dlg.who + ': ' + o.q); }
+          n.skip();
           const ans = $('.dlg-ans', b);
-          ans.innerHTML = '';
-          U.narrator.say(ans, { name: dlg.who, glyph: dlg.glyph || dlg.who[0], text: G.tx(o.a), accent: ch.color || 'var(--sv-tide)', speed: 12 });
+          ans.innerHTML = '<div class="dlg-me">' + esc(o.q) + '</div><div class="dlg-rep"></div>';
+          U.narrator.say($('.dlg-rep', ans), { name: dlg.who, glyph: dlg.glyph || dlg.who[0], text: G.tx(o.a), accent: ch.color || 'var(--sv-tide)', speed: 7 });
+          setTimeout(() => ans.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80);
         });
       }
       G.globe.flyTo(m.lon, m.lat, 2.2, 1300);

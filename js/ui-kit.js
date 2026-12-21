@@ -200,7 +200,7 @@ window.UI = (function () {
         let closed = false;
         const close = (val) => { if (closed) return; closed = true; s.classList.add('out'); setTimeout(() => { s.remove(); resolve(val); }, reduced() ? 20 : 620); };
         s._close = close;
-        s.addEventListener('click', (e) => { if (e.target.closest('[data-act]')) close(e.target.closest('[data-act]').dataset.act); else if (!s.querySelector('[data-act]')) close('tap'); });
+        s.addEventListener('click', (e) => { if (e.target.closest('[data-act]')) close(e.target.closest('[data-act]').dataset.act); else if (!s.querySelector('.sv-scene__acts [data-act]')) close('tap'); });
         if (o.auto) setTimeout(() => close('auto'), o.auto);
         if (o.onMount) o.onMount(s, close);
       });

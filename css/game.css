@@ -424,3 +424,12 @@ form.shake { animation:st-shake .4s; }
 .rov-meters { gap:6px; padding:10px 12px; }
 .rov-sl { gap:6px; }
 .rov-s input[type=range] { height:30px; }
+
+/* ---------- v3.1 Expedice: Hlas druhé strany, Reflexe Kompasu ---------- */
+.persp { display:flex; flex-direction:column; gap:8px; padding:12px 14px; border-radius:16px; background:rgba(232,195,122,.08); box-shadow:inset 0 0 0 1px rgba(232,195,122,.22); }
+.persp .sv-eyebrow { display:inline-flex; align-items:center; gap:6px; color:var(--sv-sand); }
+.persp-tabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.persp-t { min-height:38px; padding:6px 10px; border-radius:12px; background:var(--sv-paper-5); color:var(--sv-paper-2); font:600 13px/1.25 var(--sv-sans); text-align:center; transition:all .2s; }
+.persp-t.is-on { background:rgba(232,195,122,.2); color:var(--sv-paper); box-shadow:inset 0 0 0 1.5px var(--sv-sand); }
+.persp-say { margin:0; font:500 14.5px/1.45 var(--sv-serif); font-style:italic; color:var(--sv-paper); }
+.cmp-ref { margin:6px 0 0; padding-top:10px; border-top:1px solid var(--sv-paper-5); font:500 14px/1.45 var(--sv-sans); color:var(--sv-paper-2); }

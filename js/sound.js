@@ -26,7 +26,9 @@ window.Sound = (function () {
     unlock() { [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.08, 0.4, 'square', 0.03)); },
     snap() { tone(587, 0, 0.09, 'triangle', 0.07); tone(880, 0.05, 0.12, 'sine', 0.05); },
     shift() { tone(440, 0, 0.14, 'sine', 0.06); tone(554, 0.09, 0.18, 'sine', 0.06); tone(659, 0.18, 0.25, 'triangle', 0.07); },
-    humble() { tone(494, 0, 0.16, 'sine', 0.06); tone(659, 0.11, 0.26, 'sine', 0.06); }
+    humble() { tone(494, 0, 0.16, 'sine', 0.06); tone(659, 0.11, 0.26, 'sine', 0.06); },
+    tick() { tone(740, 0, 0.035, 'sine', 0.025); },
+    route() { tone(523, 0, 0.14, 'sine', 0.06); tone(659, 0.08, 0.18, 'sine', 0.06); tone(1047, 0.18, 0.36, 'triangle', 0.07); }
   };
   return {
     play(name) { try { fx[name] && fx[name](); } catch (e) {} },

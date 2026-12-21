@@ -407,8 +407,9 @@ window.Player = (function () {
           U.btn({ label: balanced ? 'Potvrdit rovnováhu' : 'Zkusit tohle rozdělení', icon: 'check', kind: balanced ? 'ember' : 'soft', cls: 'rov-go' }) +
           (moves >= 2 && !balanced ? '<button type="button" class="tool rov-commit">' + ic('compass', 15) + '<span>Přijmout tento kompromis</span></button>' : '') +
         '</div>') + '</div>';
+      let lastTick = 0;
       $$('input[type=range]', a.play).forEach((inp) => {
-        inp.oninput = () => {
+        inp.oninput = () => { const now = Date.now(); if (now - lastTick > 95) { lastTick = now; G.sound('tick'); }
           vals[inp.dataset.id] = +inp.value; moves++;
           const nr = st.calc(vals), okNow = nr.nature >= goal && nr.people >= goal && nr.future >= goal;
           inp.previousElementSibling.querySelector('em').textContent = vals[inp.dataset.id] + ' %';
@@ -596,6 +597,7 @@ window.Player = (function () {
         (dlg ? '<div class="dlg-head"><span class="sv-eyebrow">' + ic('pin', 14) + esc(dlg.who + ' · ' + dlg.role) + '</span></div>' : '') +
         '<div class="intro-n"></div>' +
         (dlg ? '<div class="dlg-opts">' + dlg.opts.map((o, i) => '<button type="button" class="dlg-b" data-i="' + i + '">' + ic('say', 16) + '<span>' + esc(o.q) + '</span></button>').join('') + '</div><div class="dlg-ans"></div>' : (m.zk ? '<div class="intro-z"></div>' : '')) +
+        (m.perspectives ? '<div class="persp"><div class="sv-eyebrow">' + ic('people', 14) + 'Hlas druhé strany · dva pohledy</div><div class="persp-tabs">' + m.perspectives.map((ps, i) => '<button type="button" class="persp-t' + (i === 0 ? ' is-on' : '') + '" data-p="' + i + '">' + esc(ps.who) + '</button>').join('') + '</div><p class="persp-say">„' + esc(m.perspectives[0].say) + '“</p></div>' : '') +
         '<div class="intro-meta">' + '<span class="sv-chip">' + ic('thread', 14) + list.length + ' zastávky</span>' + (m.deep.length && !expert ? '<span class="sv-chip">' + ic('peak', 14) + 'Vrt po misi</span>' : '') + '</div>' +
         '<div class="intro-act">' + U.btn({ label: dlg ? 'Vyrazit do terénu' : 'Vyrazit', icon: 'play', kind: 'ember', cls: 'intro-go' }) + '<button type="button" class="sv-btn sv-btn--ghost sv-btn--sm intro-back">' + ic('globe', 16) + '<span>Zpět na glóbus</span></button></div></div>';
       const n = dlg
@@ -614,6 +616,17 @@ window.Player = (function () {
           ans.innerHTML = '<div class="dlg-me">' + esc(o.q) + '</div><div class="dlg-rep"></div>';
           U.narrator.say($('.dlg-rep', ans), { name: dlg.who, glyph: dlg.glyph || dlg.who[0], text: G.tx(o.a), accent: ch.color || 'var(--sv-tide)', speed: 7 });
           setTimeout(() => ans.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80);
+        });
+      }
+      if (m.perspectives) {
+        let sawOther = false;
+        $('.persp-tabs', b).addEventListener('click', (e) => {
+          const tb = e.target.closest('.persp-t'); if (!tb) return;
+          const idx = +tb.dataset.p;
+          $$('.persp-t', b).forEach((x) => x.classList.toggle('is-on', x === tb));
+          $('.persp-say', b).textContent = '„' + m.perspectives[idx].say + '“';
+          if (idx === 1 && !sawOther) { sawOther = true; G.sound('humble'); G.compass && G.compass('otevrenost', 1, 'Hlas druhé strany: ' + m.perspectives[1].who); }
+          else G.sound('tap');
         });
       }
       G.globe.flyTo(m.lon, m.lat, 2.2, 1300);

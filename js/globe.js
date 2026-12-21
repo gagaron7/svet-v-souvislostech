@@ -208,8 +208,13 @@
         const tip = e < 1 ? d3.geoInterpolate(a.from, a.to)(e) : a.to;
         const ls = { type: 'LineString', coordinates: e < 1 ? sample(a.from, tip) : [a.from, a.to] };
         ctx.beginPath(); path(ls);
-        ctx.strokeStyle = a.gold ? 'rgba(242,193,102,0.28)' : 'rgba(255,123,79,0.26)'; ctx.lineWidth = a.gold ? 8 : 7; ctx.stroke();
-        ctx.strokeStyle = a.gold ? 'rgba(255,226,160,0.98)' : 'rgba(255,196,160,0.96)'; ctx.lineWidth = 1.8; ctx.setLineDash(e < 1 ? [] : [6, 5]); ctx.stroke(); ctx.setLineDash([]);
+        if (a.preview) {
+          ctx.strokeStyle = 'rgba(91,192,232,0.22)'; ctx.lineWidth = 5; ctx.stroke();
+          ctx.strokeStyle = 'rgba(186,232,255,0.82)'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 7]); ctx.lineDashOffset = -(now / 95); ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
+        } else {
+          ctx.strokeStyle = a.gold ? 'rgba(242,193,102,0.32)' : 'rgba(255,123,79,0.28)'; ctx.lineWidth = a.gold ? 8.5 : 7.5; ctx.stroke();
+          ctx.strokeStyle = a.gold ? 'rgba(255,226,160,0.98)' : 'rgba(255,204,168,0.98)'; ctx.lineWidth = a.gold ? 2.1 : 1.9; ctx.setLineDash(e < 1 ? [] : [7, 5]); ctx.stroke(); ctx.setLineDash([]);
+        }
         if (e < 1) {                                          // jiskra na špičce rozsvěcované nitě
           const p = proj(tip);
           if (p) { const gp = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], 14); gp.addColorStop(0, 'rgba(255,255,255,1)'); gp.addColorStop(0.4, 'rgba(255,170,110,.7)'); gp.addColorStop(1, 'rgba(255,123,79,0)'); ctx.fillStyle = gp; ctx.beginPath(); ctx.arc(p[0], p[1], 14, 0, 7); ctx.fill(); }

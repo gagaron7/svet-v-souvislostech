@@ -120,18 +120,22 @@
   }
   function arcs() {
     const out = [];
+    let last = HOME;
     for (const ch of CH) {
-      let prev = null;
-      for (const m of stations(ch).concat(finalOf(ch) ? [finalOf(ch)] : [])) {
-        if (!S.done[m.id] || m.final) continue;
-        out.push({ key: 'm:' + m.id, from: prev ? [prev.lon, prev.lat] : HOME, to: [m.lon, m.lat], instant: G._instant });
-        prev = m;
+      for (const m of stations(ch)) {
+        if (!S.done[m.id]) continue;
+        out.push({ key: 'm:' + m.id, from: last, to: [m.lon, m.lat], instant: G._instant });
+        last = [m.lon, m.lat];
       }
       if (S.xr[ch.id]) {
         const where = (cid) => MS.find((m) => m.steps.some((s) => s.gain === cid));
         ch.xr.forEach((p, k) => { const a = where(p[0]), b = where(p[1]); if (a && b && a !== b) out.push({ key: 'x:' + ch.id + ':' + k, from: [a.lon, a.lat], to: [b.lon, b.lat], gold: true, instant: G._instant }); });
       }
     }
+    // Jemný tečkovaný náhled příštího úseku expedice (80 Days styl)
+    const ch = curChapter();
+    const nextM = stations(ch).find((m) => !S.done[m.id]);
+    if (nextM) out.push({ key: 'next:' + nextM.id, from: last, to: [nextM.lon, nextM.lat], preview: true, instant: true });
     return out;
   }
   const amb = () => Math.min(0.9, 0.06 + (Object.keys(S.done).length / MS.length) * 0.8);
@@ -196,7 +200,7 @@
     if (m.final) return finale(m);
     if (r.firstTime) {
       window.Globe.flyTo(m.lon, m.lat, 1.5, 900);
-      if (TMA) { lightMission(m); G.save(); } else world();
+      if (TMA) { lightMission(m); G.save(); } else { world(); G.sound('route'); }
       const gained = m.steps.map((s) => C.CONCEPTS[s.gain]).filter(Boolean);
       const a = gained[0], b = gained[gained.length - 1];
       await new Promise((res) => setTimeout(res, 900));
@@ -383,9 +387,15 @@
           ['Argumentace', cp.argumentace, 'var(--sv-sand)', 'Vlastní názor podložený důkazy'],
           ['Otevřenost', cp.otevrenost, 'var(--sv-moss)', 'Poctivé „Nevím“ a změna názoru po důkazu']
         ];
+        const sum = cp.zvedavost + cp.souvislosti + cp.argumentace + cp.otevrenost;
+        const top = [['otevrenost', 'Nejvíc u tebe svítí Otevřenost — umíš poctivě říct „zatím nevím“ a změnit názor, když se objeví nové důkazy.'],
+          ['souvislosti', 'Vidíš svět v souvislostech — sleduješ, jak rozhodnutí na jednom konci Země pohne životem na druhém.'],
+          ['zvedavost', 'Táhne tě Zvědavost — ptáš se místních lidí a hledáš skutečné příběhy za čísly.'],
+          ['argumentace', 'Opíráš se o Argumentaci — vlastní názor dokážeš podložit ověřenými daty.']].sort((a, b) => (cp[b[0]] || 0) - (cp[a[0]] || 0))[0][1];
+        const refl = sum > 0 ? top : 'Vydej se na první místo na glóbu — tvůj Kompas malého geografa se začne rýsovat.';
         return '<div class="cmp"><div class="sv-eyebrow">' + ic('compass', 14) + 'Kompas malého geografa</div>' +
           rows.map(([n, v, c, d]) => '<div class="cmp-r"><div class="cmp-h"><b>' + n + '</b><span class="sv-num">' + v + '</span></div><div class="cmp-bar"><i style="width:' + Math.min(100, Math.round((v / max) * 100)) + '%;background:' + c + '"></i></div><small>' + d + '</small></div>').join('') +
-          '</div>';
+          '<p class="cmp-ref">' + esc(refl) + '</p></div>';
       })() +
       (S.journal && S.journal.length ? '<details class="jrn"><summary>' + ic('atlas', 16) + '<span>Cestovatelský deník (' + S.journal.length + ')</span></summary><ul>' + S.journal.slice(0, 12).map((j) => '<li><span>' + esc(j.text) + '</span></li>').join('') + '</ul></details>' : '') +
       (S.finale ? '<div class="pf-cert">' + U.btn({ label: 'Certifikát', icon: 'medal', kind: 'ember', cls: 'b-cert' }) + '</div>' : '<p class="sv-note">Certifikát se odemkne po finále v kapitole 8.</p>') +

@@ -482,4 +482,209 @@
     const m = byId(id);
     if (m) m.dialog = DIALOGS[id];
   });
+
+  /* ---------- v3.1: Hlubší zážitek v kapitolách 3–8: další hlasy, minihry a Dva pohledy ---------- */
+  const MORE_DIALOGS = {
+    maledivy: {
+      who: 'Mariyam', role: 'studentka z Malé, Maledivy', glyph: 'M',
+      open: 'Většina našich ostrovů leží jen kolem jednoho metru nad hladinou moře. Když v televizi mluví o centimetrech, u nás to znamená, jestli slaná voda zaplaví studnu.',
+      opts: [
+        { q: 'Co pro vás znamená stoupání hladiny?', a: 'Nejde o to, že ostrovy zmizí zítra. Problém přichází postupně: silnější přílivy, eroze pobřeží a zasolení sladké vody.', trait: 'zvedavost' },
+        { q: 'Proč se to řeší i daleko v Evropě?', a: 'Naše země vypouští zlomek světových emisí, ale dopady cítíme mezi prvními. Atmosféra je jen jedna.', trait: 'souvislosti' }
+      ]
+    },
+    yanomami: {
+      who: 'Davi', role: 'průvodce z povodí Amazonky', glyph: 'D',
+      open: 'Prales není prázdná plocha na mapě. Žijí tu komunity, které les znají po generace — a právě tam, kde mají svá práva, mizí les nejméně.',
+      opts: [
+        { q: 'Co je pro místní lidi největší hrozba?', a: 'Nelegální těžba zlata, znečištění řek a kácení, které ničí jejich obživu i zdraví.', trait: 'zvedavost' },
+        { q: 'Má s tím něco společného Evropa?', a: 'Hodně: dovážíme suroviny a potraviny. Právě proto vznikají pravidla, aby zboží nepocházelo z čerstvě vykáceného lesa.', trait: 'souvislosti' }
+      ]
+    },
+    bariera: {
+      who: 'Liam', role: 'mořský biolog u Velkého bariérového útesu', glyph: 'L',
+      open: 'Když voda v oceánu zůstane moc dlouho teplá, koráli zbělají — přijdou o drobné řasy, se kterými žijí. A s útesem ztrácí úkryt tisíce druhů ryb.',
+      opts: [
+        { q: 'Dokáže se korál zotavit?', a: 'Ano, pokud se voda včas ochladí a útes není oslabený dalším znečištěním. Když vlny veder přicházejí moc často, nestíhá to.', trait: 'zvedavost' },
+        { q: 'Proč oceán hřeje víc než dřív?', a: 'Světový oceán pohlcuje zhruba 90 % přebytečného tepla ze změny klimatu. Chrání souš, ale sám platí cenu.', trait: 'souvislosti' }
+      ]
+    },
+    'energie-cz': {
+      who: 'Martin', role: 'dispečer elektrické sítě v Česku', glyph: 'M',
+      open: 'V každé vteřině musí do sítě natéct přesně tolik elektřiny, kolik lidé a továrny zrovna spotřebují. Jinak zhasnou světla.',
+      opts: [
+        { q: 'Odkud se bere naše elektřina?', a: 'V Česku hlavně z jádra a uhlí, postupně přibývá slunce a vítr. Ale plyn a ropu skoro celé dovážíme.', trait: 'zvedavost' },
+        { q: 'Proč nestačí postavit jen solární panely?', a: 'Slunce nesvítí v noci a v zimě méně. Potřebujeme kombinaci zdrojů, ukládání energie a úspory.', trait: 'otevrenost' }
+      ]
+    },
+    jeruzalem: {
+      who: 'Leila', role: 'průvodkyně Starým Městem, Jeruzalém', glyph: 'L',
+      open: 'Na ploše menší než jeden kilometr čtvereční tady sousedí svatá místa judaismu, křesťanství i islámu. V jediné uličce slyšíš zvony i volání k modlitbě.',
+      opts: [
+        { q: 'Jak tu lidé různých vyznání žijí vedle sebe?', a: 'Každý den se potkávají na trzích a v úzkých uličkách. Sdílet tak malý a citlivý prostor vyžaduje obrovský respekt.', trait: 'otevrenost' },
+        { q: 'Jak to vypadá s vírou ve světě celkově?', a: 'Křesťané, muslimové, lidé bez vyznání i hinduisté tvoří každý velký kus lidstva — svět je pestřejší, než si myslíme.', trait: 'zvedavost' }
+      ]
+    },
+    praha: {
+      who: 'Jan', role: 'hydrolog u Vltavy v Praze', glyph: 'J',
+      open: 'Řeka si pamatuje staletí. Karlův most přežil obrovské povodně v roce 1890 i 2002 — a my se dodnes učíme, jak dát vodě v krajině dost prostoru.',
+      opts: [
+        { q: 'Může za každou povodeň změna klimatu?', a: 'Velké povodně byly i v minulosti. Teplejší vzduch ale unese víc vody, takže riziko extrémních dešťů roste.', trait: 'otevrenost' },
+        { q: 'Co nejvíc snižuje škody?', a: 'Včasné předpovědi, protipovodňová opatření a hlavně živá krajina, která dokáže déšť zadržet jako houba.', trait: 'souvislosti' }
+      ]
+    }
+  };
+  Object.keys(MORE_DIALOGS).forEach((id) => { const m = byId(id); if (m) m.dialog = MORE_DIALOGS[id]; });
+
+  // „Dva pohledy na stejné místo“ (Hlas druhé strany — empatie bez moralizování)
+  const PERSPECTIVES = {
+    nil: [
+      { who: 'Etiopie (horní tok)', say: 'Potřebujeme spolehlivou elektřinu pro desítky milionů lidí a rozvoj země.' },
+      { who: 'Egypt (dolní tok)', say: '95 % našich obyvatel žije u Nilu — bez předvídatelného průtoku ohrozí sucho naši úrodu.' }
+    ],
+    kakao: [
+      { who: 'Farmářka v západní Africe', say: 'Když cena bobů klesne, rodina sotva uživí děti a nemá na šetrnější hospodaření.' },
+      { who: 'Zákazník v Evropě', say: 'V obchodě vidím jen cenu tabulky — bez jasných informací nepoznám, kolik dostal pěstitel.' }
+    ],
+    maledivy: [
+      { who: 'Obyvatel nízkého ostrova', say: 'Každý centimetr hladiny znamená větší riziko pro pitnou vodu a domy.' },
+      { who: 'Průmyslová země', say: 'Přechod z fosilních paliv stojí peníze a mění pracovní místa, ale bez něj dopady dál porostou.' }
+    ],
+    eudr: [
+      { who: 'Evropský spotřebitel', say: 'Nechceme, aby naše jídlo a káva vedly ke kácení tropických pralesů.' },
+      { who: 'Drobný farmář v tropech', say: 'Potřebujeme férovou podporu a čas, abychom dokázali doložit původ úrody a ne přišli o obživu.' }
+    ],
+    'energie-cz': [
+      { who: 'Dispečer sítě', say: 'Potřebujeme zdroje, které dodají elektřinu i v bezvětrné zimní noci.' },
+      { who: 'Mladá generace', say: 'Chceme čistší vzduch a méně emisí CO₂, aby planeta zůstala obyvatelná.' }
+    ],
+    chyne: [
+      { who: 'Nová mladá rodina', say: 'Hledáme dostupné bydlení kousek od Prahy s místem ve škole.' },
+      { who: 'Starousedlík a příroda', say: 'Potřebujeme parky, stromy, veřejnou dopravu a krajinu, která zadrží déšť.' }
+    ]
+  };
+  Object.keys(PERSPECTIVES).forEach((id) => { const m = byId(id); if (m) m.perspectives = PERSPECTIVES[id]; });
+
+  // Další minihry v kapitolách 3–8
+  // Kap. 3 maledivy: Detektiv informací
+  setStep('maledivy', 1, {
+    k: 'detektiv', l: 'priroda',
+    txt: 'Na sociální síti koluje poplašný titulek o Maledivách. Zkus ho prověřit jako detektiv.',
+    more: 'Většina plochy Malediv leží jen kolem 1 m nad hladinou moře. Hladina oceánů stoupá postupně (řádově milimetry ročně, v průběhu desetiletí desítky centimetrů podle IPCC).',
+    easy: 'Maledivy jsou silně ohrožené postupným stoupáním moře a zasolováním vody, ale nezmizí za 5 let.',
+    headline: '„Maledivy se kompletně potopí pod hladinu už do 5 let!“',
+    sourceLabel: 'Senzacechtivý titulek na síti',
+    q: 'Co je na tomhle titulku zkreslené?',
+    clues: [
+      ['Fakt 1 · Tempo změny', 'Hladina světového oceánu stoupá postupně po desetiletí, ne o metr za pět let (IPCC).'],
+      ['Fakt 2 · Skutečné riziko', 'Pro nízko položené ostrovy jsou vážným problémem už dnešní silné přílivy, eroze a pronikání slané vody do podzemních zásob.'],
+      ['Fakt 3 · Proč nepřehánět', 'Přehnané termíny vedou k tomu, že lidé pak přestanou věřit i skutečným a vážným varováním vědců.']
+    ],
+    truth: 'zkreslene',
+    o: [
+      ['Přehání časový horizont; ohrožení je skutečné, ale postupné po desetiletí.', 1, 'Přesně. Rozlišovat mezi skutečným problémem a přehnaným termínem je základ mediální gramotnosti.'],
+      ['Titulek je doslova pravdivý, za 5 let už Maledivy nebudou existovat.', 0, 'Hladina oceánů roste řádově v milimetrech za rok — změna probíhá po desetiletí.'],
+      ['Stoupání hladiny moří Maledivy vůbec neohrožuje.', 0, 'Ohrožuje je velmi silně, právě proto, že leží velmi nízko nad mořem.']
+    ],
+    h: ['Jak rychle stoupá hladina oceánů?', 'Co ohrožuje ostrovy už dnes?']
+  });
+
+  // Kap. 4 eudr: Rovnováha území
+  setStep('eudr', 1, {
+    k: 'rovnovaha', l: 'ekonomika',
+    txt: 'Region na okraji tropického pralesa hledá plán, jak uživit místní obyvatele a přitom ochránit les.',
+    more: 'Pravidla proti odlesňování fungují nejlépe, když zároveň pomáhají místním farmářům s výnosy na stávající půdě a chrání práva původních obyvatel.',
+    easy: 'Vyvaž ochranu lesa, podporu farmářů a těžbu tak, aby všechny 3 ukazatele měly alespoň 60 %.',
+    q: 'Nastav udržitelný plán pro okraj pralesa.',
+    sliders: [
+      { id: 'kaceni', label: 'Rozšiřování pastvin na úkor lesa', val: 75, min: 0, max: 100 },
+      { id: 'ochrana', label: 'Ochrana lesa a původních komunit', val: 25, min: 0, max: 100 },
+      { id: 'podpora', label: 'Férové ceny a podpora stávajících farem', val: 25, min: 0, max: 100 }
+    ],
+    calc: function (v) {
+      const nature = Math.round(Math.max(5, Math.min(100, 95 - v.kaceni * 0.75 + v.ochrana * 0.35)));
+      const people = Math.round(Math.max(5, Math.min(100, v.podpora * 0.6 + v.ochrana * 0.3 + v.kaceni * 0.25)));
+      const future = Math.round(Math.max(5, Math.min(100, v.ochrana * 0.5 + v.podpora * 0.5 - v.kaceni * 0.35)));
+      let note = 'Sleduj, jak férová podpora farmářů snižuje tlak na kácení nového lesa.';
+      if (v.kaceni > 55) note = 'Rychlé kácení ničí prales i déšť pro budoucí úrodu.';
+      else if (v.podpora < 45) note = 'Bez férové podpory místní rodiny nemají jinou možnost obživy.';
+      else if (nature >= 60 && people >= 60 && future >= 60) note = 'Fungující rovnováha: les stojí a místní lidé mají stabilní obživu.';
+      return { nature, people, future, note };
+    },
+    goal: 60,
+    fb: 'Ochrana přírody funguje dlouhodobě jen tehdy, když myslí i na obživu lidí, kteří v krajině žijí.',
+    h: ['Stáhni rozšiřování pastvin pod 30 %.', 'Zvyš ochranu lesa i férovou podporu farmářů nad 65 %.']
+  });
+
+  // Kap. 5 skvrna: Řetězec souvislostí
+  setStep('skvrna', 1, {
+    k: 'retezec', l: 'priroda',
+    txt: 'Plast v oceánu nevznikl uprostřed moře. Poskládej jeho skutečnou cestu.',
+    more: 'Většina plastů v moři pochází ze souše a ztraceného rybářského vybavení; mořské proudy je stahují do vírů a slunce s vlnami je drolí na mikroplasty (< 5 mm).',
+    easy: 'Odpad na souši → řeky a pobřeží → oceánské proudy a víry → rozpad na mikroplasty.',
+    q: 'Propoj čtyři články cesty plastu do oceánu.',
+    nodes: [
+      { tag: 'Souš', text: 'Jednorázový plast mimo sběr a recyklaci' },
+      { tag: 'Řeky', text: 'Vítr a řeky odnesou odpad až k pobřeží moře' },
+      { tag: 'Proudy', text: 'Oceánské proudy ho stáhnou do velkých vírů' },
+      { tag: 'Rozpad', text: 'Slunce a vlny ho rozmělní na drobné mikroplasty' }
+    ],
+    fb: 'Proto je nejúčinnější zastavit plast ještě na souši — dřív, než se rozpadne na mikroplasty v moři.',
+    h: ['Začni u jednorázového plastu na souši.', 'Řeky ho dopraví k moři.', 'Na konci se rozpadá na mikroplasty.']
+  });
+
+  // Kap. 6 lithium: Stopař na glóbu (Austrálie → Čína)
+  setStep('lithium', 1, {
+    k: 'stopar', l: 'ekonomika',
+    txt: 'Lithium pro baterii v telefonu necestuje přímo z dolu do tvé kapsy. Vystopuj jeho cestu.',
+    more: 'Austrálie je největší těžař lithia na světě (USGS), zatímco většina zpracování a výroby bateriových článků probíhá v Číně.',
+    easy: 'Najdi nejdřív Austrálii na jižní polokouli, pak Čínu ve východní Asii.',
+    q: 'Vystopuj na glóbu dva klíčové uzly lithiové baterie.',
+    stops: [
+      { name: 'Austrálie (největší těžba)', hint: 'Hledej velký kontinent na jižní polokouli v Indickém a Tichém oceánu.', at: [134.0, -25.0], km: 1400 },
+      { name: 'Čína (zpracování a baterie)', hint: 'Teď na sever přes rovník do východní Asie.', at: [104.0, 35.0], km: 1400 }
+    ],
+    fb: 'Jediná baterie v kapse spojuje doly v Austrálii a Jižní Americe, továrny v Asii i uživatele v Evropě.',
+    h: ['Austrálie je na jižní polokouli pod Asií.', 'Čína leží ve východní Asii.']
+  });
+
+  // Kap. 7 lagos: Řetězec souvislostí
+  setStep('lagos', 2, {
+    k: 'retezec', l: 'lide',
+    txt: 'Proč kolem rychle rostoucích megaměst vznikají neformální čtvrti (slumy)? Poskládej řetězec.',
+    more: 'Lagos má podle OSN (2025) asi 12,8 mil. obyvatel a městské obyvatelstvo subsaharské Afriky se má do roku 2050 víc než zdvojnásobit.',
+    easy: 'Málo práce na venkově → stěhování do města → město nestíhá stavět byty a vodu → vznikají slumy.',
+    q: 'Propoj příčiny a následky rychlého růstu megaměsta.',
+    nodes: [
+      { tag: 'Venkov', text: 'Málo práce, škol a půdy na venkově' },
+      { tag: 'Stěhování', text: 'Statisíce lidí míří za příležitostí do velkého města' },
+      { tag: 'Tlak', text: 'Město nestíhá stavět dostupné byty, vodovod a dopravu' },
+      { tag: 'Výsledek', text: 'Na okraji vznikají přeplněné neformální čtvrti (slumy)' }
+    ],
+    fb: 'Slumy nevznikají proto, že by lidé nechtěli pracovat — ale proto, že město roste rychleji než jeho infrastruktura.',
+    h: ['Co lidi tlačí z venkova?', 'Pak přichází rychlé stěhování.', 'Nakonec město nestíhá a vznikají slumy.']
+  });
+
+  // Kap. 8 cesi-svet: Detektiv informací
+  setStep('cesi-svet', 1, {
+    k: 'detektiv', l: 'veda',
+    txt: 'O slavném českém vynálezu koluje na internetu zjednodušený příspěvek. Prověř ho!',
+    more: 'Otto Wichterle a Drahoslav Lím popsali v roce 1960 v časopise Nature gel HEMA. Na Štědrý den 1961 vyrobil Wichterle první měkké hydrogelové čočky. Tvrdé čočky ale existovaly už dřív.',
+    easy: 'Wichterle vynalezl měkké hydrogelové čočky, ne úplně první kontaktní čočky na světě.',
+    headline: '„Otto Wichterle vynalezl úplně první kontaktní čočky v dějinách!“',
+    sourceLabel: 'Populární příspěvek o českých vynálezech',
+    q: 'Jaký je přesný závěr po přečtení důkazů?',
+    clues: [
+      ['Fakt 1 · Původní článek', 'Wichterle a Lím popsali v roce 1960 v časopise Nature nový měkký gel HEMA.'],
+      ['Fakt 2 · Starší čočky', 'Tvrdé kontaktní čočky (skleněné a plastové) existovaly už před Wichterlem, ale byly nepohodlné.'],
+      ['Fakt 3 · Skutečný průlom', 'Wichterleho měkké hydrogelové čočky umožnily pohodlné nošení milionům lidí po celém světě.']
+    ],
+    truth: 'zkreslene',
+    o: [
+      ['Je to polopravda: vynalezl měkké hydrogelové čočky, tvrdé existovaly už dřív.', 1, 'Skvělé. Přesnost úspěchu neubírá — měkké čočky změnily život milionům lidí.'],
+      ['Je to stoprocentní pravda, před rokem 1961 žádné kontaktní čočky neexistovaly.', 0, 'Tvrdé kontaktní čočky existovaly už dřív; Wichterle vynalezl měkké hydrogelové.'],
+      ['Wichterle s kontaktními čočkami vůbec neměl nic společného.', 0, 'Naopak — s Drahoslavem Límem vytvořili gel HEMA a v roce 1961 první měkké čočky.']
+    ],
+    h: ['Existovaly před rokem 1961 tvrdé čočky?', 'Co přesně byl Wichterleho průlom?']
+  });
 })();

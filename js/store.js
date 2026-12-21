@@ -12,7 +12,7 @@
 
   function fresh() {
     return { v: 2, name: '', avatar: 0, gender: 'n', level: 'zaklad', textMode: 'full', done: {}, deep: {}, xr: {}, brief: {}, unlocked: 1, codeUsed: false,
-      concepts: {}, prog: {}, lights: null, muted: false, created: Date.now(), onboard: 0, signals: {}, ends: {}, finale: null, migrated: 0, plan: 'hodiny', links: {} };
+      concepts: {}, prog: {}, lights: null, muted: false, created: Date.now(), onboard: 0, signals: {}, ends: {}, finale: null, migrated: 0, plan: 'hodiny', links: {}, compass: { zvedavost: 0, souvislosti: 0, argumentace: 0, otevrenost: 0 }, journal: [] };
   }
   // převod uloženého postupu verze 1: hvězdičky → splněno (binárně), pojmy se znovu odkryjí z kroků splněných misí
   function migrate1(o) {
@@ -54,12 +54,13 @@
     async list(col) { const q = await getDocs(collection(db, 'classes', CLASS_ID, col)); return q.docs.map((d) => ({ id: d.id, ...d.data() })); },
     async clear(col) { await LocalAdapter.clear(col); }
   }; */
-  const VERSION = 'beta-2';
+  const VERSION = 'v3.0';
   window.DataStore = {
     adapter: LocalAdapter, version: VERSION,
     report(r) { return this.adapter.add('reports', { ts: new Date().toISOString(), app: VERSION, ...r }); },
     hint(h) { return this.adapter.add('hints', { ts: new Date().toISOString(), ...h }); },
     note(n) { return this.adapter.add('notes', { ts: new Date().toISOString(), ...n }); },
+    compass(c) { return this.adapter.add('compass', { ts: new Date().toISOString(), ...c }); },
     list(col) { return this.adapter.list(col); },
     clear(col) { return this.adapter.clear(col); }
   };

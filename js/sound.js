@@ -23,7 +23,10 @@ window.Sound = (function () {
     reveal() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * 0.06, 0.35, 'sine', 0.06)); },
     link() { tone(880, 0, 0.5, 'sine', 0.07); tone(1320, 0.12, 0.6, 'sine', 0.05); },
     win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.12, 0.45, 'triangle', 0.1)); tone(1319, 0.5, 0.8, 'sine', 0.06); },
-    unlock() { [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.08, 0.4, 'square', 0.03)); }
+    unlock() { [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.08, 0.4, 'square', 0.03)); },
+    snap() { tone(587, 0, 0.09, 'triangle', 0.07); tone(880, 0.05, 0.12, 'sine', 0.05); },
+    shift() { tone(440, 0, 0.14, 'sine', 0.06); tone(554, 0.09, 0.18, 'sine', 0.06); tone(659, 0.18, 0.25, 'triangle', 0.07); },
+    humble() { tone(494, 0, 0.16, 'sine', 0.06); tone(659, 0.11, 0.26, 'sine', 0.06); }
   };
   return {
     play(name) { try { fx[name] && fx[name](); } catch (e) {} },

@@ -15,17 +15,17 @@ window.Player = (function () {
     myth: 'To zní skoro pravdivě – to je na polopravdách to nebezpečné.',
     volba: 'Tohle není test. Každá možnost má cenu. Hledej tu s nejmenší.'
   };
-  const KIND = { quiz: 'Otázka', volba: 'Rozhodnutí', order: 'Seřaď', odhad: 'Odhad', mytus: 'Mýtus, fakt, nebo polopravda?', najdi: 'Najdi na glóbu', zdroje: 'Porovnej dva zdroje', obhajoba: 'Odhadni a zdůvodni' };
+  const KIND = { quiz: 'Otázka', volba: 'Rozhodnutí', order: 'Seřaď', odhad: 'Odhad', mytus: 'Mýtus, fakt, nebo polopravda?', najdi: 'Najdi na glóbu', zdroje: 'Porovnej dva zdroje', obhajoba: 'Odhadni a zdůvodni', retezec: 'Řetězec souvislostí', detektiv: 'Detektiv informací', rovnovaha: 'Rovnováha území', stopar: 'Stopař na glóbu' };
 
   /* ---------- panel ---------- */
   let panel = null;
   function openPanel(o) {
     closePanel();
-    panel = U.el('<section class="pl" role="dialog" aria-label="' + esc(o.title) + '" style="--c:' + (o.color || 'var(--sv-ember)') + '"><header class="pl-top"><div class="pl-ttl"><span class="sv-eyebrow">' + esc(o.eyebrow) + '</span><b>' + esc(o.title) + '</b></div><div class="pl-dots"></div>' + U.iconBtn({ icon: 'close', label: 'Odejít z mise (postup se uloží)' }) + '</header><div class="pl-body"></div></section>');
+    panel = U.el('<section class="pl" role="dialog" aria-label="' + esc(o.title) + '" style="--c:' + (o.color || 'var(--sv-ember)') + '"><header class="pl-top"><div class="pl-ttl"><span class="sv-eyebrow">' + esc(o.eyebrow) + '</span><b>' + esc(o.title) + '</b></div><div class="pl-dots"></div>' + '<button class="pl-exit" aria-label="Zpět na glóbus (postup se uloží)">' + ic('globe', 16) + '<span>Glóbus</span></button>' + '</header><div class="pl-body"></div></section>');
     document.querySelector('.sv-app').appendChild(panel);
     document.body.classList.add('is-playing');
     requestAnimationFrame(() => panel && panel.classList.add('is-in'));
-    $('.sv-iconbtn', panel).onclick = () => o.onClose && o.onClose();
+    $('.pl-exit', panel).onclick = () => o.onClose && o.onClose();
     return panel;
   }
   function closePanel() {
@@ -56,13 +56,13 @@ window.Player = (function () {
   function runStep(m, st, idx, total, isDeep) {
     return new Promise((resolve) => {
       const S = G.S, level = S.level, guided = level === 'zaklad';
-      let easy = S.textMode === 'short' && !!st.easy, errors = 0, hintsUsed = 0, finished = false;
+      let easy = S.textMode === 'short' && !!st.easy, errors = 0, hintsUsed = 0, finished = false, idkUsed = false;
       const b = body(); b.scrollTop = 0;
       const lens = C.LENSES[st.l] || C.LENSES.priroda;
       b.innerHTML = '<div class="st' + (isDeep ? ' st--deep' : '') + '">' +
         '<div class="st-meta"><span class="sv-chip" style="color:' + lens.c + '">' + ic(lens.icon, 14) + esc(lens.n) + '</span>' + (isDeep ? '<span class="sv-chip sv-chip--ember">' + ic('peak', 14) + 'Hloubkový vrt</span>' : '<span class="sv-note">Zastávka ' + (idx + 1) + ' z ' + total + '</span>') + '</div>' +
         '<p class="st-txt"></p>' + (st.more ? '<details class="st-more"><summary>' + ic('eye', 16) + '<span>Detaily a zdroje</span></summary><p>' + esc(G.tx(st.more)) + '</p></details>' : '') + '<div class="st-gl" hidden></div>' +
-        '<div class="st-tools">' + (st.easy ? '<button class="tool" data-t="easy" aria-pressed="false">' + ic('minus', 16) + '<span>Jednoduše</span></button>' : '') + '<button class="tool" data-t="say" hidden>' + ic('sound', 16) + '<span>Poslech</span></button></div>' +
+        '<div class="st-tools">' + (st.easy ? '<button class="tool" data-t="easy" aria-pressed="false">' + ic('minus', 16) + '<span>Jednoduše</span></button>' : '') + (st.k !== 'detektiv' && st.k !== 'stopar' && st.k !== 'retezec' && st.h && st.h.length ? '<button class="tool tool--idk" data-t="idk">' + ic('compass', 16) + '<span>Zatím nevím</span></button>' : '') + '<button class="tool" data-t="say" hidden>' + ic('sound', 16) + '<span>Poslech</span></button></div>' +
         '<div class="st-kind sv-eyebrow">' + esc(KIND[st.k] || '') + '</div><h3 class="st-q sv-title">' + gloss(st.q || '', st.w) + '</h3>' +
         '<div class="st-play"></div><div class="st-hint"></div><div class="st-fb" aria-live="polite"></div>' +
         '<div class="st-next"></div>' +
@@ -75,6 +75,7 @@ window.Player = (function () {
         const t = e.target.closest('.tool'); if (!t) return;
         if (t.dataset.t === 'easy') { easy = !easy; paintTxt(); G.log('easy', m, idx, isDeep); widget.onEasy && widget.onEasy(easy); }
         if (t.dataset.t === 'say') G.speak(txtEl.textContent + '. ' + (st.q || ''));
+        if (t.dataset.t === 'idk') { if (!idkUsed) { idkUsed = true; G.sound('humble'); G.compass && G.compass('otevrenost', 1, 'Poctivé „Zatím nevím“ (' + m.t + ')'); t.classList.add('is-on'); } mountHint(); react('Přiznat, že něco zatím nevíš, je dobrý začátek. Otevřel' + G.tx('{a}') + ' jsi vodítko — nic se nepočítá jako chyba.', true); }
       });
       if (G.canSpeak()) $('[data-t="say"]', root).hidden = false;
       $('.st-report', root).onclick = () => G.report({ m, step: idx, deep: isDeep, q: st.q || st.txt });
@@ -234,6 +235,295 @@ window.Player = (function () {
     };
   };
 
+  W.retezec = function (a) {
+    const st = a.st, nodes = st.nodes.map((n, i) => ({ tag: n.tag, text: n.text, i }));
+    let pool = shuffle(nodes), slots = new Array(nodes.length).fill(null), fixed = 0, locked = false, humbled = false;
+    function paint(mark) {
+      const doneAll = slots.every(Boolean);
+      a.play.innerHTML = '<div class="ret"><div class="ret-slots">' + slots.map((s, k) =>
+        (k ? '<div class="ret-conn' + (slots[k - 1] && s ? ' is-on' : '') + '"><i></i></div>' : '') +
+        '<button type="button" class="ret-slot' + (s ? ' is-fill' : '') + (k < fixed ? ' is-fix' : '') + (mark && s ? (s.i === k ? ' is-ok' : ' is-no') : '') + '" data-slot="' + k + '"' + (locked || k < fixed ? ' disabled' : '') + '>' +
+        '<span class="ret-num">' + (k + 1) + '</span>' +
+        (s ? '<span class="ret-body"><small>' + esc(s.tag) + '</small><b>' + esc(G.tx(s.text)) + '</b></span>' : '<span class="ret-empty">Klepni na kartu dole…</span>') +
+        '</button>'
+      ).join('') + '</div>' +
+      (locked ? '' : '<div class="ret-pool">' + pool.map((n) => '<button type="button" class="ret-card" data-card="' + n.i + '"><small>' + esc(n.tag) + '</small><span>' + esc(G.tx(n.text)) + '</span></button>').join('') + '</div>' +
+      '<div class="ret-act">' + (!fixed ? '<button type="button" class="tool ret-idk">' + ic('compass', 16) + '<span>Nevím — ukaž 1. článek</span></button>' : '') +
+      (doneAll ? U.btn({ label: 'Propojit řetězec', icon: 'network', kind: 'ember', small: true, cls: 'ret-go' }) : '') + '</div>') + '</div>';
+    }
+    if (a.easy()) { fixed = 1; slots[0] = nodes[0]; pool = pool.filter((x) => x.i !== 0); }
+    paint();
+    a.play.addEventListener('click', (e) => {
+      if (locked) return;
+      const card = e.target.closest('.ret-card');
+      if (card) {
+        const idx = +card.dataset.card, n = pool.find((x) => x.i === idx), open = slots.indexOf(null);
+        if (n && open >= 0) { slots[open] = n; pool = pool.filter((x) => x.i !== idx); G.sound('snap'); paint(); }
+        return;
+      }
+      const sl = e.target.closest('.ret-slot');
+      if (sl) {
+        const k = +sl.dataset.slot;
+        if (k >= fixed && slots[k]) { pool.push(slots[k]); slots[k] = null; G.sound('tap'); paint(); }
+        return;
+      }
+      if (e.target.closest('.ret-idk')) {
+        if (!humbled) { humbled = true; G.sound('humble'); G.compass && G.compass('otevrenost', 1, 'Řetězec: požádal o první článek'); }
+        const cur0 = slots[0];
+        if (cur0 && cur0.i !== 0) pool.push(cur0);
+        const pos = slots.findIndex((x) => x && x.i === 0);
+        if (pos > 0) slots[pos] = null;
+        slots[0] = nodes[0]; pool = pool.filter((x) => x.i !== 0); fixed = 1;
+        a.react('Výborně — začátek řetězce je na místě. Teď zkus navázat, co z toho vzniklo.', true);
+        paint();
+        return;
+      }
+      if (e.target.closest('.ret-go')) {
+        const ok = slots.every((s, k) => s && s.i === k);
+        if (ok) {
+          locked = true; paint(true); G.sound('link');
+          G.compass && G.compass('souvislosti', 2, 'Propojený řetězec: ' + a.m.t);
+          a.react('Řetězec drží pohromadě! Každý článek spouští ten další.', true);
+          a.done(true, esc(G.tx(st.fb || '')));
+        } else {
+          paint(true);
+          const n = slots.filter((s, k) => s && s.i === k).length;
+          a.wrong('Zatím sedí ' + n + ' z ' + nodes.length + ' článků. Klepnutím na kartu v řetězci ji vrátíš zpět a můžeš pořadí opravit.');
+        }
+      }
+    });
+    return {
+      onEasy(on) { if (!locked && on && !fixed) { const pos = slots.findIndex((x) => x && x.i === 0); if (pos > 0) slots[pos] = null; if (slots[0] && slots[0].i !== 0) pool.push(slots[0]); slots[0] = nodes[0]; pool = pool.filter((x) => x.i !== 0); fixed = 1; paint(); } },
+      onHint(i) { if (i === 1 && !locked) { for (let k = 0; k < Math.min(2, nodes.length - 1); k++) { const pos = slots.findIndex((x) => x && x.i === k); if (pos >= 0 && pos !== k) slots[pos] = null; if (slots[k] && slots[k].i !== k) pool.push(slots[k]); slots[k] = nodes[k]; pool = pool.filter((x) => x.i !== k); } fixed = Math.min(2, nodes.length - 1); paint(); } },
+      show() { if (locked) return; locked = true; slots = nodes.slice(); pool = []; paint(true); a.done(false, esc(G.tx(st.fb || ''))); }
+    };
+  };
+
+  W.detektiv = function (a) {
+    const st = a.st;
+    let stance = null, revised = false, quizWidget = null;
+    a.play.innerHTML = '<div class="det">' +
+      '<div class="det-card"><span class="sv-eyebrow">' + ic('shield', 14) + esc(st.sourceLabel || 'Tvrzení ze sítě') + '</span><blockquote>' + esc(G.tx(st.headline || '')) + '</blockquote></div>' +
+      '<div class="det-p1"><p class="sv-note">Než uvidíš důkazy — jaký je tvůj první dojem?</p>' +
+      '<div class="det-st">' +
+      '<button type="button" class="det-b" data-s="agree"><span>Spíš souhlasím</span></button>' +
+      '<button type="button" class="det-b" data-s="doubt"><span>Spíš pochybuji</span></button>' +
+      '<button type="button" class="det-b det-b--idk" data-s="idk">' + ic('compass', 16) + '<span>Zatím nevím — chci důkazy</span></button>' +
+      '</div></div>' +
+      '<div class="det-clues" hidden></div>' +
+      '<div class="det-p2" hidden></div>' +
+      '<div class="det-quiz" hidden></div></div>';
+
+    const p1 = $('.det-p1', a.play), cluesBox = $('.det-clues', a.play), p2 = $('.det-p2', a.play), qBox = $('.det-quiz', a.play);
+
+    function openClues() {
+      cluesBox.hidden = false;
+      cluesBox.innerHTML = '<div class="sv-eyebrow">Nalezené důkazy</div>' +
+        (st.clues || []).map((c, i) => '<div class="det-cl" style="--d:' + (i * 90) + 'ms"><b>' + esc(c[0]) + '</b><p>' + esc(G.tx(c[1])) + '</p></div>').join('');
+      p2.hidden = false;
+      if (stance === 'agree') {
+        p2.innerHTML = '<p class="sv-note">Nové důkazy mluví jinak než titulek. Jak teď upravíš svůj pohled?</p><div class="det-st">' +
+          '<button type="button" class="det-b det-b--shift" data-r="change">' + ic('spark', 16) + '<span>Měním názor podle důkazů</span></button>' +
+          '<button type="button" class="det-b" data-r="keep"><span>Chci si to ještě promyslet</span></button></div>';
+      } else {
+        p2.innerHTML = '<p class="sv-note">Důkazy máš před sebou. Vyber závěr, který nejlíp vystihuje realitu:</p>';
+        openQuiz();
+      }
+    }
+    function openQuiz() {
+      if (quizWidget) return;
+      qBox.hidden = false;
+      quizWidget = W.quiz(Object.assign({}, a, {
+        play: qBox,
+        done(ok, html) {
+          G.compass && G.compass('argumentace', 1, 'Detektiv informací: ' + a.m.t);
+          a.done(ok, html);
+        }
+      }));
+    }
+
+    a.play.addEventListener('click', (e) => {
+      const sb = e.target.closest('.det-b[data-s]');
+      if (sb && !stance) {
+        stance = sb.dataset.s;
+        $$('.det-b[data-s]', p1).forEach((x) => { x.disabled = true; x.classList.toggle('is-on', x === sb); });
+        if (stance === 'idk') {
+          G.sound('humble');
+          G.compass && G.compass('otevrenost', 2, 'Zvolil „Zatím nevím — chci důkazy“ (' + a.m.t + ')');
+          a.react('Skvělý reflex. Počkat si na důkazy, než člověk vynese soud, je znak dobrého geografa.', true);
+        } else if (stance === 'doubt') {
+          G.sound('snap');
+          G.compass && G.compass('zvedavost', 1);
+          a.react('Zdravá pochybnost. Pojďme si ji ověřit na skutečných datech.', true);
+        } else {
+          G.sound('tap');
+          a.react('Dobře, máš první tip. Teď se podívej na důkazy — možná tě překvapí.', true);
+        }
+        openClues();
+        return;
+      }
+      const rb = e.target.closest('.det-b[data-r]');
+      if (rb && !revised) {
+        revised = true;
+        $$('.det-b[data-r]', p2).forEach((x) => { x.disabled = true; x.classList.toggle('is-on', x === rb); });
+        if (rb.dataset.r === 'change') {
+          G.sound('shift');
+          G.compass && G.compass('otevrenost', 2, 'Změnil názor po nových důkazech (' + a.m.t + ')');
+          a.react('Změnit názor po novém důkazu je síla, ne prohra. Přesně tak se rodí vlastní přemýšlení.', true);
+        } else {
+          G.sound('tap');
+          a.react('V pořádku, nespěchej. Zkus teď porovnat tři možná shrnutí důkazů:', true);
+        }
+        openQuiz();
+      }
+    });
+    return {
+      onEasy(on) { quizWidget && quizWidget.onEasy && quizWidget.onEasy(on); },
+      onHint(i) { if (!stance) { stance = 'idk'; openClues(); } quizWidget && quizWidget.onHint && quizWidget.onHint(i); },
+      show() { if (!stance) { stance = 'idk'; openClues(); } if (!quizWidget) openQuiz(); quizWidget.show(); }
+    };
+  };
+
+  W.rovnovaha = function (a) {
+    const st = a.st, goal = st.goal || 60;
+    const vals = {}; (st.sliders || []).forEach((s) => (vals[s.id] = s.val));
+    let locked = false, moves = 0;
+    const barCls = (n) => (n >= goal ? 'is-ok' : n >= 40 ? 'is-mid' : 'is-low');
+    function paint() {
+      const r = st.calc(vals);
+      const balanced = r.nature >= goal && r.people >= goal && r.future >= goal;
+      a.play.innerHTML = '<div class="rov">' +
+        '<div class="rov-meters">' +
+        [['Příroda', r.nature, 'nature'], ['Místní lidé', r.people, 'people'], ['Budoucnost', r.future, 'spark']].map(([lab, v, ico]) =>
+          '<div class="rov-m ' + barCls(v) + '"><div class="rov-mh">' + ic(ico, 15) + '<span>' + lab + '</span><b class="sv-num">' + v + ' %</b></div><div class="rov-bar"><i style="width:' + v + '%"></i><s style="left:' + goal + '%"></s></div></div>'
+        ).join('') + '</div>' +
+        '<p class="rov-note">' + esc(r.note) + '</p>' +
+        '<div class="rov-sl">' + (st.sliders || []).map((s) =>
+          '<label class="rov-s"><span><b>' + esc(s.label) + '</b><em class="sv-num">' + vals[s.id] + ' %</em></span>' +
+          '<input type="range" data-id="' + s.id + '" min="' + s.min + '" max="' + s.max + '" step="5" value="' + vals[s.id] + '"' + (locked ? ' disabled' : '') + '></label>'
+        ).join('') + '</div>' +
+        (locked ? '' : '<div class="rov-act">' +
+          U.btn({ label: balanced ? 'Potvrdit rovnováhu' : 'Zkusit tohle rozdělení', icon: 'check', kind: balanced ? 'ember' : 'soft', cls: 'rov-go' }) +
+          (moves >= 2 && !balanced ? '<button type="button" class="tool rov-commit">' + ic('compass', 15) + '<span>Přijmout tento kompromis</span></button>' : '') +
+        '</div>') + '</div>';
+      $$('input[type=range]', a.play).forEach((inp) => {
+        inp.oninput = () => {
+          vals[inp.dataset.id] = +inp.value; moves++;
+          const nr = st.calc(vals), okNow = nr.nature >= goal && nr.people >= goal && nr.future >= goal;
+          inp.previousElementSibling.querySelector('em').textContent = vals[inp.dataset.id] + ' %';
+          const ms = $$('.rov-m', a.play);
+          [nr.nature, nr.people, nr.future].forEach((v, i) => {
+            ms[i].className = 'rov-m ' + barCls(v);
+            ms[i].querySelector('b').textContent = v + ' %';
+            ms[i].querySelector('.rov-bar i').style.width = v + '%';
+          });
+          $('.rov-note', a.play).textContent = nr.note;
+          const go = $('.rov-go', a.play);
+          if (go) { go.className = 'sv-btn sv-btn--' + (okNow ? 'ember' : 'soft') + ' rov-go'; go.querySelector('span').textContent = okNow ? 'Potvrdit rovnováhu' : 'Zkusit tohle rozdělení'; }
+        };
+      });
+      const go = $('.rov-go', a.play);
+      if (go) go.onclick = () => {
+        const nr = st.calc(vals), okNow = nr.nature >= goal && nr.people >= goal && nr.future >= goal;
+        if (okNow) {
+          locked = true; paint(); G.sound('win');
+          G.compass && G.compass('souvislosti', 2, 'Rovnováha území: ' + a.m.t);
+          G.compass && G.compass('argumentace', 1);
+          a.react('Podařilo se ti vyvážit přírodu, lidi i budoucnost. Vidíš, jak každá páka ovlivňuje ty ostatní.', true);
+          a.done(true, esc(G.tx(st.fb || '')));
+        } else {
+          moves += 2; paint();
+          a.wrong('Jedna z oblastí je zatím pod ' + goal + ' %. Zkus posuvníky vyvážit — nebo přijmout vědomý kompromis.');
+        }
+      };
+      const cm = $('.rov-commit', a.play);
+      if (cm) cm.onclick = () => {
+        locked = true; paint(); G.sound('humble');
+        G.compass && G.compass('otevrenost', 1, 'Vědomý kompromis v území: ' + a.m.t);
+        G.compass && G.compass('souvislosti', 1);
+        a.react('V reálném světě jsou kompromisy normální — důležité je vidět, co za svou volbu platíš.', true);
+        a.done(true, esc(G.tx(st.fb || '')));
+      };
+    }
+    paint();
+    return {
+      onHint(i) { if (i === 1 && !locked) { a.react('Tip: zaměř se na posuvník, který pomáhá přírodě i lidem zároveň.', true); } },
+      show() { if (locked) return; locked = true; paint(); a.done(false, esc(G.tx(st.fb || ''))); }
+    };
+  };
+
+  W.stopar = function (a) {
+    const st = a.st, stops = st.stops || [];
+    let cur = 0, locked = false, found = [];
+    function dirText(from, to) {
+      const dLon = to[0] - from[0], dLat = to[1] - from[1];
+      const ns = Math.abs(dLat) > 2 ? (dLat > 0 ? 'sever' : 'jih') : '';
+      const ew = Math.abs(dLon) > 2 ? (dLon > 0 ? 'východ' : 'západ') : '';
+      return ns && ew ? ns + 'o' + ew : (ns || ew || 'kousek vedle');
+    }
+    function draw() {
+      const s = stops[cur];
+      a.play.innerHTML = '<div class="stp"><div class="stp-steps">' + stops.map((x, i) =>
+        '<span class="sv-chip' + (i < cur ? ' sv-chip--moss' : i === cur ? ' sv-chip--ember' : '') + '">' + ic(i < cur ? 'check' : 'pin', 14) + esc(x.name) + '</span>'
+      ).join('') + '</div>' +
+      (s ? '<p class="sv-body"><b>Cíl ' + (cur + 1) + '/' + stops.length + ': ' + esc(s.name) + '</b><br>' + esc(s.hint) + '</p>' : '') +
+      '<div class="find-r sv-note"></div>' +
+      '<div class="row">' +
+      U.btn({ label: 'Ukázat glóbus', icon: 'eye', kind: 'soft', small: true, cls: 'find-peek' }) +
+      '<button type="button" class="tool stp-idk">' + ic('compass', 15) + '<span>Nevím — ukaž směr</span></button>' +
+      '</div></div>';
+      $('.find-peek', a.play).onclick = () => peek(!document.body.classList.contains('is-peek'));
+      $('.stp-idk', a.play).onclick = () => {
+        if (!s || locked) return;
+        G.sound('humble');
+        G.compass && G.compass('otevrenost', 1, 'Stopař: požádal o směr (' + s.name + ')');
+        G.globe.flyTo(s.at[0] + 6, s.at[1] + 4, 1.9, 1000);
+        peek(true);
+        $('.find-r', a.play).textContent = 'Glóbus se natočil blíž k cíli — klepni do vyznačené oblasti.';
+      };
+    }
+    function paintGlobe() {
+      const mks = found.map((s, i) => ({ id: 'stp' + i, label: s.name, color: 'var(--sv-moss)', icon: ic('check', 16), lon: s.at[0], lat: s.at[1], cls: 'mk-goal' }));
+      G.globe.setMarkers(mks);
+      const arcs = [];
+      for (let i = 1; i < found.length; i++) arcs.push({ key: 'stp-a' + i, from: found[i - 1].at, to: found[i].at, gold: true });
+      if (arcs.length) G.globe.setArcs(arcs);
+    }
+    draw();
+    if (stops[0]) G.globe.flyTo(stops[0].at[0] + 25, Math.max(-45, Math.min(50, stops[0].at[1] * 0.5)), 1.15, 900);
+    peek(true);
+    G.globe.setTap((p) => {
+      if (locked || !stops[cur]) return false;
+      const s = stops[cur], km = s.km || 400;
+      const d = Math.round(d3.geoDistance(p, s.at) * 6371);
+      if (d <= km) {
+        found.push(s); cur++; G.sound('link'); paintGlobe();
+        G.globe.flyTo(s.at[0], s.at[1], 2.0, 900);
+        if (cur >= stops.length) {
+          locked = true; G.globe.setTap(null); peek(false);
+          G.compass && G.compass('zvedavost', 2, 'Vystopovaná trasa: ' + a.m.t);
+          a.react('Trasa je kompletní! Na glóbu teď svítí celé propojení.', true);
+          a.done(true, esc(G.tx(st.fb || '')));
+        } else {
+          draw();
+          a.react('Máš první bod (' + s.name + ')! Teď najdi další článek trasy.', true);
+          setTimeout(() => peek(true), 600);
+        }
+      } else {
+        const dir = dirText(p, s.at);
+        G.globe.setMarkers(found.map((x, i) => ({ id: 'stp' + i, label: x.name, color: 'var(--sv-moss)', icon: ic('check', 16), lon: x.at[0], lat: x.at[1], cls: 'mk-goal' })).concat([{ id: 'try', label: 'Tvůj tip', color: 'var(--sv-paper)', icon: ic('pin', 16), lon: p[0], lat: p[1], small: true, cls: 'mk-try' }]));
+        $('.find-r', a.play).textContent = 'Tvůj tip je asi ' + fmt(Math.round(d / 50) * 50) + ' km daleko — zkus víc na ' + dir + '.';
+        peek(false);
+        a.wrong('Blízko! Hledej víc na ' + dir + '.');
+      }
+      return true;
+    });
+    return {
+      onHint(i) { const s = stops[cur]; if (i === 1 && s) { G.globe.flyTo(s.at[0] + 5, s.at[1] + 3, 2.0, 900); peek(true); } },
+      show() { if (locked) return; locked = true; found = stops.slice(); cur = stops.length; G.globe.setTap(null); peek(false); paintGlobe(); a.done(false, esc(G.tx(st.fb || ''))); }
+    };
+  };
+
   W.mytus = function (a) {
     const st = a.st; let k = 0, miss = 0, locked = false;
     const NAME = { f: 'Fakt', m: 'Mýtus', p: 'Polopravda' };
@@ -294,16 +584,40 @@ window.Player = (function () {
     if (S.done[m.id] && !opts.deepOnly) start = 0;
     let quit = false;
     const res = { hints: 0, errors: 0 };
-    openPanel({ eyebrow: (opts.deepOnly ? 'Hloubkový vrt · ' : 'Kapitola ' + m.ch + ' · ') + m.place, title: m.t, color: ch.color, onClose: () => { quit = true; G.globe.setTap(null); closePanel(); G.afterMission(m, null); } });
+    G.setActiveMission && G.setActiveMission(m);
+    openPanel({ eyebrow: (opts.deepOnly ? 'Hloubkový vrt · ' : 'Kapitola ' + m.ch + ' · ') + m.place, title: m.t, color: ch.color, onClose: () => { quit = true; G.globe.setTap(null); G.setActiveMission && G.setActiveMission(null); closePanel(); G.afterMission(m, null); } });
     G.globe.setMarkers([]);
     // úvod: Nora + Zkratka
     if (!opts.deepOnly && start === 0) {
       const b = body();
-      b.innerHTML = '<div class="intro"><div class="intro-n"></div>' + (m.zk ? '<div class="intro-z"></div>' : '') + '<div class="intro-meta">' + '<span class="sv-chip">' + ic('thread', 14) + list.length + ' zastávky</span>' + (m.deep.length && !expert ? '<span class="sv-chip">' + ic('peak', 14) + 'Vrt po misi</span>' : '') + '</div>' + U.btn({ label: 'Vyrazit', icon: 'play', kind: 'ember', cls: 'intro-go' }) + '</div>';
-      const n = nora($('.intro-n', b), m.nora);
-      if (m.zk) n.done.then(() => { const z = $('.intro-z', b); if (z) nora(z, m.zk, { zk: true }); });
+      const dlg = m.dialog;
+      b.innerHTML = '<div class="intro">' +
+        (dlg ? '<div class="dlg-head"><span class="sv-eyebrow">' + ic('pin', 14) + esc(dlg.who + ' · ' + dlg.role) + '</span></div>' : '') +
+        '<div class="intro-n"></div>' +
+        (dlg ? '<div class="dlg-opts">' + dlg.opts.map((o, i) => '<button type="button" class="dlg-b" data-i="' + i + '">' + ic('say', 16) + '<span>' + esc(o.q) + '</span></button>').join('') + '</div><div class="dlg-ans"></div>' : (m.zk ? '<div class="intro-z"></div>' : '')) +
+        '<div class="intro-meta">' + '<span class="sv-chip">' + ic('thread', 14) + list.length + ' zastávky</span>' + (m.deep.length && !expert ? '<span class="sv-chip">' + ic('peak', 14) + 'Vrt po misi</span>' : '') + '</div>' +
+        '<div class="intro-act">' + U.btn({ label: dlg ? 'Vyrazit do terénu' : 'Vyrazit', icon: 'play', kind: 'ember', cls: 'intro-go' }) + '<button type="button" class="sv-btn sv-btn--ghost sv-btn--sm intro-back">' + ic('globe', 16) + '<span>Zpět na glóbus</span></button></div></div>';
+      const n = dlg
+        ? U.narrator.say($('.intro-n', b), { name: dlg.who, glyph: dlg.glyph || dlg.who[0], text: G.tx(dlg.open), accent: ch.color || 'var(--sv-tide)', speed: 14 })
+        : nora($('.intro-n', b), m.nora);
+      if (!dlg && m.zk) n.done.then(() => { const z = $('.intro-z', b); if (z) nora(z, m.zk, { zk: true }); });
+      if (dlg) {
+        const asked = new Set();
+        $('.dlg-opts', b).addEventListener('click', (e) => {
+          const btn = e.target.closest('.dlg-b'); if (!btn) return;
+          const idx = +btn.dataset.i, o = dlg.opts[idx];
+          btn.classList.add('is-on');
+          if (!asked.has(idx)) { asked.add(idx); G.sound('snap'); G.compass && G.compass(o.trait || 'zvedavost', 1, dlg.who + ': ' + o.q); }
+          const ans = $('.dlg-ans', b);
+          ans.innerHTML = '';
+          U.narrator.say(ans, { name: dlg.who, glyph: dlg.glyph || dlg.who[0], text: G.tx(o.a), accent: ch.color || 'var(--sv-tide)', speed: 12 });
+        });
+      }
       G.globe.flyTo(m.lon, m.lat, 2.2, 1300);
-      await new Promise((r) => { $('.intro-go', b).onclick = () => { n.skip(); r(); }; });
+      await new Promise((r) => {
+        $('.intro-go', b).onclick = () => { n.skip(); r(); };
+        $('.intro-back', b).onclick = () => { n.skip(); quit = true; G.globe.setTap(null); G.setActiveMission && G.setActiveMission(null); closePanel(); G.afterMission(m, null); r(); };
+      });
       if (quit) return;
     }
     for (let i = start; i < list.length; i++) {
@@ -324,6 +638,7 @@ window.Player = (function () {
     if (!opts.deepOnly) { S.done[m.id] = 1; delete S.prog[m.id]; }
     G.save();
     await summary(m, opts, firstTime);
+    G.setActiveMission && G.setActiveMission(null);
     closePanel();
     G.afterMission(m, { firstTime, deepOnly: !!opts.deepOnly });
   }

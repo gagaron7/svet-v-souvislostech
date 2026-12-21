@@ -1,0 +1,485 @@
+/* Svět v souvislostech: Expedice (v3.0)
+   Rozšiřuje mise o:
+   1) živé rozhovory s lidmi z místa (volba otázky bez zamčené obrazovky),
+   2) čtyři hmatatelné minihry napříč všemi 8 kapitolami:
+      - retezec   (Řetězec souvislostí: místní událost → mechanismus → globální dopad)
+      - detektiv  (Detektiv informací: titulek → postoj vč. „Zatím nevím“ → nové důkazy → přehodnocení)
+      - rovnovaha (Rovnováha území: posuvníky a živé ukazatele Příroda / Lidé / Budoucnost)
+      - stopar    (Stopař souvislostí: vícekroková trasa po 3D glóbu se jiskrou a směrem)
+   Všechna čísla a tvrzení vycházejí výhradně z ověřených podkladů kapitol (fakta-1-4.md, fakta-5-8.md). */
+(function () {
+  const C = window.CONTENT;
+  if (!C || !C.MISSIONS) return;
+  const byId = (id) => C.MISSIONS.find((m) => m.id === id);
+
+  /* ---------- 1) Rozhovory s místními ---------- */
+  const DIALOGS = {
+    nil: {
+      who: 'Tarek', role: 'rybář u soutoku Nilu v Chartúmu', glyph: 'T',
+      open: 'Vítej u soutoku. Tady se Bílý Nil potkává s Modrým. Každý podzim se tu lidé ptají, kolik vody letos přijde z hor.',
+      opts: [
+        { q: 'Proč je kolem přehrady tolik sporů?', a: 'Etiopie potřebuje elektřinu pro miliony lidí a Egypt je ze 95 % závislý na vodě z Nilu. Když se díváš jen z jednoho břehu, druhá strana vypadá jako nepřítel.', trait: 'zvedavost' },
+        { q: 'Jak to vidí lidé přímo u řeky?', a: 'Nám nejde o politiku, ale o to, aby řeka byla předvídatelná. Když se státy domluví na datech o průtoku, pomůže to všem po proudu.', trait: 'otevrenost' },
+        { q: 'Ukaž mi rovnou mapu a čísla.', a: 'Jasně, pojďme se podívat na povodí z výšky — z glóbu to dává největší smysl.', trait: 'souvislosti' }
+      ]
+    },
+    aral: {
+      who: 'Aida', role: 'učitelka zeměpisu v Mojnaku', glyph: 'A',
+      open: 'Dřív tady za mým domem šplouchalo moře a kotvily rybářské lodě. Dnes je tam písek a sůl. Lidé se často diví, jak může zmizet celé moře.',
+      opts: [
+        { q: 'Co za to může nejvíc?', a: 'Dvě velké řeky se v 60. letech odvedly do kanálů na bavlníková pole. Nebyla to náhoda, ale rozhodnutí, které nepočítalo s následky.', trait: 'souvislosti' },
+        { q: 'Dá se vůbec něco zachránit?', a: 'Severní část jezera se po stavbě hráze částečně vrátila a s ní i ryby. Ukazuje to, že krajina se umí hojit, když jí dáme šanci.', trait: 'zvedavost' },
+        { q: 'Zatím o tom nic nevím — ukaž mi to krok po kroku.', a: 'To je nejlepší výchozí bod. Poskládáme si celý řetěz příčin a následků společně.', trait: 'otevrenost' }
+      ]
+    },
+    'virtualni-voda': {
+      who: 'Nora', role: 'Stanice Atlas · kuchyňka', glyph: 'N',
+      open: 'Když si ráno dáš čokoládu a oblékneš tričko, nevidíš ani kapku vody. Přesto ji někdo musel spotřebovat tisíce kilometrů odtud.',
+      opts: [
+        { q: 'Kolik vody se v jedné věci schová?', a: 'Víc, než si většina lidí tipne. Třeba na jedno bavlněné tričko padnou tisíce litrů.', trait: 'zvedavost' },
+        { q: 'Znamená to, že nemáme nic kupovat?', a: 'Vůbec ne. Stačí vědět, kde jsou největší rozdíly — a nedělat si výčitky kvůli maličkostem.', trait: 'otevrenost' }
+      ]
+    },
+    'voda-paka': {
+      who: 'Nora', role: 'Stanice Atlas · vodní stůl', glyph: 'N',
+      open: 'Tady zkusíš něco těžšího: rozdělit vodu v území tak, aby přežila řeka, pole i města. Hned uvidíš, proč jednoduché rady nefungují.',
+      opts: [
+        { q: 'Chci si zkusit najít rovnováhu.', a: 'Výborně. Všímej si, co se stane, když jednu stranu vytáhneš moc vysoko.', trait: 'souvislosti' },
+        { q: 'Nejdřív chci vědět, kam teče nejvíc vody.', a: 'Dobrá otázka — většina sladké vody na světě nejde do kohoutků, ale do zemědělství.', trait: 'zvedavost' }
+      ]
+    },
+    kakao: {
+      who: 'Amina', role: 'pěstitelka kakaa, Pobřeží slonoviny', glyph: 'A',
+      open: 'Kakaovník potřebuje stín, teplo a trpělivost. Z jedné tabulky čokolády v Evropě ale k farmáři dorazí jen malý zlomek ceny.',
+      opts: [
+        { q: 'Proč farmář dostane tak málo?', a: 'Surové boby mají nízkou cenu; největší část peněz zůstává u dopravy, zpracování a prodeje v bohatších zemích.', trait: 'zvedavost' },
+        { q: 'Pomůže, když čokoládu přestaneme kupovat?', a: 'Když přestanete kupovat úplně, přijdeme o obživu. Smysl má férovější cena a ochrana lesa.', trait: 'otevrenost' }
+      ]
+    },
+    'mistni-jidlo': {
+      who: 'Pavel', role: 'agronom u Prahy', glyph: 'P',
+      open: 'Hodně lidí věří, že hlavní problém jídla je dlouhá cesta lodí nebo kamionem. Jenže čísla občas překvapí i zkušené.',
+      opts: [
+        { q: 'Není místní vždycky nejšetrnější?', a: 'Záleží na tom, CO jíš, nejen ODKUD to je. Pojďme si to ověřit na důkazech.', trait: 'otevrenost' },
+        { q: 'Jak velký podíl má doprava?', a: 'U většiny potravin menší, než se říká — velkou roli hraje samotná výroba a plýtvání.', trait: 'zvedavost' }
+      ]
+    },
+    gronsko: {
+      who: 'Nuka', role: 'student z Nuuku v Grónsku', glyph: 'N',
+      open: 'U nás led není obrázek z učebnice. Když v létě taje rychleji, mění to náš lov i přístavy — a za pár desetiletí i pobřeží na druhé straně světa.',
+      opts: [
+        { q: 'Jak může tání v Grónsku ovlivnit tropický ostrov?', a: 'Voda z pevninského ledovce přitéká do světového oceánu. Oceán je jeden spojený celek.', trait: 'souvislosti' },
+        { q: 'Proč taje Arktida rychleji než zbytek planety?', a: 'Tmavá voda a půda pohlcují víc tepla než bílý led. Říká se tomu zpětná vazba.', trait: 'zvedavost' }
+      ]
+    },
+    amazonie: {
+      who: 'Davi', role: 'průvodce z povodí Amazonky', glyph: 'D',
+      open: 'O našem pralese koluje na internetu spousta hesel. Některá znějí krásně, ale nejsou přesná — a pravda je přitom ještě zajímavější.',
+      opts: [
+        { q: 'Nejsou to opravdu „plíce planety“?', a: 'Amazonie produkuje hodně kyslíku, ale sama ho téměř všechen spotřebuje. Její největší síla je v zadržování uhlíku a vytváření deště.', trait: 'otevrenost' },
+        { q: 'Proč mizí kusy pralesa?', a: 'Hlavně kvůli pastvinám pro dobytek a polím. A poptávka přichází z celého světa, včetně Evropy.', trait: 'souvislosti' }
+      ]
+    },
+    skvrna: {
+      who: 'Klára', role: 'oceánografka na výzkumné lodi', glyph: 'K',
+      open: 'Když lidé slyší „plastový ostrov“, představí si pevnou skládku, po které se dá chodit. Ve skutečnosti je to spíš řídká polévka drobných úlomků.',
+      opts: [
+        { q: 'Odkud se ty plasty berou?', a: 'Většina ze souše — z řek, pobřeží a také ze ztracených rybářských sítí. Proudy je pak stáhnou do vírů.', trait: 'zvedavost' },
+        { q: 'Mám zatím jen hrubou představu — pojďme se podívat na fakta.', a: 'Super přístup. Poskládáme si cestu plastu z ruky až do oceánského víru.', trait: 'otevrenost' }
+      ]
+    },
+    lithium: {
+      who: 'Mateo', role: 'geolog v chilské Atacamě', glyph: 'M',
+      open: 'V telefonu i elektroautě máš kovy, které projely půl světa. Přechod na čistší energii šetří emise, ale i baterie mají svou stopu v krajině.',
+      opts: [
+        { q: 'Kde všude se baterie vlastně rodí?', a: 'Lithium se těží hlavně v Austrálii a Jižní Americe, kobalt v DR Kongo a většina zpracování probíhá v Číně.', trait: 'souvislosti' },
+        { q: 'Dá se to řešit bez nového dolování?', a: 'Delší životnost telefonů, opravy a recyklace dokážou snížit potřebu nové těžby.', trait: 'zvedavost' }
+      ]
+    },
+    lagos: {
+      who: 'Tunde', role: 'student architektury v Lagosu', glyph: 'T',
+      open: 'Lagos nespí. Každý den sem přijíždějí noví lidé z venkova za prací a školou. Je tu obrovská energie — a taky obrovský tlak na bydlení a dopravu.',
+      opts: [
+        { q: 'Proč město roste tak rychle?', a: 'Když na venkově chybí práce a půda, město je naděje. Problém nastane, když domy a vodovod nestíhají tempo lidí.', trait: 'zvedavost' },
+        { q: 'Žijí v Africe všichni v megaměstech?', a: 'Vůbec ne — a ani na světě ne: 96 % měst má méně než milion obyvatel. Záleží i na tom, jak město definuješ.', trait: 'otevrenost' }
+      ]
+    },
+    chyne: {
+      who: 'Anežka', role: 'kronikářka z Chýně', glyph: 'A',
+      open: 'Ještě v roce 2001 tady žilo jen 637 lidí, dnes skoro pět tisíc. Na jednom malém městě za Prahou uvidíš úplně stejné síly jako ve velkém světě.',
+      opts: [
+        { q: 'Jak Chýně souvisí se zbytkem planety?', a: 'Od jídla na stole přes energii až po odpad v popelnici. A lidé se sem přistěhovali za dostupným bydlením — stejně jako v jiných koutech světa.', trait: 'souvislosti' },
+        { q: 'Chci si zkusit navrhnout rovnováhu pro Chýni.', a: 'Pojď na to. Uvidíš, jak těžké je vyvážit nové byty, zeleň a dopravu.', trait: 'zvedavost' }
+      ]
+    }
+  };
+
+  /* ---------- 2) Čtyři nové minihry napříč kapitolami ---------- */
+  // Helper pro vložení nebo nahrazení kroku při zachování gain
+  function setStep(missionId, idx, step) {
+    const m = byId(missionId);
+    if (!m) return;
+    if (idx >= 0 && idx < m.steps.length) {
+      const old = m.steps[idx];
+      if (!step.gain && old.gain) step.gain = old.gain;
+      m.steps[idx] = step;
+    } else {
+      m.steps.push(step);
+    }
+  }
+
+  // --- KAPITOLA 1: všechny 4 typy miniher hned v první kapitole! ---
+  // 1a) nil: Stopař souvislostí (2-kroková trasa po Nilu: Chartúm → Káhira) + Detektiv informací
+  setStep('nil', 0, {
+    k: 'stopar', l: 'priroda',
+    txt: 'Nil propojuje 11 států Afriky. Vydej se po jeho proudu od soutoku až k deltě.',
+    more: 'Nil je dlouhý asi 6 700 km. Asi 95 % Egypťanů žije v jeho údolí a deltě. (FAO, UNESCO)',
+    easy: 'Bílý a Modrý Nil se slévají v Chartúmu (Súdán) a řeka ústí u Káhiry do Středozemního moře.',
+    q: 'Vystopuj na glóbu dva body na cestě Nilu.',
+    stops: [
+      { name: 'Chartúm (soutok Nilu)', hint: 'Hledej v Súdánu, jižně od Egypta, v severovýchodní Africe.', at: [32.55, 15.6], km: 450 },
+      { name: 'Delta Nilu (Káhira)', hint: 'Teď po proudu na sever, ke Středozemnímu moři v Egyptě.', at: [31.23, 30.04], km: 450 }
+    ],
+    fb: 'Voda, která spadne v Etiopii a u Viktoriina jezera, živí o tisíce kilometrů dál miliony lidí v Egyptě. Jedna řeka = sdílený osud.',
+    h: ['Začni v severovýchodní Africe v Súdánu.', 'Chartúm leží přibližně uprostřed mezi Egyptem a Etiopií.', 'Káhira je na severu Egypta u Středozemního moře.'],
+    gain: 'sdilena-reka'
+  });
+
+  setStep('nil', 2, {
+    k: 'detektiv', l: 'lide',
+    txt: 'Na sociální síti se šíří ostrý titulek o sporu kolem přehrady GERD.',
+    more: 'GERD v Etiopii má instalovaný výkon 5 150 MW a byla slavnostně otevřena v září 2025. K roku 2024 má jen 43 ze 153 zemí funkční dohody pro většinu sdílených vod (OSN).',
+    easy: 'Každý stát má svůj důvod: Etiopie potřebuje elektřinu, Egypt vodu. Jednostranný titulek vynechává druhou stranu.',
+    headline: '„Etiopie staví přehradu jen proto, aby připravila Egypt o vodu!“',
+    sourceLabel: 'Virální příspěvek bez odkazu na data',
+    q: 'Jak na tohle tvrzení reaguješ po prozkoumání důkazů?',
+    clues: [
+      ['Fakt 1 · Energetika', 'Etiopie potřebuje elektřinu pro desítky milionů obyvatel; GERD má instalovaný výkon 5 150 MW (slavnostně otevřena 9. 9. 2025).'],
+      ['Fakt 2 · Závislost po proudu', 'Asi 95 % obyvatel Egypta žije u Nilu a země je na řece životně závislá.'],
+      ['Fakt 3 · Řešení ve světě', 'Podle OSN (2024) jen 43 ze 153 zemí má funkční dohody o sdílených vodách — právě dohoda o napouštění je klíčem.']
+    ],
+    truth: 'zkreslene',
+    o: [
+      ['Titulek vynechává potřebu elektřiny v Etiopii a dělá ze střetu zájmů úmyslný útok.', 1, 'Přesně. Geograf hledá zájmy obou stran a data, ne viníka v jedné větě.'],
+      ['Titulek je úplně přesný, protože přehrada žádnou elektřinu nevyrábí.', 0, 'Podle důkazů má GERD výkon 5 150 MW — elektřina je hlavní důvod stavby.'],
+      ['Žádný spor neexistuje, protože Egypt má dost vlastních dešťů.', 0, 'Egypt leží v suché oblasti a 95 % obyvatel žije v údolí a deltě Nilu.']
+    ],
+    h: ['Podívej se na Fakt 1 a Fakt 2 společně.', 'Má každá strana legitimní potřebu?', 'Titulek zamlčuje potřebu elektřiny v Etiopii.'],
+    gain: 'dohoda-voda'
+  });
+
+  // 1b) aral: Řetězec souvislostí (Propoj svět)
+  setStep('aral', 1, {
+    k: 'retezec', l: 'ekonomika',
+    txt: 'Aral nezmizel přes noc. Poskládej řetězec od rozhodnutí na souši až po dopad na lidi a přírodu.',
+    more: 'Odvod řek Amudarja a Syrdarja na zavlažování bavlny způsobil asi 90 % poklesu přítoku. V roce 2022 zbývalo asi 12 % původní plochy (68 000 km²).',
+    easy: 'Bavlna potřebovala vodu → řeky se odvedly do kanálů → jezero vyschlo → z dna létá slaný prach.',
+    q: 'Propoj čtyři články příběhu Aralu od příčiny k následku.',
+    nodes: [
+      { tag: 'Rozhodnutí', text: 'Rozšíření bavlníkových polí ve Střední Asii' },
+      { tag: 'Mechanismus', text: 'Odvod řek Amudarja a Syrdarja do zavlažovacích kanálů' },
+      { tag: 'Změna krajiny', text: 'Přítok klesl asi o 90 % a jezero přišlo o většinu vody' },
+      { tag: 'Dopad na lidi', text: 'Konec rybolovu a písečné bouře se solí z vyschlého dna' }
+    ],
+    fb: 'Jedno rozhodnutí o tom, co pěstovat v suché krajině, přepsalo mapu na tisíce kilometrů daleko.',
+    h: ['Co bylo úplně na začátku? Poptávka po bavlně.', 'Pak přišly kanály a odvod řek.', 'Nakonec klesla hladina a přišly solné bouře.'],
+    gain: 'zavlazovani'
+  });
+
+  // 1c) voda-paka: Rovnováha území
+  setStep('voda-paka', 1, {
+    k: 'rovnovaha', l: 'ekonomika',
+    txt: 'Představ si povodí velké řeky v suché oblasti. Máš tři páky, jak s vodou naložit.',
+    more: 'Zemědělství spotřebuje asi 70 % odběrů sladké vody (FAO). Účinnější zavlažování a omezení ztrát v potrubí šetří násobně víc než krátká sprcha.',
+    easy: 'Nastav posuvníky tak, aby měly příroda, místní lidé i budoucnost alespoň 60 %.',
+    q: 'Najdi rovnováhu pro povodí, kde potřebuje vodu řeka, pole i města.',
+    sliders: [
+      { id: 'pole', label: 'Odběr vody pro pole', val: 80, min: 10, max: 100 },
+      { id: 'kapka', label: 'Úsporné kapkové zavlažování', val: 25, min: 0, max: 100 },
+      { id: 'reka', label: 'Ochrana průtoku v řece', val: 25, min: 0, max: 100 }
+    ],
+    calc: function (v) {
+      const nature = Math.round(Math.max(5, Math.min(100, v.reka * 0.65 + v.kapka * 0.45 - Math.max(0, v.pole - 60) * 0.85)));
+      const people = Math.round(Math.max(5, Math.min(100, v.pole * 0.55 + v.kapka * 0.55 - Math.max(0, v.reka - 80) * 0.35)));
+      const future = Math.round(Math.max(5, Math.min(100, v.kapka * 0.6 + v.reka * 0.5 - Math.max(0, v.pole - 70) * 0.6)));
+      let note = 'Uprav posuvníky a sleduj, jak se mění stav povodí.';
+      if (v.pole > 75 && v.kapka < 45) note = 'Pole berou moc vody starým způsobem — řeka vysychá.';
+      else if (v.pole < 30 && v.kapka < 50) note = 'Řeka má dost vody, ale farmáři nemají úrodu.';
+      else if (nature >= 60 && people >= 60 && future >= 60) note = 'Rovnováha nalezena: úsporné zavlažování uživí pole i řeku.';
+      return { nature, people, future, note };
+    },
+    goal: 60,
+    fb: 'Největší pákou u vody není zakázat zemědělství, ale snížit ztráty a zavlažovat chytře — protože zemědělství tvoří asi 70 % odběrů sladké vody.',
+    h: ['Zvyš kapkové zavlažování — pomáhá polím i řece zároveň.', 'Sniž hrubý odběr pro pole pod 65.', 'Přidej ochranu průtoku v řece alespoň nad 60.'],
+    gain: 'paka-vody'
+  });
+
+  // --- KAPITOLA 2 (Jídlo) ---
+  setStep('mistni-jidlo', 0, {
+    k: 'detektiv', l: 'ekonomika',
+    txt: 'Na školní nástěnce visí heslo o potravinách a klimatu. Zkus ho prověřit jako detektiv.',
+    more: 'Doprava tvoří u většiny potravin menší část emisí než samotná výroba (např. u hovězího masa rozhoduje chov, ne vzdálenost). V EU se ročně vyhodí asi 131 kg jídla na osobu (Eurostat).',
+    easy: 'U klimatu rozhoduje hlavně CO jíme a kolik vyhodíme, ne jen odkud jídlo přijelo.',
+    headline: '„Když budeš jíst jen místní potraviny, máš automaticky nejnižší uhlíkovou stopu.“',
+    sourceLabel: 'Zjednodušený leták na internetu',
+    q: 'Co v tomhle tvrzení chybí?',
+    clues: [
+      ['Fakt 1 · Co vs. odkud', 'U většiny potravin vzniká větší část emisí při samotné výrobě (chov, hnojiva, využití půdy) než při dopravě lodí.'],
+      ['Fakt 2 · Plýtvání', 'Velká část potravin se vůbec nesní — v EU připadá přes 100 kg potravinového odpadu na člověka za rok (Eurostat).'],
+      ['Fakt 3 · Sezóna', 'Místní rajče z vytápěného skleníku v zimě může mít vyšší emise než rajče z teplé země dovezené lodí.']
+    ],
+    truth: 'zkreslene',
+    o: [
+      ['Chybí to, jaká potravina to je a jak se vypěstovala — doprava je jen část příběhu.', 1, 'Přesně. Místní a sezónní jídlo má smysl, ale samotná vzdálenost není celé vysvětlení.'],
+      ['Tvrzení je vždy pravda bez jakýchkoli výjimek.', 0, 'Podívej se na Fakt 1 a Fakt 3: samotná výroba a vytápěné skleníky často převáží dopravu.'],
+      ['Doprava potravin nemá na klima vůbec žádný vliv.', 0, 'Má vliv (hlavně letecká), jen u většiny potravin není hlavní složkou.']
+    ],
+    h: ['Porovnej emise z dopravy a ze samotné výroby.', 'Co se stane v zimě ve vytápěném skleníku?', 'Doprava je jen část příběhu.']
+  });
+
+  setStep('banan', 1, {
+    k: 'retezec', l: 'ekonomika',
+    txt: 'Banán na svačinu procestoval půl planety, než dozrál v obchodě. Poskládej jeho cestu.',
+    more: 'Ekvádor je největší vývozce banánů na světě (FAO). V chladírenských kontejnerech plují banány do Evropy přibližně 15–19 dní.',
+    easy: 'Sklizeň zelených banánů → chladírenská loď přes oceán → dozrání ve skladu → obchod.',
+    q: 'Propoj cestu banánu z rovníku na tvůj stůl.',
+    nodes: [
+      { tag: 'Plantáž', text: 'Sklizeň zelených banánů v Ekvádoru' },
+      { tag: 'Oceán', text: 'Plavba v chladírenském kontejneru (15–19 dní)' },
+      { tag: 'Přístav', text: 'Vykládka v evropském přístavu a dozrávárna' },
+      { tag: 'Domov', text: 'Prodej v českém obchodě po celý rok' }
+    ],
+    fb: 'Chladírenské kontejnery umožnily, aby tropické ovoce bylo v Evropě běžné i v zimě.',
+    h: ['Banány se sklízejí ještě zelené.', 'Pak plují lodí přes oceán.', 'Dozrávají až blízko obchodu.']
+  });
+
+  setStep('snidane', 0, {
+    k: 'stopar', l: 'ekonomika',
+    txt: 'Kakao do ranního kakaa spojuje západní Afriku s evropskými přístavy a Českem.',
+    more: 'Pobřeží slonoviny a Ghana produkují většinu světového kakaa (ICCO). Přes evropské přístavy (např. Rotterdam) míří boby do zpracoven a obchodů.',
+    easy: 'Najdi nejdřív Pobřeží slonoviny v západní Africe, pak evropský přístav u Severního moře (Nizozemsko).',
+    q: 'Vystopuj na glóbu cestu kakaa z Afriky do Evropy.',
+    stops: [
+      { name: 'Pobřeží slonoviny (pěstování)', hint: 'Hledej na pobřeží západní Afriky u Guinejského zálivu.', at: [-5.5, 7.5], km: 650 },
+      { name: 'Rotterdam (evropský přístav)', hint: 'Teď na sever do západní Evropy, na pobřeží Nizozemska.', at: [4.48, 51.92], km: 450 }
+    ],
+    fb: 'Jediná snídaně propojuje farmáře u rovníku, námořní trasy i obchody v našem městě.',
+    h: ['Pobřeží slonoviny je v západní Africe na pobřeží.', 'Rotterdam leží v Nizozemsku u Severního moře.']
+  });
+
+  // --- KAPITOLA 3 (Klima) ---
+  setStep('gronsko', 1, {
+    k: 'retezec', l: 'priroda',
+    txt: 'To, co se spálí v elektrárnách a autech po světě, mění led v Grónsku a pak pobřeží tisíce kilometrů daleko.',
+    more: 'Grónský ledovec obsahuje tolik ledu, že jeho úplné roztání (během staletí) by zvedlo hladinu oceánů asi o 7,4 m (IPCC).',
+    easy: 'Spalování paliv → víc skleníkových plynů → oteplení a tání ledu → stoupá hladina oceánů.',
+    q: 'Poskládej řetězec od elektrárny k pobřeží oceánu.',
+    nodes: [
+      { tag: 'Zdroj', text: 'Spalování uhlí, ropy a plynu uvolňuje CO₂' },
+      { tag: 'Atmosféra', text: 'Skleníkové plyny zadržují víc tepla' },
+      { tag: 'Arktida', text: 'Pevninský ledovec v Grónsku taje rychleji' },
+      { tag: 'Oceán', text: 'Hladina moří postupně stoupá po celém světě' }
+    ],
+    fb: 'Atmosféra a oceán neznají státní hranice — změna na jednom konci planety se projeví na druhém.',
+    h: ['Začni u spalování fosilních paliv.', 'Skleníkové plyny ohřívají planetu.', 'Tání pevninského ledu zvedá hladinu moří.']
+  });
+
+  setStep('emise', 1, {
+    k: 'rovnovaha', l: 'ekonomika',
+    txt: 'Město a kraj hledají cestu, jak snížit emise CO₂ a přitom udržet dostupnou energii pro lidi.',
+    more: 'Energetika tvoří zhruba třetinu světových emisí (34 %, IPCC). Úspory v budovách snižují potřebu energie, aniž by snižovaly pohodlí.',
+    easy: 'Nastav posuvníky tak, aby Příroda, Lidé i Budoucnost byly aspoň na 60 %.',
+    q: 'Vyvaž energetický plán regionu.',
+    sliders: [
+      { id: 'uhli', label: 'Podíl uhlí v elektrárnách', val: 70, min: 0, max: 100 },
+      { id: 'oze', label: 'Obnovitelné a nízkoemisní zdroje', val: 25, min: 0, max: 100 },
+      { id: 'uspory', label: 'Zateplení a úspory energie', val: 20, min: 0, max: 100 }
+    ],
+    calc: function (v) {
+      const nature = Math.round(Math.max(5, Math.min(100, 95 - v.uhli * 0.75 + v.uspory * 0.25)));
+      const people = Math.round(Math.max(5, Math.min(100, 35 + (v.uhli + v.oze) * 0.3 + v.uspory * 0.4 - Math.max(0, 70 - v.uhli - v.oze) * 0.6)));
+      const future = Math.round(Math.max(5, Math.min(100, v.oze * 0.55 + v.uspory * 0.55 - v.uhli * 0.25)));
+      let note = 'Sleduj, jak úspory uleví přírodě i peněženkám lidí.';
+      if (v.uhli > 60) note = 'Vysoký podíl uhlí zvedá emise — příroda i budoucnost trpí.';
+      else if (v.uhli + v.oze < 65) note = 'Málo elektřiny v síti — lidé mají výpadky a drahé účty.';
+      else if (nature >= 60 && people >= 60 && future >= 60) note = 'Vyvážený mix: čistší zdroje a úspory drží světla zapnutá i klima v lepší kondici.';
+      return { nature, people, future, note };
+    },
+    goal: 60,
+    fb: 'Nejlacinější a nejčistší energie je ta, kterou vůbec nemusíme vyrobit. Zateplení a čistší zdroje se doplňují.',
+    h: ['Stáhni uhlí pod 35 %.', 'Zvyš nízkoemisní zdroje i úspory nad 65 %.']
+  });
+
+  // --- KAPITOLA 4 (Prales) ---
+  setStep('amazonie', 1, {
+    k: 'detektiv', l: 'priroda',
+    txt: 'Slavný slogan o Amazonii zná skoro každý. Ale sedí podle vědců?',
+    more: 'Vědci odhadují podíl Amazonie na fotosyntéze kyslíku na asi 6–9 %, přičemž téměř všechen spotřebuje samotný ekosystém pralesa. Její klíčová role je v ukládání uhlíku a koloběhu dešťů.',
+    easy: 'Amazonie je nenahraditelná kvůli uhlíku, dešťům a druhům — ne proto, že by vyráběla 20 % našeho kyslíku.',
+    headline: '„Amazonie vyrábí 20 % kyslíku na Zemi — bez ní se udusíme!“',
+    sourceLabel: 'Často sdílený příspěvek na sociálních sítích',
+    q: 'Jak hodnotíš tento výrok po přečtení vědeckých důkazů?',
+    clues: [
+      ['Fakt 1 · Podíl kyslíku', 'Amazonie tvoří zhruba 6–9 % fotosyntézy kyslíku a většinu sama spotřebuje dýcháním a rozkladem.'],
+      ['Fakt 2 · Skutečný poklad', 'Prales ukládá obrovské množství uhlíku a vytváří tzv. létající řeky — deště pro velkou část Jižní Ameriky.'],
+      ['Fakt 3 · Proč na přesnosti záleží', 'Chránit Amazonii je zásadní — ale přesné argumenty vydrží i kritickou kontrolu.']
+    ],
+    truth: 'zkreslene',
+    o: [
+      ['Číslo 20 % je přehnané; prales je klíčový hlavně pro uhlík, deště a druhy.', 1, 'Skvělá práce. Dobrá věc nepotřebuje přehnaná hesla — pravda je dost silná sama o sobě.'],
+      ['Je to přesné číslo, bez Amazonie by na Zemi zmizel kyslík během týdne.', 0, 'Atmosféra obsahuje obrovskou zásobu kyslíku a podíl Amazonie je jiný (6–9 %, navíc spotřebovaný v místě).'],
+      ['Znamená to, že na Amazonii vlastně vůbec nezáleží.', 0, 'Naopak — kvůli klimatu, dešťům a rozmanitosti života je nenahraditelná.']
+    ],
+    h: ['Porovnej číslo 20 % s Faktem 1.', 'V čem je podle Faktu 2 skutečná síla pralesa?']
+  });
+
+  setStep('soja', 1, {
+    k: 'retezec', l: 'ekonomika',
+    txt: 'Většinu sóji ze světa nesní lidé jako tofu. Poskládej skrytou cestu sóji.',
+    more: 'Většina světové sóji slouží jako krmivo pro hospodářská zvířata (Our World in Data, FAO).',
+    easy: 'Poptávka po mase → dovoz sójového krmiva → rozšiřování polí v Jižní Americe → tlak na lesy.',
+    q: 'Propoj talíř v Evropě s krajinou v Jižní Americe.',
+    nodes: [
+      { tag: 'Talíř', text: 'Vysoká spotřeba masa a živočišných výrobků' },
+      { tag: 'Krmivo', text: 'Potřeba levné sóji na krmení hospodářských zvířat' },
+      { tag: 'Obchod', text: 'Dovoz sóji z Jižní Ameriky do Evropy a Asie' },
+      { tag: 'Krajina', text: 'Tlak na rozšiřování polí a pastvin na úkor lesů' }
+    ],
+    fb: 'Souvislosti bývají neviditelné: v řízku na talíři je schované i krmivo z druhé polokoule.',
+    h: ['Začni u poptávky po mase.', 'Zvířata potřebují krmivo ze sóji.', 'Na konci je tlak na krajinu v Jižní Americe.']
+  });
+
+  // --- KAPITOLA 5 (Oceány a plasty) ---
+  setStep('brcko', 0, {
+    k: 'detektiv', l: 'priroda',
+    txt: 'Zákaz plastových brček byl všude ve zprávách. Jak velká páka to ale ve skutečnosti je?',
+    more: 'Plastová brčka tvoří podle odhadů jen asi 0,025 % plastového odpadu v oceánech. Vratné obaly a omezení jednorázových plastů + sběr mají mnohem větší dopad.',
+    easy: 'Brčka jsou jen malý zlomek plastů v moři (asi 0,025 %). Největší páka jsou vratné obaly a sběr odpadu.',
+    headline: '„Zrušili jsme plastová brčka, tím je problém plastů v oceánech vyřešený!“',
+    sourceLabel: 'Komentář pod zprávou o zákazu brček',
+    q: 'Co říkají čísla o tomhle tvrzení?',
+    clues: [
+      ['Fakt 1 · Podíl brček', 'Odhaduje se, že plastová brčka tvoří jen kolem 0,025 % plastového odpadu v oceánech.'],
+      ['Fakt 2 · Velké zdroje', 'Mnohem víc plastu pochází z obalů na jedno použití, špatného sběru odpadu a rybářských sítí.'],
+      ['Fakt 3 · Funkční páka', 'Vratné obaly, delší používání věcí a kvalitní sběr řeší řádově větší objem odpadu.']
+    ],
+    truth: 'zkreslene',
+    o: [
+      ['Brčka jsou jen drobnost (asi 0,025 %); skutečná páka jsou vratné obaly a sběr.', 1, 'Přesně. Drobné kroky nejsou špatné, ale nesmí nám zakrýt ty velké.'],
+      ['Brčka tvoří víc než polovinu všech plastů v oceánech.', 0, 'Podle Faktu 1 jde zhruba o 0,025 %.'],
+      ['Znamená to, že nemá smysl plasty třídit ani omezovat.', 0, 'Naopak — smysl má zaměřit se na velké zdroje, hlavně jednorázové obaly a sběr.']
+    ],
+    h: ['Jaké procento tvoří brčka podle Faktu 1?', 'Co patří mezi velké páky?']
+  });
+
+  setStep('vltava', 0, {
+    k: 'stopar', l: 'priroda',
+    txt: 'Odpad hozený do Vltavy nezmizí. Řeka ho může odnést až do moře na severu Evropy.',
+    more: 'Vltava se vlévá do Labe a Labe ústí u Hamburku do Severního moře.',
+    easy: 'Najdi nejdřív Prahu v Česku, pak ústí Labe do Severního moře na severu Německa.',
+    q: 'Vystopuj cestu vody z Vltavy až k moři.',
+    stops: [
+      { name: 'Praha (Vltava)', hint: 'Hledej uprostřed Evropy, v Česku.', at: [14.42, 50.09], km: 280 },
+      { name: 'Ústí Labe (Severní moře)', hint: 'Sleď řeku na severozápad přes Německo k moři u Hamburku.', at: [9.0, 53.9], km: 380 }
+    ],
+    fb: 'I vnitrozemská země jako Česko je přes řeky přímo napojená na světový oceán.',
+    h: ['Praha leží ve střední Evropě.', 'Labe ústí do Severního moře na severu Německa.']
+  });
+
+  // --- KAPITOLA 6 (Energie a kovy) ---
+  setStep('kobalt', 1, {
+    k: 'retezec', l: 'ekonomika',
+    txt: 'Baterie v telefonu projede několik kontinentů a často skončí v šuplíku. Poskládej její řetěz.',
+    more: 'DR Kongo těží asi 75 % světového kobaltu (USGS 2024), Čína ho z větší části zpracuje (asi 78 %). Ze 62 mil. t elektroodpadu (2022) se zrecyklovalo asi 22 %.',
+    easy: 'Těžba v Kongu → zpracování v Číně → krátké používání telefonu → elektroodpad (většina se nerecykluje).',
+    q: 'Propoj životní cyklus kobaltu z dolu až po odpad.',
+    nodes: [
+      { tag: 'Těžba', text: 'Těžba kobaltu (asi 75 % v DR Kongo)' },
+      { tag: 'Zpracování', text: 'Rafinace a výroba baterií (hlavně v Číně)' },
+      { tag: 'Používání', text: 'Telefon v kapse — často jen 2 až 3 roky' },
+      { tag: 'Konec?', text: 'Elektroodpad: jen asi 22 % se recykluje' }
+    ],
+    fb: 'Když telefon vydrží déle a starý vrátíš do sběru, zkrátíš tlak na doly na druhém konci světa.',
+    h: ['Začni u těžby v DR Kongo.', 'Pak následuje zpracování v Číně.', 'Na konci je elektroodpad a recyklace.']
+  });
+
+  setStep('energie-paka', 1, {
+    k: 'rovnovaha', l: 'ekonomika',
+    txt: 'Navrhni energetický plán pro město na příštích deset let.',
+    more: 'V Česku vyrábějí největší díl elektřiny uhlí a jádro; plyn a ropu téměř celé dovážíme.',
+    easy: 'Nastav posuvníky tak, aby Příroda, Lidé i Budoucnost byly alespoň na 60 %.',
+    q: 'Vyvaž čistou energii, zateplení a stabilitu sítě.',
+    sliders: [
+      { id: 'zatepl', label: 'Zateplení budov a škol', val: 25, min: 0, max: 100 },
+      { id: 'slunce', label: 'Solární panely a vítr', val: 30, min: 0, max: 100 },
+      { id: 'zaloha', label: 'Ukládání energie a záloha sítě', val: 25, min: 0, max: 100 }
+    ],
+    calc: function (v) {
+      const nature = Math.round(Math.max(5, Math.min(100, v.zatepl * 0.5 + v.slunce * 0.55)));
+      const people = Math.round(Math.max(5, Math.min(100, v.zatepl * 0.45 + v.zaloha * 0.5 + v.slunce * 0.15)));
+      const future = Math.round(Math.max(5, Math.min(100, v.slunce * 0.45 + v.zaloha * 0.35 + v.zatepl * 0.3)));
+      let note = 'Kombinuj úspory, čistou výrobu a spolehlivou zálohu.';
+      if (v.slunce > 70 && v.zaloha < 45) note = 'Když nefouká a nesvítí, síť bez ukládání a zálohy kolísá.';
+      else if (nature >= 60 && people >= 60 && future >= 60) note = 'Silná kombinace: menší spotřeba, čistá výroba a stabilní síť.';
+      return { nature, people, future, note };
+    },
+    goal: 60,
+    fb: 'Stabilní energetika nestojí na jediné kouzelné technologii, ale na spojení úspor, čistých zdrojů a chytré sítě.',
+    h: ['Zvyš zateplení i solární/větrné zdroje.', 'Nezapomeň na ukládání energie a zálohu sítě.']
+  });
+
+  // --- KAPITOLA 7 (Lidé a města) ---
+  setStep('uprchlici', 0, {
+    k: 'detektiv', l: 'lide',
+    txt: 'O migraci a uprchlících koluje na sítích nejvíc emocí. Zkus oddělit dojem od dat.',
+    more: 'Podle UNHCR (konec 2025) bylo asi 117,8 mil. nuceně vysídlených lidí; 65 % uprchlíků žije v sousedních zemích a 68 % v zemích s nízkým a středním příjmem.',
+    easy: 'Většina uprchlíků (65 %) zůstává v sousední zemi blízko domova, ne v Evropě.',
+    headline: '„Skoro všichni uprchlíci na světě míří do bohatých zemí Evropy.“',
+    sourceLabel: 'Rozšířený dojem ze sociálních sítí',
+    q: 'Jak obstojí tahle věta proti datům OSN?',
+    clues: [
+      ['Fakt 1 · Kde lidé zůstávají', '65 % uprchlíků zůstává v sousedních zemích — blízko domova, kam se často chtějí vrátit (UNHCR).'],
+      ['Fakt 2 · Příjmy hostitelských zemí', '68 % uprchlíků hostí země s nízkým a středním příjmem.'],
+      ['Fakt 3 · Vnitřně vysídlení', 'Z 117,8 mil. nuceně vysídlených (konec 2025) tvoří 68,7 mil. lidé, kteří vůbec nepřekročili hranici svého státu.']
+    ],
+    truth: 'zkreslene',
+    o: [
+      ['Většina zůstává ve vlastní nebo sousední zemi, často s nižšími příjmy.', 1, 'Přesně. Kdo zkontroluje data, nenechá se snadno vylekat zjednodušeným titulkem.'],
+      ['Data to potvrzují: přes 90 % uprchlíků žije v Evropě.', 0, 'Podle UNHCR je 65 % v sousedních zemích a 68 % v zemích s nízkým a středním příjmem.'],
+      ['Na světě už skoro žádní nuceně vysídlení lidé nejsou.', 0, 'Na konci roku 2025 jich bylo asi 117,8 mil. (asi 1 ze 70 lidí).']
+    ],
+    h: ['Podívej se na procenta v Faktu 1 a 2.', 'Kde žije většina uprchlíků?']
+  });
+
+  // --- KAPITOLA 8 (Domov a svět) ---
+  setStep('chyne', 1, {
+    k: 'rovnovaha', l: 'lide',
+    txt: 'Chýně vyrostla z 637 lidí (2001) na 4 965 (2025). Jako člen místní rady navrhni, jak město rozvíjet dál.',
+    more: 'Chýně je městem od 5. 5. 2023 (ČSÚ). Rychlý růst okolí velkých měst (suburbanizace) přináší tlak na školy, dopravu i zadržování vody v krajině.',
+    easy: 'Vyvaž nové byty, zeleň pro zadržování vody a veřejnou dopravu aspoň na 60 %.',
+    q: 'Nastav rozvoj Chýně pro příštích 10 let.',
+    sliders: [
+      { id: 'byty', label: 'Nové domy a byty', val: 80, min: 10, max: 100 },
+      { id: 'zelen', label: 'Parky, stromy a zadržování vody', val: 25, min: 0, max: 100 },
+      { id: 'mhd', label: 'Vlaky, autobusy a cyklostezky', val: 25, min: 0, max: 100 }
+    ],
+    calc: function (v) {
+      const nature = Math.round(Math.max(5, Math.min(100, v.zelen * 0.75 + v.mhd * 0.25 - Math.max(0, v.byty - 65) * 0.6)));
+      const people = Math.round(Math.max(5, Math.min(100, v.byty * 0.4 + v.mhd * 0.4 + v.zelen * 0.25)));
+      const future = Math.round(Math.max(5, Math.min(100, v.zelen * 0.45 + v.mhd * 0.45 + Math.min(v.byty, 65) * 0.25)));
+      let note = 'Zkus najít město, kde se dobře bydlí, nedusí ho auta a při dešti neodteče voda jen do kanálu.';
+      if (v.byty > 75 && v.mhd < 45) note = 'Hodně nových domů bez veřejné dopravy znamená kolony aut každé ráno.';
+      else if (nature >= 60 && people >= 60 && future >= 60) note = 'Skvělá rovnováha: dostupné bydlení, zelená krajina a dobrá doprava.';
+      return { nature, people, future, note };
+    },
+    goal: 60,
+    fb: 'Stejná pravidla jako v Lagosu nebo u Nilu platí i za naším oknem: území funguje, když vyvážíš potřeby lidí, přírody a budoucnosti.',
+    h: ['Přidej parky a zadržování vody nad 60.', 'Zvyš veřejnou dopravu a stáhni zástavbu kolem 55–65.']
+  });
+
+  // Připoj dialogy k misím
+  Object.keys(DIALOGS).forEach((id) => {
+    const m = byId(id);
+    if (m) m.dialog = DIALOGS[id];
+  });
+})();

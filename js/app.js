@@ -6,7 +6,7 @@
   const TMA = new URLSearchParams(location.search).get('svet') === 'tma';
   const MS = C.MISSIONS, CH = C.CHAPTERS, HOME = [C.HOME.lon, C.HOME.lat];
   const byId = (id) => MS.find((m) => m.id === id);
-  let S = null, dock = null, noraBox = null, lastRank = null;
+  let S = null, dock = null, noraBox = null, lastRank = null, activeMission = null;
 
   /* ---------- sdílené pro přehrávač ---------- */
   const G = window.G = {
@@ -23,7 +23,16 @@
     sound(n) { if (!S || !S.muted) window.Sound.play(n); },
     gain(id) { if (!C.CONCEPTS[id]) return false; const f = !S.concepts[id]; S.concepts[id] = 1; return f; },
     log(kind, m, step, deep, lvl) { if (kind === 'easy' && G._easyLogged && G._easyLogged[m.id + step]) return; if (kind === 'easy') (G._easyLogged = G._easyLogged || {})[m.id + step] = 1; window.DataStore.hint({ pupil: S.name || '(bez jména)', mission: m.id, ch: m.ch, step: step + 1, deep: !!deep, kind, level: lvl || null, mode: S.level }); },
-    report, speak, canSpeak, afterMission, myConcepts
+    report, speak, canSpeak, afterMission, myConcepts,
+    setActiveMission(m) { activeMission = m || null; paintHud(); },
+    compass(trait, pts, note) {
+      if (!S) return;
+      S.compass = S.compass || { zvedavost: 0, souvislosti: 0, argumentace: 0, otevrenost: 0 };
+      if (trait && trait in S.compass) S.compass[trait] = (S.compass[trait] || 0) + (pts || 1);
+      if (note) { S.journal = S.journal || []; S.journal.unshift({ ts: Date.now(), trait: trait || 'zvedavost', text: note }); if (S.journal.length > 40) S.journal.length = 40; }
+      G.save();
+      try { window.DataStore.compass({ pupil: S.name || '(bez jména)', trait, pts: pts || 1, note: note || '', totals: { ...S.compass } }); } catch (e) {}
+    }
   };
 
   /* ---------- pomocné ---------- */
@@ -76,7 +85,7 @@
   }
   function paintHud() {
     const w = $('.hudw'); if (!w || !S) return;
-    const r = rank(), ch = curChapter();
+    const r = rank(), ch = activeMission ? chOf(activeMission) : curChapter();
     w.innerHTML = U.hud({ eyebrow: TMA ? 'Svět ve tmě · Kapitola ' + ch.id : 'Kapitola ' + ch.id + (hodiny() && !chDone(ch) ? ' · Hodina ' + lessonOf(ch) + '/2' : ' · ' + ch.t), title: 'Svět v souvislostech', rank: r, buttons: [{ id: 'b-snd', icon: S.muted ? 'mute' : 'sound', label: S.muted ? 'Zapnout zvuk' : 'Vypnout zvuk' }, { id: 'b-fs', icon: 'fullscreen', label: 'Celá obrazovka' }] });
     $('.sv-rank', w).onclick = () => { dock.set('me'); tab('me'); };
     $('#b-snd', w).onclick = () => { S.muted = !S.muted; window.Sound.setMuted(S.muted); G.save(); };
@@ -176,10 +185,7 @@
   }
   async function start(m, opts, from) {
     hush();
-    if (TMA && !S.done[m.id] && !m.final) window.Globe.lightUp({ id: 'sig:' + m.id, lon: m.lon, lat: m.lat, radius: 5, flash: false });   // signál: místo mise slabě zasvítí
-    const lens = C.LENSES[m.lens];
-    if (!opts.deepOnly) await U.scene.mission({ title: m.t, eyebrow: (m.final ? 'Finále' : 'Mise') + ' · ' + lens.n, sub: m.place, icon: m.icon || lens.icon, color: chOf(m).color, from, auto: 1800 });
-    else await U.scene.mission({ title: 'Hloubkový vrt', eyebrow: 'Výzva navíc', sub: m.t, icon: 'peak', color: 'var(--sv-sand)', from, auto: 1500 });
+    if (TMA && !S.done[m.id] && !m.final) window.Globe.lightUp({ id: 'sig:' + m.id, lon: m.lon, lat: m.lat, radius: 5, flash: false });
     Player.play(m, opts);
   }
   async function afterMission(m, r) {
@@ -194,7 +200,7 @@
       const gained = m.steps.map((s) => C.CONCEPTS[s.gain]).filter(Boolean);
       const a = gained[0], b = gained[gained.length - 1];
       await new Promise((res) => setTimeout(res, 900));
-      if (a && b) await U.scene.reveal({ a: { icon: C.LENSES[a.l].icon, label: a.n, color: C.LENSES[a.l].c }, b: { icon: C.LENSES[b.l].icon, label: b.n, color: C.LENSES[b.l].c }, title: TMA ? 'Místo se rozsvítilo' : 'Spojnice svítí', text: m.sum[0], points: gained.length, cta: 'Zpět na glóbus' });
+      if (a && b) { const rv = await U.scene.reveal({ a: { icon: C.LENSES[a.l].icon, label: a.n, color: C.LENSES[a.l].c }, b: { icon: C.LENSES[b.l].icon, label: b.n, color: C.LENSES[b.l].c }, title: TMA ? 'Místo se rozsvítilo' : 'Spojnice svítí', text: m.sum[0], points: gained.length, cta: 'Zpět na glóbus', cta2: 'Deník a Kompas' }); if (rv === 'alt') { dock.set('me'); tab('me'); return; } }
       if (xrOpen(ch) && !S.xr[ch.id] && doneCount(ch) === xrNeed(ch)) U.toast('Otevřela se Křižovatka', { icon: 'network', ms: 3000 });
       if (coreDone(ch) && !S.ends[ch.id]) { await chapterEnd(ch); if (!finalOf(ch)) return brief(ch); }
     }
@@ -212,7 +218,7 @@
     if (coreDone(ch) && !S.ends[ch.id]) { await chapterEnd(ch); if (!finalOf(ch)) return brief(ch); return guide(); }
     if (first && hodiny() && !coreDone(ch)) {
       const left = stations(ch).filter((m) => !S.done[m.id]);
-      await U.scene.end({ title: 'Hodina 1 je hotová', total: xrNeed(ch) + 1, done: xrNeed(ch) + 1, points: lights(), text: 'Postup je uložený na tomto zařízení. Příště pokračuješ stanovištěm ' + (left[0] ? left[0].place : '') + '.', cta: 'Pokračovat' });
+      const eh = await U.scene.end({ title: 'Hodina 1 je hotová', total: xrNeed(ch) + 1, done: xrNeed(ch) + 1, points: lights(), text: 'Postup je uložený na tomto zařízení. Příště pokračuješ stanovištěm ' + (left[0] ? left[0].place : '') + '.', cta: 'Na glóbus', cta2: 'Deník a Kompas' }); if (eh === 'alt') { dock.set('me'); tab('me'); return; }
       return guide();
     }
     guide();
@@ -226,10 +232,15 @@
   }
   function story(text, who) {
     return new Promise((res) => {
-      const s = U.el('<div class="sv story"><div class="story-in"><div class="story-n"></div>' + U.btn({ label: 'Pokračovat', icon: 'next', kind: 'soft', cls: 'story-go' }) + '</div></div>');
+      const s = U.el('<div class="sv story story--dock"><div class="story-in"><div class="story-n"></div><div class="story-acts">' +
+        U.btn({ label: 'Pokračovat', icon: 'next', kind: 'ember', small: true, cls: 'story-go' }) +
+        '<button type="button" class="sv-btn sv-btn--soft sv-btn--sm story-save">' + ic('compass', 16) + '<span>Zapsat do deníku</span></button>' +
+        '</div></div></div>');
       document.body.appendChild(s); requestAnimationFrame(() => s.classList.add('is-in'));
-      const n = U.narrator.say($('.story-n', s), { name: who || 'Nora', glyph: (who || 'N')[0], text: G.tx(text), accent: 'var(--sv-ember)', speed: 22 });
-      $('.story-go', s).onclick = () => { n.skip(); s.classList.remove('is-in'); setTimeout(() => { s.remove(); res(); }, 400); };
+      const n = U.narrator.say($('.story-n', s), { name: who || 'Nora', glyph: (who || 'N')[0], text: G.tx(text), accent: 'var(--sv-ember)', speed: 18 });
+      const close = () => { n.skip(); s.classList.remove('is-in'); setTimeout(() => { s.remove(); res(); }, 320); };
+      $('.story-go', s).onclick = close;
+      $('.story-save', s).onclick = () => { G.compass('zvedavost', 1, (who || 'Nora') + ': ' + G.tx(text).slice(0, 90)); U.toast('Zapsáno do deníku výpravy', { icon: 'compass' }); close(); };
     });
   }
 
@@ -363,6 +374,20 @@
     const total = MS.length, done = Object.keys(S.done).length;
     const node = U.el('<div class="pf"><div class="pf-top"><div class="pf-av" style="--p:' + r.pct + '">' + ic(C.AVATARS[S.avatar] || 'compass', 34) + '</div><div><b class="sv-title">' + esc(S.name || 'Stážista') + '</b><span class="sv-note">' + esc(r.name) + ' · ' + r.points + (r.next ? ' · další role: ' + esc(rankName(r.next[1])) + ' od ' + svetel(r.next[0]) : '') + '</span></div></div>' +
       '<div class="pf-st"><div><b class="sv-num">' + done + '</b><span>z ' + total + ' míst</span></div><div><b class="sv-num">' + Object.keys(S.concepts).length + '</b><span>pojmů</span></div><div><b class="sv-num">' + Object.keys(S.xr).length + '</b><span>Křižovatek</span></div><div><b class="sv-num">' + Object.keys(S.deep).length + '</b><span>vrtů</span></div></div>' +
+      (function () {
+        const cp = S.compass || { zvedavost: 0, souvislosti: 0, argumentace: 0, otevrenost: 0 };
+        const max = Math.max(5, cp.zvedavost, cp.souvislosti, cp.argumentace, cp.otevrenost);
+        const rows = [
+          ['Zvědavost', cp.zvedavost, 'var(--sv-tide)', 'Kladení otázek a objevování míst'],
+          ['Souvislosti', cp.souvislosti, 'var(--sv-ember)', 'Propojování příčin a následků'],
+          ['Argumentace', cp.argumentace, 'var(--sv-sand)', 'Vlastní názor podložený důkazy'],
+          ['Otevřenost', cp.otevrenost, 'var(--sv-moss)', 'Poctivé „Nevím“ a změna názoru po důkazu']
+        ];
+        return '<div class="cmp"><div class="sv-eyebrow">' + ic('compass', 14) + 'Kompas malého geografa</div>' +
+          rows.map(([n, v, c, d]) => '<div class="cmp-r"><div class="cmp-h"><b>' + n + '</b><span class="sv-num">' + v + '</span></div><div class="cmp-bar"><i style="width:' + Math.min(100, Math.round((v / max) * 100)) + '%;background:' + c + '"></i></div><small>' + d + '</small></div>').join('') +
+          '</div>';
+      })() +
+      (S.journal && S.journal.length ? '<details class="jrn"><summary>' + ic('atlas', 16) + '<span>Cestovatelský deník (' + S.journal.length + ')</span></summary><ul>' + S.journal.slice(0, 12).map((j) => '<li><span>' + esc(j.text) + '</span></li>').join('') + '</ul></details>' : '') +
       (S.finale ? '<div class="pf-cert">' + U.btn({ label: 'Certifikát', icon: 'medal', kind: 'ember', cls: 'b-cert' }) + '</div>' : '<p class="sv-note">Certifikát se odemkne po finále v kapitole 8.</p>') +
       '<div class="sv-eyebrow">Obtížnost</div><div class="pf-lv"></div>' +
       '<div class="sv-eyebrow">Oslovení</div><div class="seg" data-k="gender">' + [['m', 'zvládl'], ['f', 'zvládla'], ['n', 'neutrálně']].map((x) => '<button data-v="' + x[0] + '" class="' + (S.gender === x[0] ? 'is-on' : '') + '">' + x[1] + '</button>').join('') + '</div>' +
@@ -401,17 +426,58 @@
   /* ---------- úvod ---------- */
   function intro(again) {
     return new Promise((res) => {
-      const s = U.el('<div class="sv story is-intro"><div class="story-in"><div class="story-n"></div>' + U.btn({ label: 'Pokračovat', icon: 'next', kind: 'ember', cls: 'story-go' }) + '<button class="sv-btn sv-btn--ghost sv-btn--sm story-skip">Přeskočit úvod</button></div></div>');
+      window.Globe.flyTo(18, 26, 1.05, 1200);
+      const s = U.el('<div class="sv story story--dock is-intro"><div class="story-in"><div class="story-n"></div><div class="story-opts"></div></div></div>');
       document.body.appendChild(s); requestAnimationFrame(() => s.classList.add('is-in'));
-      const T = TMA ? ['Slyšíš mě? Dobře. Já jsem Nora. Mám noční směnu a začínáme zrovna v nejdivnější chvíli.', 'Tohle je Atlas. Skoro celý je ve tmě. Svítí jen naše stanice v Chýni. Spojnice mezi místy zmizely – a s nimi i světlo.', 'Každá souvislost, kterou obnovíš, rozsvítí kus světa. Umíš se dívat a klást otázky? To stačí.']
-        : ['Slyšíš mě? Dobře. Já jsem Nora. Mám noční směnu a začínáme zrovna v nejdivnější chvíli.', 'Tohle je Atlas. Každé světýlko je místo, o kterém něco víme. A všimni si, co mezi nimi chybí: nic. Spojnice jsou pryč.', 'Bez spojnic je atlas jen seznam. Potřebuju někoho, kdo je zase napojí. Umíš se dívat a klást otázky? To stačí.'];
-      let i = 0, n = null;
-      const show = () => { n = U.narrator.say($('.story-n', s), { name: 'Nora', glyph: 'N', text: T[i], accent: 'var(--sv-ember)', speed: 20 }); };
-      const close = () => { s.classList.remove('is-in'); setTimeout(() => { s.remove(); res(); }, 400); };
-      show();
-      $('.story-go', s).onclick = () => { if (n) n.skip(); i++; if (i < T.length) show(); else close(); };
-      $('.story-skip', s).onclick = close;
-    }).then(() => (again ? null : setup()));
+      const BEATS = [
+        {
+          text: 'Ahoj! Jsem Nora ze Stanice Atlas v Chýni. Nad tebou je živý glóbus Země — a zrovna teď se z něj vytrácejí spojnice mezi místy. Vydáš se se mnou kolem světa je najít?',
+          opts: [
+            { label: 'Jdu do toho, ukaž mi Atlas', kind: 'ember', next: 1, trait: 'zvedavost' },
+            { label: 'Co přesně budeme hledat?', kind: 'soft', next: 2, trait: 'zvedavost' },
+            { label: 'Rovnou na glóbus', kind: 'ghost', close: true }
+          ]
+        },
+        {
+          text: 'Skvělé! Nepotřebuješ nic nazpaměť. Budeš mluvit s lidmi z různých koutů Země, skládat řetězce souvislostí a zkoumat důkazy. A když něco nevíš? Stačí říct „Zatím nevím“ — to je u nás pochvala.',
+          opts: [
+            { label: 'Vytvořit cestovatelský pas', kind: 'ember', close: true, trait: 'otevrenost' },
+            { label: 'Jen se zatím rozhlédnout', kind: 'soft', close: 'quick' }
+          ]
+        },
+        {
+          text: 'Hledáme, jak je svět propojený: jak tvá snídaně souvisí s farmářkou v Africe, jak řeka spojuje jedenáct států a jak poznat, kdy titulek na internetu přehání.',
+          opts: [
+            { label: 'To zní dobře, jedeme!', kind: 'ember', close: true, trait: 'souvislosti' },
+            { label: 'Rovnou na glóbus', kind: 'soft', close: 'quick' }
+          ]
+        }
+      ];
+      let n = null;
+      const close = (mode) => {
+        if (n) n.skip();
+        s.classList.remove('is-in');
+        setTimeout(() => { s.remove(); res(mode); }, 320);
+      };
+      function show(idx) {
+        const b = BEATS[idx];
+        n = U.narrator.say($('.story-n', s), { name: 'Nora', glyph: 'N', text: b.text, accent: 'var(--sv-ember)', speed: 16 });
+        const box = $('.story-opts', s);
+        box.innerHTML = b.opts.map((o, i) => '<button type="button" class="sv-btn sv-btn--' + o.kind + ' sv-btn--sm story-ch" data-i="' + i + '"><span>' + esc(o.label) + '</span></button>').join('');
+        box.onclick = (e) => {
+          const btn = e.target.closest('.story-ch'); if (!btn) return;
+          const o = b.opts[+btn.dataset.i];
+          if (o.trait) G.compass(o.trait, 1);
+          if (o.close) close(o.close);
+          else show(o.next);
+        };
+      }
+      show(0);
+    }).then((mode) => {
+      if (again) return null;
+      if (mode === 'quick') { S.name = S.name || 'Cestovatel'; S.onboard = 1; S.signals[1] = 1; G.save(); world(true); guide(); return null; }
+      return setup();
+    });
   }
   function setup() {
     return new Promise((res) => {
@@ -424,7 +490,7 @@
         '<details class="ob-imp"><summary class="sv-note">Mám kód postupu z jiného zařízení</summary><div class="imp"><input name="k" placeholder="Kód postupu" spellcheck="false"><button type="button" class="sv-btn sv-btn--soft sv-btn--sm b-imp"><span>Načíst</span></button></div></details></form>');
       const lv = U.level({ value: S.level || 'zaklad', onChange: (v) => { S.level = v; } }); $('.ob-lv', node).appendChild(lv.el);
       let finished = false;
-      const sh = U.sheet.open({ eyebrow: 'Stanice Atlas · noční směna', title: 'Nová stážistka nebo stážista', node, snap: 'full', onClose: () => { if (!finished) setTimeout(() => setup().then(res), 50); } });
+      const sh = U.sheet.open({ eyebrow: 'Stanice Atlas · cestovatelský pas', title: 'Kdo vyráží na expedici?', node, snap: 'full', onClose: () => { if (!finished) { finished = true; S.name = S.name || 'Cestovatel'; S.onboard = 1; S.signals[1] = 1; G.save(); res('quick'); } } });
       node.addEventListener('click', (e) => {
         const a = e.target.closest('[data-i]'), g = e.target.closest('[data-g]');
         if (a) { av = +a.dataset.i; $$('.ob-av button', node).forEach((x) => x.classList.toggle('is-on', x === a)); }
@@ -435,7 +501,7 @@
         e.preventDefault(); const name = node.n.value.trim(); if (!name) return;
         S.name = name; S.avatar = av; S.gender = gender; S.level = lv.value; G.save(); finished = true; sh.close(); res('ok');
       };
-    }).then((r) => (r === 'imported' ? null : practice()));
+    }).then((r) => (r === 'imported' ? null : r === 'quick' ? (world(true), guide(), null) : practice()));
   }
   function practice() {
     return new Promise((res) => {

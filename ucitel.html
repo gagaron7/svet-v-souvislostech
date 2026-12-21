@@ -62,9 +62,15 @@
   <div class="row"><button class="sv-btn sv-btn--soft sv-btn--sm" data-x="notes" data-f="csv">Export CSV</button><button class="sv-btn sv-btn--soft sv-btn--sm" data-x="notes" data-f="json">Export JSON</button><button class="sv-btn sv-btn--ghost sv-btn--sm" data-clear="notes">Smazat</button></div>
   <div class="tw"><table id="t-notes"><thead><tr><th>Kdy</th><th>Žák</th><th>Mise</th><th>Text</th></tr></thead><tbody></tbody></table></div>
 
+  <h3 style="margin-top:28px">Kompas malého geografa (Zvědavost, Souvislosti, Argumentace, Otevřenost)</h3>
+  <p class="muted">Ukazuje, jak žáci přemýšlejí: kladení otázek v rozhovorech, propojování řetězců, argumentace a <b>Otevřenost</b> (poctivé „Zatím nevím“ a ochota změnit názor po novém důkazu).</p>
+  <div class="row"><button class="sv-btn sv-btn--soft sv-btn--sm" data-x="compass" data-f="csv">Export CSV</button><button class="sv-btn sv-btn--soft sv-btn--sm" data-x="compass" data-f="json">Export JSON</button><button class="sv-btn sv-btn--ghost sv-btn--sm" data-clear="compass">Smazat</button></div>
+  <div class="tw"><table id="t-compass"><thead><tr><th>Žák</th><th>Zvědavost</th><th>Souvislosti</th><th>Argumentace</th><th>Otevřenost</th><th>Poslední záznam</th></tr></thead><tbody></tbody></table></div>
+
   <h2>Jak hra funguje</h2>
   <ul>
     <li>Kapitola = 4 mise na glóbu (v kapitole 8 tři mise a finále) + <b>Křižovatka</b> + <b>brífink</b> ve třídě. Po brífinku dáte kód a ten odemkne další kapitolu. Opozdilci si starší kapitoly dohrají kdykoli.</li>
+    <li><b>Minihry Expedice (v3.0):</b> rozhovory s lidmi z místa (s volbou otázek), <b>Řetězec souvislostí</b>, <b>Detektiv informací</b> (postoj vč. „Zatím nevím“ → nové důkazy → možnost změnit názor), <b>Rovnováha území</b> (posuvníky Příroda / Lidé / Budoucnost) a <b>Stopař na glóbu</b> (vícekrokové trasy po 3D Zemi).</li>
     <li>Nové úkoly v Hloubkovém vrtu: <b>porovnání dvou zdrojů</b> (který je důvěryhodnější, nebo proč se čísla liší) a <b>odhad se zdůvodněním</b> (posuvník + jedna věta, pak srovnání se skutečností). Zdůvodnění se ukládají do tabulky Vlastní vysvětlení (název mise · odhad).</li>
     <li>U každé zastávky je tlačítko <b>Jednoduše</b>: jedna prostá věta s klíčovým faktem. Další čísla a zdroje jsou schované pod rozbalovacím <b>Detaily a zdroje</b>.</li>
     <li>Kapitola 8 končí <b>slyšením před Radou</b> (Velká mapa souvislostí, Páka) a certifikátem s vlastní sítí žáka.</li>
@@ -113,11 +119,20 @@
   }
   const MODE = { zaklad: 'Průvodce', vyzva: 'Výzva', expert: 'Expert' };
   async function load() {
-    DATA.reports = await D.list('reports'); DATA.hints = await D.list('hints'); DATA.notes = await D.list('notes');
+    DATA.reports = await D.list('reports'); DATA.hints = await D.list('hints'); DATA.notes = await D.list('notes'); DATA.compass = await D.list('compass');
     fill('t-reports', DATA.reports.slice().reverse().map((r) => '<tr data-r><td>' + when(r.ts) + '</td><td>' + esc(r.pupil) + '</td><td>' + esc(r.title || title(r.mission)) + '<br><small>kap. ' + esc(r.ch) + (r.step > 0 ? ' · zastávka ' + esc(r.step) + (r.deep ? ' (vrt)' : '') : ' · celá mise') + ' · var. ' + esc(r.variant || 'A') + '</small></td><td>' + esc(r.question) + '</td><td><span class="tag r-' + esc(r.reason) + '">' + esc(REASON[r.reason] || r.reason) + '</span></td><td>' + esc(r.comment) + (r.source ? '<br><small>Zdroj: ' + link(r.source) + '</small>' : '') + '</td></tr>'), 6);
     DATA.hintSummary = hintRows(DATA.hints);
     fill('t-hints', DATA.hintSummary.map((r) => '<tr data-r><td>' + esc(r.pupil) + '</td><td>' + esc(r.title) + '<br><small>kap. ' + esc(r.ch) + '</small></td><td>' + r.rada + (r.levels.length ? ' <small>(' + r.levels.join(', ') + ')</small>' : '') + '</td><td>' + r.shown + '</td><td>' + r.easy + '</td><td>' + esc(MODE[r.mode] || r.mode || '') + '</td><td>' + when(r.last) + '</td></tr>'), 7);
     fill('t-notes', DATA.notes.slice().reverse().map((n) => '<tr data-r><td>' + when(n.ts) + '</td><td>' + esc(n.pupil) + '</td><td>' + esc(n.title || title(n.mission)) + '</td><td>' + esc(n.text) + '</td></tr>'), 4);
+    const cMap = {};
+    DATA.compass.forEach((c) => {
+      const k = c.pupil || '(bez jména)';
+      const cur = cMap[k] || { pupil: k, zvedavost: 0, souvislosti: 0, argumentace: 0, otevrenost: 0, last: '' };
+      if (c.totals) { cur.zvedavost = Math.max(cur.zvedavost, c.totals.zvedavost || 0); cur.souvislosti = Math.max(cur.souvislosti, c.totals.souvislosti || 0); cur.argumentace = Math.max(cur.argumentace, c.totals.argumentace || 0); cur.otevrenost = Math.max(cur.otevrenost, c.totals.otevrenost || 0); }
+      if (c.note) cur.last = c.note;
+      cMap[k] = cur;
+    });
+    fill('t-compass', Object.values(cMap).map((x) => '<tr data-r><td><b>' + esc(x.pupil) + '</b></td><td>' + x.zvedavost + '</td><td>' + x.souvislosti + '</td><td>' + x.argumentace + '</td><td><b>' + x.otevrenost + '</b></td><td class="muted">' + esc(x.last) + '</td></tr>'), 6);
   }
   function csv(rows) {
     if (!rows.length) return '';

@@ -193,7 +193,7 @@ window.UI = (function () {
   // o.from = { x, y } v px – odkud se scéna otevře (kruhová clona), výchozí střed.
   const scene = (function () {
     function mount(html, o, cls) {
-      const s = el('<div class="sv sv-scene ' + (cls || '') + '" style="--c:' + (o.color || 'var(--sv-tide)') + '">' + '<div class="sv-scene__stars"></div>' + html + '</div>');
+      const s = el('<div class="sv sv-scene ' + (cls || '') + '" style="--c:' + (o.color || 'var(--sv-tide)') + '">' + '<div class="sv-scene__stars"></div><button type="button" class="sv-iconbtn sv-scene__x" data-act="close" aria-label="Zavřít">' + ic('close', 20) + '</button>' + html + '</div>');
       if (o.from) { s.style.setProperty('--x', o.from.x + 'px'); s.style.setProperty('--y', o.from.y + 'px'); }
       document.body.appendChild(s);
       return new Promise((resolve) => {
@@ -220,14 +220,14 @@ window.UI = (function () {
       reveal(o) {
         const n = (x) => '<div class="sv-node" style="--c:' + (x.color || 'var(--sv-tide)') + '"><div class="sv-node__orb">' + ic(x.icon || 'thread', 34) + '</div><span>' + esc(x.label) + '</span></div>';
         const d = 'M0 40 C 40 -4, 120 84, 160 40';
-        return mount('<div class="sv-eyebrow rise" style="--d:0">Nová souvislost</div><div class="sv-pair rise" style="--d:150">' + n(o.a) + '<svg class="sv-pair__line" viewBox="0 0 160 80" preserveAspectRatio="none"><path d="' + d + '" pathLength="200"/><circle r="4" style="offset-path:path(\'' + d + '\');offset-distance:0%"/></svg>' + n(o.b) + '</div><h2 class="rise" style="--d:1700;font-size:clamp(26px,5.4vw,42px)">' + esc(o.title) + '</h2>' + (o.text ? '<p class="rise" style="--d:1900">' + esc(o.text) + '</p>' : '') + (o.points ? '<div class="rise" style="--d:2100;margin-top:22px"><span class="sv-chip sv-chip--ember">+' + o.points + ' světel</span></div>' : '') + '<div class="rise" style="--d:2300">' + btn({ label: o.cta || 'Pokračovat', icon: 'next', attrs: 'data-act="ok"' }) + '</div>', o, 'is-reveal');
+        return mount('<div class="sv-eyebrow rise" style="--d:0">Nová souvislost</div><div class="sv-pair rise" style="--d:100">' + n(o.a) + '<svg class="sv-pair__line" viewBox="0 0 160 80" preserveAspectRatio="none"><path d="' + d + '" pathLength="200"/><circle r="4" style="offset-path:path(\'' + d + '\');offset-distance:0%"/></svg>' + n(o.b) + '</div><h2 class="rise" style="--d:350;font-size:clamp(26px,5.4vw,42px)">' + esc(o.title) + '</h2>' + (o.text ? '<p class="rise" style="--d:450">' + esc(o.text) + '</p>' : '') + (o.points ? '<div class="rise" style="--d:520;margin-top:18px"><span class="sv-chip sv-chip--ember">+' + o.points + ' světel</span></div>' : '') + '<div class="rise sv-scene__acts" style="--d:600">' + btn({ label: o.cta || 'Pokračovat', icon: 'next', attrs: 'data-act="ok"' }) + (o.cta2 ? btn({ label: o.cta2, icon: 'atlas', kind: 'soft', attrs: 'data-act="alt"' }) : '') + '</div>', o, 'is-reveal');
       },
       // konec kapitoly: světla se spočítají, souhvězdí misí se rozsvítí
       end(o) {
         const n = o.total || 5, done = o.done == null ? n : o.done;
         let h = '<div class="sv-eyebrow rise" style="--d:0">Kapitola dokončena</div><h2 class="rise" style="--d:150">' + esc(o.title) + '</h2><div class="rise" style="--d:350;margin-top:26px"><div class="sv-score"><span class="cnt">0</span><small>světel</small></div></div><div class="sv-const rise" style="--d:500">';
         for (let i = 0; i < n; i++) h += (i ? '<s></s>' : '') + '<i></i>';
-        h += '</div>' + (o.text ? '<p class="rise" style="--d:700">' + esc(o.text) + '</p>' : '') + '<div class="rise" style="--d:900">' + btn({ label: o.cta || 'Další kapitola', icon: 'next', attrs: 'data-act="next"' }) + '</div>';
+        h += '</div>' + (o.text ? '<p class="rise" style="--d:450">' + esc(o.text) + '</p>' : '') + '<div class="rise sv-scene__acts" style="--d:550">' + btn({ label: o.cta || 'Další kapitola', icon: 'next', attrs: 'data-act="next"' }) + (o.cta2 ? btn({ label: o.cta2, icon: 'profile', kind: 'soft', attrs: 'data-act="alt"' }) : '') + '</div>';
         o.onMount = (s) => {
           const dots = s.querySelectorAll('.sv-const i'), bars = s.querySelectorAll('.sv-const s'), cnt = $('.cnt', s), target = o.points || 0;
           dots.forEach((d, i) => setTimeout(() => { if (i < done) { d.classList.add('on'); bars[i - 1] && bars[i - 1].classList.add('on'); } }, 900 + i * 260));

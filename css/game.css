@@ -319,3 +319,99 @@ form.shake { animation:st-shake .4s; }
 .chs-h:first-child { margin-top:0; }
 .sv-chip--lesson { color:var(--sv-sand); }
 .br-xr { display:flex; flex-direction:column; gap:8px; align-items:flex-start; padding:12px 14px; border-radius:var(--sv-r-card); background:var(--sv-paper-5); }
+
+/* ---------- v3.0 Expedice: volby bez zamčených obrazovek, 4 minihry, Kompas ---------- */
+.pl-exit { display:inline-flex; align-items:center; gap:6px; height:38px; padding:0 12px; border-radius:var(--sv-r-pill); background:var(--sv-paper-5); color:var(--sv-paper-2); font:600 13px/1 var(--sv-sans); flex:none; transition:background .2s, color .2s; }
+.pl-exit:hover { background:var(--sv-paper-4); color:var(--sv-paper); }
+.sv-scene__x { position:absolute; top:max(14px, env(safe-area-inset-top)); right:14px; z-index:3; }
+.sv-scene__acts { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:20px; }
+
+/* Docked story & intro over visible 3D globe */
+.story.story--dock { background:linear-gradient(180deg, rgba(8,14,26,0) 0%, rgba(8,14,26,.45) 45%, rgba(8,14,26,.92) 100%); align-items:flex-end; padding:16px 14px max(22px, env(safe-area-inset-bottom)); }
+.story.story--dock .story-in { width:min(520px, 100%); padding:18px; border-radius:24px; background:rgba(13,22,38,.94); backdrop-filter:blur(16px); box-shadow:0 20px 50px rgba(0,0,0,.55), inset 0 0 0 1px var(--sv-paper-5); gap:14px; }
+.story-opts { display:flex; flex-direction:column; gap:8px; width:100%; }
+.story-opts .sv-btn { justify-content:flex-start; text-align:left; width:100%; }
+.story-acts { display:flex; flex-wrap:wrap; gap:8px; width:100%; }
+
+/* Local dialogues at mission arrival */
+.dlg-head { margin-bottom:-4px; }
+.dlg-head .sv-eyebrow { display:inline-flex; align-items:center; gap:6px; color:var(--sv-tide); }
+.dlg-opts { display:flex; flex-direction:column; gap:8px; margin-top:4px; }
+.dlg-b { display:flex; align-items:center; gap:10px; text-align:left; min-height:48px; padding:10px 14px; border-radius:16px; background:var(--sv-paper-5); box-shadow:inset 0 0 0 1px var(--sv-paper-5); color:var(--sv-paper); font:500 15px/1.35 var(--sv-sans); transition:background .2s, transform .25s var(--sv-spring); }
+.dlg-b:active { transform:scale(.98); }
+.dlg-b.is-on { background:rgba(91,192,232,.14); box-shadow:inset 0 0 0 1.5px var(--sv-tide); }
+.dlg-ans:not(:empty) { margin-top:4px; }
+.intro-act { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:4px; }
+.tool--idk { color:var(--sv-moss); }
+
+/* Minihra 1: Řetězec souvislostí */
+.ret { display:flex; flex-direction:column; gap:12px; }
+.ret-slots { display:flex; flex-direction:column; gap:0; }
+.ret-conn { display:flex; justify-content:center; height:16px; }
+.ret-conn i { width:2px; height:100%; background:var(--sv-paper-5); transition:background .25s, box-shadow .25s; }
+.ret-conn.is-on i { background:var(--sv-sand); box-shadow:0 0 10px rgba(232,195,122,.7); }
+.ret-slot { display:flex; align-items:center; gap:12px; text-align:left; min-height:54px; padding:10px 14px; border-radius:16px; background:rgba(255,255,255,.03); border:1.5px dashed var(--sv-paper-4); color:var(--sv-paper-3); font:500 14.5px/1.35 var(--sv-sans); transition:all .2s; }
+.ret-slot.is-fill { border-style:solid; border-color:var(--sv-tide); background:rgba(91,192,232,.1); color:var(--sv-paper); }
+.ret-slot.is-fix { border-color:var(--sv-sand); background:rgba(232,195,122,.1); }
+.ret-slot.is-ok { border-color:var(--sv-moss); background:rgba(168,215,124,.16); }
+.ret-slot.is-no { border-color:var(--sv-rose); background:rgba(239,127,142,.14); }
+.ret-num { flex:none; width:26px; height:26px; border-radius:50%; display:grid; place-items:center; background:var(--sv-paper-5); font:700 13px/1 var(--sv-sans); color:var(--sv-paper); }
+.ret-body { display:flex; flex-direction:column; gap:2px; }
+.ret-body small, .ret-card small { font:700 11px/1.1 var(--sv-sans); letter-spacing:.08em; text-transform:uppercase; color:var(--sv-sand); }
+.ret-body b { font-weight:600; color:var(--sv-paper); }
+.ret-pool { display:grid; grid-template-columns:1fr; gap:8px; margin-top:4px; }
+.ret-card { display:flex; flex-direction:column; gap:3px; text-align:left; padding:11px 14px; border-radius:16px; background:var(--sv-paper-5); box-shadow:inset 0 0 0 1px var(--sv-paper-4); color:var(--sv-paper); font:500 15px/1.35 var(--sv-sans); transition:transform .2s var(--sv-spring), background .2s; }
+.ret-card:active { transform:scale(.97); }
+.ret-act { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+
+/* Minihra 2: Detektiv informací */
+.det { display:flex; flex-direction:column; gap:12px; }
+.det-card { padding:14px 16px; border-radius:18px; background:linear-gradient(135deg, rgba(239,127,142,.11), rgba(232,195,122,.08)); box-shadow:inset 3px 0 0 var(--sv-rose); }
+.det-card .sv-eyebrow { display:inline-flex; align-items:center; gap:6px; color:var(--sv-rose); margin-bottom:6px; }
+.det-card blockquote { margin:0; font:600 17px/1.4 var(--sv-serif); color:var(--sv-paper); }
+.det-st { display:flex; flex-direction:column; gap:8px; margin-top:6px; }
+.det-b { display:flex; align-items:center; gap:10px; min-height:48px; padding:10px 14px; border-radius:16px; background:var(--sv-paper-5); color:var(--sv-paper); font:600 15px/1.3 var(--sv-sans); text-align:left; transition:background .2s, transform .2s; }
+.det-b:active { transform:scale(.98); }
+.det-b--idk { background:rgba(168,215,124,.12); box-shadow:inset 0 0 0 1px rgba(168,215,124,.4); color:var(--sv-moss); }
+.det-b--shift { background:rgba(91,192,232,.16); box-shadow:inset 0 0 0 1.5px var(--sv-tide); color:var(--sv-tide); }
+.det-b.is-on { box-shadow:inset 0 0 0 2px var(--sv-ember); background:rgba(255,123,79,.16); color:var(--sv-paper); }
+.det-clues { display:flex; flex-direction:column; gap:8px; }
+.det-cl { padding:11px 14px; border-radius:14px; background:var(--sv-paper-5); box-shadow:inset 3px 0 0 var(--sv-tide); }
+.det-cl b { display:block; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--sv-tide); margin-bottom:3px; }
+.det-cl p { margin:0; font-size:14.5px; line-height:1.45; color:var(--sv-paper-2); }
+
+/* Minihra 3: Rovnováha území */
+.rov { display:flex; flex-direction:column; gap:12px; }
+.rov-meters { display:grid; grid-template-columns:1fr; gap:8px; padding:12px 14px; border-radius:18px; background:var(--sv-paper-5); }
+.rov-mh { display:flex; align-items:center; gap:7px; font-size:14px; color:var(--sv-paper-2); margin-bottom:4px; }
+.rov-mh b { margin-left:auto; font-size:15px; color:var(--sv-paper); }
+.rov-bar { position:relative; height:9px; border-radius:6px; background:rgba(255,255,255,.08); overflow:hidden; }
+.rov-bar i { display:block; height:100%; border-radius:6px; transition:width .2s ease, background .2s ease; }
+.rov-bar s { position:absolute; top:0; bottom:0; width:2px; background:rgba(255,255,255,.45); }
+.rov-m.is-ok .rov-bar i { background:var(--sv-moss); }
+.rov-m.is-mid .rov-bar i { background:var(--sv-sand); }
+.rov-m.is-low .rov-bar i { background:var(--sv-rose); }
+.rov-note { margin:0; font-size:14.5px; line-height:1.45; color:var(--sv-sand); }
+.rov-sl { display:flex; flex-direction:column; gap:10px; }
+.rov-s { display:flex; flex-direction:column; gap:4px; }
+.rov-s span { display:flex; justify-content:space-between; font-size:14px; color:var(--sv-paper-2); }
+.rov-s em { font-style:normal; color:var(--sv-paper); font-weight:700; }
+.rov-s input[type=range] { width:100%; height:36px; accent-color:var(--sv-ember); touch-action:pan-x; }
+.rov-act { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+
+/* Minihra 4: Stopař na glóbu */
+.stp { display:flex; flex-direction:column; gap:10px; }
+.stp-steps { display:flex; flex-wrap:wrap; gap:6px; }
+
+/* Kompas malého geografa + Deník v profilu */
+.cmp { display:flex; flex-direction:column; gap:10px; padding:14px 16px; border-radius:18px; background:var(--sv-paper-5); margin:6px 0; }
+.cmp .sv-eyebrow { display:inline-flex; align-items:center; gap:6px; color:var(--sv-sand); }
+.cmp-r { display:flex; flex-direction:column; gap:3px; }
+.cmp-h { display:flex; justify-content:space-between; font-size:14px; color:var(--sv-paper); }
+.cmp-bar { height:7px; border-radius:4px; background:rgba(255,255,255,.08); overflow:hidden; }
+.cmp-bar i { display:block; height:100%; border-radius:4px; min-width:4px; transition:width .35s ease; }
+.cmp-r small { font-size:12px; color:var(--sv-paper-3); }
+.jrn { border-radius:16px; background:var(--sv-paper-5); padding:4px 14px 10px; }
+.jrn summary { display:flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; font-weight:600; list-style:none; }
+.jrn summary::-webkit-details-marker { display:none; }
+.jrn ul { margin:0; padding-left:18px; display:flex; flex-direction:column; gap:6px; font-size:14px; color:var(--sv-paper-2); }

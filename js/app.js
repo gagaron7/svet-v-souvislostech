@@ -80,7 +80,7 @@
     noraBox.addEventListener('click', (e) => { if (e.target.closest('.sv-avatar')) $('.nora-bar').classList.toggle('is-min'); });
     dock = U.dock({ items: [{ id: 'globe', icon: 'globe', label: 'Glóbus' }, { id: 'ch', icon: 'atlas', label: 'Kapitoly' }, { id: 'net', icon: 'network', label: 'Síť' }, { id: 'me', icon: 'profile', label: 'Profil' }], active: 'globe', onSelect: tab });
     app.appendChild(dock.el);
-    window.Globe.init({ wrap: $('#globe-wrap'), mode: TMA ? 'tma' : 'svet', onMarker: onMarker });
+    window.Globe.init({ wrap: $('#globe-wrap'), mode: TMA ? 'tma' : 'svet', onMarker: onMarker, onCountry: onGlobeLupa });
     paintHud();
   }
   function paintHud() {
@@ -101,6 +101,35 @@
     if (act) $('.nb-go').onclick = () => { n.skip(); act.fn(); };
     return n;
   }
+  function onGlobeLupa(f, p, sea) {
+    if (TMA || activeMission || !S || !S.onboard) return;
+    if ($('.net') && !$('.net').hidden) return;
+    if (document.querySelector('.sv-sheet, .sv-modal')) return;
+    const item = window.Expedice && window.Expedice.lupa(f, sea);
+    if (!item) return;
+    S.lupa = S.lupa || {};
+    const fresh = !S.lupa[item.key];
+    if (fresh) {
+      S.lupa[item.key] = 1;
+      G.compass('zvedavost', 1, 'Lupa na glóbu: ' + item.title);
+      G.sound('tap');
+    }
+    const m = item.mission ? byId(item.mission) : null;
+    const mOpen = m && chOf(m) && chOf(m).id <= S.unlocked && (!m.final || finalOpen(chOf(m)));
+    $('.nora-bar').classList.add('is-on'); $('.nora-bar').classList.remove('is-min');
+    const n = U.narrator.say(noraBox, { name: 'Emil', glyph: 'E', text: item.fact, accent: 'var(--sv-tide)', speed: 15 });
+    const bub = n.el.querySelector('.sv-bubble');
+    if (bub) {
+      const tag = U.el('<div class="lupa-tag"><b>' + esc(item.title) + '</b><span>' + esc(item.sub) + '</span>' + (fresh ? '<i>+1 Zvědavost</i>' : '') + '</div>');
+      bub.insertBefore(tag, bub.firstChild);
+    }
+    const acts = $('.nb-act');
+    acts.innerHTML = (mOpen ? U.btn({ label: 'Přejít na výpravu', icon: 'next', kind: 'ember', small: true, cls: 'nb-go' }) : '') +
+      U.btn({ label: 'Zavřít', kind: 'soft', small: true, cls: 'nb-close' });
+    if (mOpen) $('.nb-go', acts).onclick = () => { n.skip(); focus(m); };
+    $('.nb-close', acts).onclick = () => { n.skip(); hush(); };
+  }
+
   function hush() { $('.nora-bar').classList.remove('is-on'); }
 
   /* ---------- glóbus: značky, nitě, světlo ---------- */

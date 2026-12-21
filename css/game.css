@@ -441,3 +441,18 @@ form.shake { animation:st-shake .4s; }
 .sv-narr.is-talking .sv-avatar--art { animation:av-breathe 1.1s ease-in-out infinite alternate; box-shadow:0 0 0 2.5px var(--a), 0 0 18px color-mix(in srgb, var(--a) 45%, transparent); }
 @keyframes av-blink { 0%, 92%, 100% { transform:scaleY(1); } 96% { transform:scaleY(.12); } }
 @keyframes av-breathe { from { transform:translateY(0) scale(1); } to { transform:translateY(-1.5px) scale(1.035); } }
+
+/* ---------- v3.2: Řečová vlnka u postaviček + Lupa na 3D glóbu ---------- */
+.av-wave { position:absolute; left:50%; bottom:-6px; transform:translateX(-50%); display:inline-flex; align-items:flex-end; gap:2.5px; height:12px; padding:2px 5px; border-radius:999px; background:rgba(13,27,38,.92); box-shadow:0 2px 8px rgba(0,0,0,.45), 0 0 0 1px color-mix(in srgb, var(--a) 55%, transparent); pointer-events:none; transition:opacity .25s ease; opacity:.45; }
+.av-wave span { width:2.5px; height:8px; border-radius:99px; background:var(--a); transform-origin:bottom center; transform:scaleY(.32); transition:transform .25s ease; }
+.sv-narr.is-talking .av-wave { opacity:1; }
+.sv-narr.is-talking .av-wave span:nth-child(1) { animation:av-w .58s ease-in-out infinite alternate; }
+.sv-narr.is-talking .av-wave span:nth-child(2) { animation:av-w .46s ease-in-out .14s infinite alternate; }
+.sv-narr.is-talking .av-wave span:nth-child(3) { animation:av-w .62s ease-in-out .26s infinite alternate; }
+@keyframes av-w { from { transform:scaleY(.28); } to { transform:scaleY(1); } }
+.lupa-tag { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:5px; font:600 12px/1.2 var(--sv-sans); }
+.lupa-tag b { color:var(--sv-ink); letter-spacing:.01em; }
+.lupa-tag span { color:rgba(18,34,46,.62); font-weight:500; }
+.lupa-tag i { font-style:normal; padding:2px 7px; border-radius:999px; background:rgba(61,168,162,.18); color:#13605c; font-weight:700; font-size:11px; }
+.nb-act { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
+@media (prefers-reduced-motion:reduce) { .av-wave span, .sv-avatar--art .av-eye, .sv-narr.is-talking .sv-avatar--art { animation:none !important; } }

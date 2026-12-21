@@ -184,7 +184,7 @@ window.UI = (function () {
   // UI.narrator.say(container, { name:'Navigátorka', glyph:'N', text, speed:18, accent }) -> { done:Promise, skip() }
   const narrator = {
     say(box, o) {
-      box.innerHTML = '<div class="sv-narr is-talking"><div class="sv-avatar sv-avatar--art" style="--a:' + (o.accent || 'var(--sv-tide)') + '">' + avatarSvg(o.name || 'Emil') + '<i></i></div><div class="sv-bubble"><small>' + esc(o.name || 'Emil') + '</small><span class="t"></span><span class="caret"></span></div></div>';
+      box.innerHTML = '<div class="sv-narr is-talking"><div class="sv-avatar sv-avatar--art" style="--a:' + (o.accent || 'var(--sv-tide)') + '">' + avatarSvg(o.name || 'Emil') + '<i></i><span class="av-wave" aria-hidden="true"><span></span><span></span><span></span></span></div><div class="sv-bubble"><small>' + esc(o.name || 'Emil') + '</small><span class="t"></span><span class="caret"></span></div></div>';
       const root = box.firstElementChild, t = $('.t', root), bub = $('.sv-bubble', root); let i = 0, tm = null, resolve; const text = o.text || '';
       const done = new Promise((r) => (resolve = r));
       const finish = () => { clearInterval(tm); t.textContent = text; $('.caret', root) && $('.caret', root).remove(); root.classList.remove('is-talking'); resolve(); };

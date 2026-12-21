@@ -687,4 +687,60 @@
     ],
     h: ['Existovaly před rokem 1961 tvrdé čočky?', 'Co přesně byl Wichterleho průlom?']
   });
+
+  /* ---------- v3.2: Interaktivní Lupa na volném 3D glóbu ---------- */
+  const LUPA_PLACES = {
+    'Česko': { fact: 'Česko leží na hlavním evropském rozvodí — voda od nás odtéká do Severního, Baltského i Černého moře.', mission: 'chyne' },
+    'Egypt': { fact: 'Přes 95 % obyvatel Egypta žije v úzkém pásu kolem Nilu, takže změna průtoku řeky ovlivní téměř celou zemi.', mission: 'nil' },
+    'Etiopie': { fact: 'V Etiopii pramení Modrý Nil, který přináší hlavní část letní vody Nilu — každá přehrada tu mění debatu po celém povodí.', mission: 'nil' },
+    'Súdán': { fact: 'V Chartúmu se slévá Bílý a Modrý Nil do jediné řeky, která pak teče přes poušť až ke Středozemnímu moři.', mission: 'nil' },
+    'Kazachstán': { fact: 'Severní část Aralského jezera se díky malé přehradě zčásti vrátila zpět — ukazuje, že i poškozená krajina může ožít.', mission: 'aral' },
+    'Uzbekistán': { fact: 'Zavlažování bavlníkových polí ze dvou velkých řek v minulém století připravilo Aralské jezero o většinu jeho vody.', mission: 'aral' },
+    'Pobřeží slonoviny': { fact: 'Pobřeží slonoviny a Ghana společně vypěstují víc než polovinu světového kakaa — většina na malých rodinných farmách.', mission: 'kakao' },
+    'Ghana': { fact: 'Kakaovník roste jen v úzkém pásu kolem rovníku, ale čokoláda z něj se vyrábí hlavně daleko v Evropě a Severní Americe.', mission: 'kakao' },
+    'Grónsko': { fact: 'Grónský ledovec drží tolik ledu, že jeho tání pomalu zvedá hladinu všech oceánů — i tisíce kilometrů daleko u rovníku.', mission: 'led' },
+    'Brazílie': { fact: 'Amazonský prales si sám vytváří část vlastního deště — říká se tomu „létající řeky“ páry nad korunami stromů.', mission: 'amazonie' },
+    'Maledivy': { fact: 'Maledivy jsou nejníže položeným státem na světě; většina ostrovů leží jen kolem jednoho metru nad hladinou oceánu.', mission: 'maledivy' },
+    'Chile': { fact: 'Poušť Atacama patří k nejsušším místům na Zemi a pod jejími solnými pláněmi leží obří zásoby lithia pro baterie.', mission: 'lithium' },
+    'Bolívie': { fact: 'Salar de Uyuni v Bolívii tvoří spolu s Chile a Argentinou takzvaný lithiový trojúhelník důležitý pro moderní energetiku.', mission: 'lithium' },
+    'Nigérie': { fact: 'Lagos v Nigérii patří k nejrychleji rostoucím velkoměstům světa — každý rok do něj přibydou statisíce nových obyvatel.', mission: 'lagos' },
+    'Indie': { fact: 'Letní monzun rozhoduje v Indii o úrodě i pitné vodě pro stovky milionů lidí — jeho zpoždění má okamžitý dopad.', mission: null },
+    'Čína': { fact: 'Velká část elektroniky, solárních panelů i baterií na světě se vyrábí v čínských továrnách napojených na globální lodní trasy.', mission: null },
+    'Spojené státy americké': { fact: 'Z přístavů na pobřeží USA vyplouvají tisíce kontejnerových lodí, které denně propojují výrobu v Asii a Evropě.', mission: null },
+    'Austrálie': { fact: 'Austrálie je nejplošší a nejsušší obydlený světadíl — většina lidí žije v pásu u pobřeží, kde prší nejvíc.', mission: null },
+    'Norsko': { fact: 'Většina elektřiny v Norsku vzniká ve vodních elektrárnách díky strmým horám, dešti a tajícímu sněhu.', mission: null },
+    'Japonsko': { fact: 'Japonsko leží na okraji tichomořského ohnivého kruhu — častá zemětřesení tu vedla k jedněm z nejodolnějších staveb světa.', mission: null },
+    'Atlantský oceán': { fact: 'Přes Atlantský oceán proudí Golfský proud, který přináší teplou vodu k Evropě a dělá naše zimy mírnější než v Kanadě.', mission: 'led' },
+    'Tichý oceán': { fact: 'Tichý oceán zabírá téměř třetinu povrchu celé Země — vešly by se do něj všechny světadíly najednou.', mission: 'skvrna' },
+    'Indický oceán': { fact: 'Indický oceán je nejteplejší ze světových oceánů a jeho proudy s monzuny řídí počasí od Afriky až po Asii.', mission: 'maledivy' },
+    'Severní ledový oceán': { fact: 'Bílý mořský led v Arktidě odráží sluneční paprsky zpět do vesmíru; tmavá voda bez ledu naopak teplo pohlcuje.', mission: 'led' },
+    'Středozemní moře': { fact: 'Středozemní moře spojuje tři světadíly — Evropu, Afriku a Asii — a od pradávna tudy vedou hlavní obchodní trasy.', mission: 'nil' },
+    'Severní moře': { fact: 'Do Severního moře ústí Labe, takže kapka vody z Česka může za pár týdnů doputovat až sem do oceánu.', mission: 'skvrna' }
+  };
+  const LUPA_CONT = {
+    EU: 'Evropa má členité pobřeží a hustou síť řek i přístavů, díky kterým je silně propojená obchodem se zbytkem světa.',
+    AF: 'Afrika je nejmladší světadíl podle průměrného věku obyvatel a roste tu řada nových měst i technologických center.',
+    AS: 'V Asii žije víc než polovina všech lidí na Zemi — od nejvyšších hor Himálaje až po obří pobřežní přístavy.',
+    NA: 'Severní Amerika se táhne od arktické tundry až k tropům a propojuje Atlantský i Tichý oceán.',
+    SA: 'Jižní Ameriku formují Andy na západě a povodí Amazonky na východě — jedna z nejbohatších oblastí přírody na Zemi.',
+    OC: 'Oceánie tvoří tisíce ostrovů v Tichém oceánu, pro které je stav oceánu a mořských proudů otázkou každodenního života.',
+    AN: 'Antarktida nemá stálé obyvatele, jen vědecké stanice — její ledový příkrov je klíčový pro klima celé planety.'
+  };
+  window.Expedice = {
+    lupa(f, sea) {
+      if (f && f.properties && f.properties.n) {
+        const n = f.properties.n;
+        const hit = LUPA_PLACES[n];
+        const k = window.SV_CONTENT && window.SV_CONTENT.CONTINENTS && window.SV_CONTENT.CONTINENTS[f.properties.k];
+        if (hit) return { key: 'c:' + n, title: n, sub: k ? k.n : 'Země', fact: hit.fact, mission: hit.mission };
+        if (LUPA_CONT[f.properties.k]) return { key: 'c:' + n, title: n, sub: k ? k.n : 'Světadíl', fact: LUPA_CONT[f.properties.k], mission: null };
+      }
+      if (sea && sea.n) {
+        const hit = LUPA_PLACES[sea.n];
+        return { key: 's:' + sea.n, title: sea.n, sub: sea.t === 'ocean' ? 'Oceán' : 'Moře', fact: hit ? hit.fact : 'Oceány a moře pokrývají zhruba 71 % povrchu Země a propojují počasí i obchod na všech světadílech.', mission: hit ? hit.mission : null };
+      }
+      return null;
+    }
+  };
+
 })();

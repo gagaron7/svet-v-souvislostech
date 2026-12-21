@@ -84,7 +84,7 @@
     paintHud(); dayChip();
   }
   function dayChip() {
-    if (TMA) return;
+    if (TMA || !S || !S.onboard || document.querySelector('.day-chip')) return;
     const Q = ['Kudy asi putuje kapka vody z tvého kohoutku, než doteče do moře?', 'Ze kolika světadílů pochází tvoje dnešní snídaně?', 'Proč na rovníku není zima, ale na pólech ano?', 'Která řeka teče nejblíž tvé škole — a kam?', 'Co by se změnilo, kdyby Země přestala mít led na pólech?', 'Proč většina velkých měst vznikla u vody?', 'Odkud mohl přijet tvůj mobil, než se dostal k tobě?'];
     const d = new Date(), key = d.toISOString().slice(0, 10);
     try { if (localStorage.getItem('svv-day') === key) return; } catch (e) {}
@@ -185,6 +185,7 @@
     MS.forEach((m) => { if (S.done[m.id] && !m.final) lightMission(m, true); });
     CH.forEach((ch) => { if (S.xr[ch.id]) lightChapter(ch, true); });
     if (S.finale) window.Globe.sunrise(15, 30, 1);
+    setTimeout(dayChip, 1500);
   }
   function world(instant) {
     if (TMA) { window.Globe.setArcs([]); return; }

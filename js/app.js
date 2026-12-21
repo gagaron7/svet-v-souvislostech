@@ -81,7 +81,17 @@
     dock = U.dock({ items: [{ id: 'globe', icon: 'globe', label: 'Glóbus' }, { id: 'ch', icon: 'atlas', label: 'Kapitoly' }, { id: 'net', icon: 'network', label: 'Síť' }, { id: 'me', icon: 'profile', label: 'Profil' }], active: 'globe', onSelect: tab });
     app.appendChild(dock.el);
     window.Globe.init({ wrap: $('#globe-wrap'), mode: TMA ? 'tma' : 'svet', onMarker: onMarker, onCountry: onGlobeLupa });
-    paintHud();
+    paintHud(); dayChip();
+  }
+  function dayChip() {
+    if (TMA) return;
+    const Q = ['Kudy asi putuje kapka vody z tvého kohoutku, než doteče do moře?', 'Ze kolika světadílů pochází tvoje dnešní snídaně?', 'Proč na rovníku není zima, ale na pólech ano?', 'Která řeka teče nejblíž tvé škole — a kam?', 'Co by se změnilo, kdyby Země přestala mít led na pólech?', 'Proč většina velkých měst vznikla u vody?', 'Odkud mohl přijet tvůj mobil, než se dostal k tobě?'];
+    const d = new Date(), key = d.toISOString().slice(0, 10);
+    try { if (localStorage.getItem('svv-day') === key) return; } catch (e) {}
+    const q = Q[(d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate()) % Q.length];
+    const c = U.el('<button type="button" class="day-chip" aria-label="Otázka dne od Emila, klepnutím zavřít"><b>Emil · otázka dne</b><span>' + q + '</span><i>×</i></button>');
+    c.onclick = () => { try { localStorage.setItem('svv-day', key); } catch (e) {} c.classList.add('out'); setTimeout(() => c.remove(), 300); };
+    $('.sv-app').appendChild(c);
   }
   function paintHud() {
     const w = $('.hudw'); if (!w || !S) return;

@@ -715,6 +715,16 @@
     'Indický oceán': { fact: 'Indický oceán je nejteplejší ze světových oceánů a jeho proudy s monzuny řídí počasí od Afriky až po Asii.', mission: 'maledivy' },
     'Severní ledový oceán': { fact: 'Bílý mořský led v Arktidě odráží sluneční paprsky zpět do vesmíru; tmavá voda bez ledu naopak teplo pohlcuje.', mission: 'led' },
     'Středozemní moře': { fact: 'Středozemní moře spojuje tři světadíly — Evropu, Afriku a Asii — a od pradávna tudy vedou hlavní obchodní trasy.', mission: 'nil' },
+    'Island': { fact: 'Island leží přímo na Středoatlantském hřbetu, kde se od sebe pomalu vzdalují dvě litosférické desky — proto tu jsou sopky a gejzíry.', mission: null },
+    'Peru': { fact: 'V peruánských Andách pramení přítoky Amazonky, takže voda z hor u Tichého oceánu nakonec doteče až do Atlantiku.', mission: 'amazonie' },
+    'Kanada': { fact: 'Kanada má nejdelší pobřeží ze všech států světa — omývají ji tři oceány: Atlantský, Tichý i Severní ledový.', mission: null },
+    'Indonésie': { fact: 'Indonésie je největší ostrovní stát světa: tvoří ji tisíce ostrovů na rovníku mezi Indickým a Tichým oceánem.', mission: null },
+    'Rusko': { fact: 'Rusko je největší stát světa a táhne se přes jedenáct časových pásem — od Baltu až k Tichému oceánu.', mission: null },
+    'Keňa': { fact: 'Keňou prochází rovník i Východoafrický příkopový systém, kde se africká deska pomalu trhá na dvě části.', mission: null },
+    'Mexiko': { fact: 'Mexiko spojuje Severní a Střední Ameriku a jeho pobřeží omývá Tichý oceán i Mexický záliv.', mission: null },
+    'Nový Zéland': { fact: 'Nový Zéland leží na hranici dvou litosférických desek — proto má sopky, zemětřesení i vysoké Jižní Alpy.', mission: null },
+    'Baltské moře': { fact: 'Baltské moře je brakické: mísí se v něm sladká voda z mnoha řek se slanou vodou z oceánu, takže je méně slané.', mission: null },
+    'Rudé moře': { fact: 'Rudé moře vzniklo rozestupováním Afriky a Arabského poloostrova — a pomalu se dál rozšiřuje.', mission: null },
     'Severní moře': { fact: 'Do Severního moře ústí Labe, takže kapka vody z Česka může za pár týdnů doputovat až sem do oceánu.', mission: 'skvrna' }
   };
   const LUPA_CONT = {

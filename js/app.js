@@ -110,7 +110,7 @@
       const ch = CH[i];
       for (const m of ch.missions.map(byId)) {
         const locked = m.final && !finalOpen(ch);
-        const dot = ch !== curChapter() && S.done[m.id];
+        const dot = ch !== curChapter();
         list.push({ id: m.id, label: m.t, color: ch.color, icon: dot ? '' : ic(m.icon || U.lensIcon(m.lens), 18), lon: m.lon, lat: m.lat, small: dot, cls: dot ? 'dot' + (S.deep[m.id] ? ' deep' : '') : (S.done[m.id] ? 'done' : locked ? 'locked' : 'avail') + (S.deep[m.id] ? ' deep' : '') });
       }
       if (ch.xr.length && !(ch !== curChapter() && S.xr[ch.id])) list.push({ id: 'xr:' + ch.id, label: 'Křižovatka – kapitola ' + ch.id, color: 'var(--sv-sand)', icon: ic('network', 18), lon: ch.lon, lat: ch.lat, cls: 'xr ' + (S.xr[ch.id] ? (xrLeft(ch).length ? 'done avail' : 'done') : xrOpen(ch) ? 'avail' : 'locked') });

@@ -40,11 +40,11 @@
 <body class="sv">
 <div class="pg">
   <p class="noprint"><a href="./">← do hry</a> · <a href="./?svet=tma">varianta B (svět ve tmě)</a> · <a href="#" onclick="print();return false">vytisknout</a></p>
-  <div class="sv-eyebrow">Stanice Atlas · stránka pro vedoucí výpravy</div>
+  <div class="sv-eyebrow">Expedice kolem Země · stránka pro učitele a vedoucí výpravy</div>
   <h1>Svět v souvislostech: Výprava</h1>
   <p class="lead">Kódy, brífinky, zdroje a záznamy z tohoto zařízení: hlášení chyb od žáků, použité nápovědy a vlastní vysvětlení. Hra tuto stránku neodkazuje. Kódy dávejte žákům až na brífinku ve třídě.</p>
 
-  <div class="card"><b>Kód vedoucího výpravy (odemkne všechny kapitoly):</b> <span class="code">UCITEL-VIDA</span><p class="muted" style="margin:8px 0 0">Na projektor nebo na vyzkoušení. Kódy nerozlišují velká a malá písmena ani diakritiku.</p></div>
+  <div class="card"><b>Kód vedoucího výpravy (odemkne všechny kapitoly):</b> <span class="code">UCITEL</span><p class="muted" style="margin:8px 0 0">Na projektor nebo na vyzkoušení. Kódy nerozlišují velká a malá písmena ani diakritiku.</p></div>
 
   <h2>Záznamy z tohoto zařízení</h2>
   <p class="muted">Vše je uložené jen v tomto prohlížeči (localStorage). Nic se neodesílá. Na sdíleném iPadu nebo Chromebooku tu uvidíte záznamy všech žáků, kteří na něm hráli. Datová vrstva je připravená na pozdější propojení se školním úložištěm (Firebase), zatím ale žádné není.</p>
@@ -157,7 +157,7 @@
     const src = []; ms.forEach((m) => m.src.forEach((s) => { if (!src.find((x) => x[1] === s[1])) src.push(s); }));
     box.insertAdjacentHTML('beforeend', '<div class="card"><div class="sv-eyebrow">Kapitola ' + ch.id + '</div><h3>' + esc(ch.t) + '</h3><p class="muted" style="margin:0 0 10px">' + esc(ch.sub) + '</p>' +
       '<div class="grid"><div><b>Mise</b><ul>' + ms.map((m, i) => (i === 2 ? '<li><b>Hodina 2/2</b></li>' : i === 0 ? '<li><b>Hodina 1/2</b></li>' : '') + '<li>' + esc(m.t) + ' <small class="muted">– ' + esc(m.place) + (m.final ? ' (finále)' : '') + '</small></li>' + (i === 1 ? '<li>Křižovatka <small class="muted">– propojení pojmů z hodiny 1</small></li>' : '')).join('') + '<li>Brífink <small class="muted">– na konci hodiny 2</small></li></ul>' +
-      '<b>Norina ukvapená hypotéza</b><p class="muted" style="margin:4px 0 0">„' + esc(ch.hyp) + '“ – žáci ji během kapitoly opraví nebo doplní.</p></div>' +
+      '<b>Emilova úvodní hypotéza</b><p class="muted" style="margin:4px 0 0">„' + esc(ch.hyp) + '“ – žáci ji během kapitoly opraví nebo doplní.</p></div>' +
       '<div><b>Brífink: ' + esc(ch.brief.t) + '</b><ol>' + ch.brief.q.map((q) => '<li>' + esc(q) + '</li>').join('') + '</ol><p class="muted" style="margin:0">Role: ' + ROLES + '. Na konci třída vybere tři nejdůležitější souvislosti.</p>' +
       (CODES[ch.id] ? '<p style="margin:12px 0 0"><b>Kód po brífinku</b> (odemkne kapitolu ' + (ch.id + 1) + '): <span class="code">' + CODES[ch.id] + '</span></p>' : '<p style="margin:12px 0 0"><b>Poslední kapitola.</b> Po finále si žáci v Profilu stáhnou certifikát.</p>') + '</div></div>' +
       '<details style="margin-top:12px"><summary><b>Zdroje kapitoly (' + src.length + ')</b></summary><ul class="src">' + src.map((s) => '<li><a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a></li>').join('') + '</ul></details></div>');

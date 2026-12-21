@@ -29,7 +29,7 @@ window.CONTENT = (function () {
     RU: { n: 'Rusko', c: '#b7c48a', lat: 60, lon: 90 }
   };
   // hodnost podle počtu rozsvícených souvislostí (design-pribeh §2.3)
-  const RANKS = [[0, 'Stážista', 'compass'], [10, 'Analytik', 'search'], [26, 'Terénní analytik', 'pin'], [46, 'Koordinátor', 'network'], [70, 'Kartograf souvislostí', 'atlas']];
+  const RANKS = [[0, 'Cestovatel', 'compass'], [10, 'Analytik', 'search'], [26, 'Terénní analytik', 'pin'], [46, 'Koordinátor', 'network'], [70, 'Kartograf souvislostí', 'atlas']];
   const AVATARS = ['compass', 'globe', 'atlas', 'peak', 'water', 'nature', 'spark', 'network', 'pin', 'target', 'shield', 'science'];
   // pořadí misí v kódu postupu verze 1 (kvůli převodu starých kódů)
   const V1_ORDER = ['nil', 'aral', 'virtualni-voda', 'kakao', 'banan', 'snidane', 'gronsko', 'maledivy', 'himalaj', 'amazonie', 'yanomami', 'soja', 'skvrna', 'bariera', 'vltava', 'lithium', 'kobalt', 'energie-cz', 'lagos', 'migrace', 'jeruzalem', 'praha', 'chyne', 'cesi-svet'];
@@ -37,7 +37,7 @@ window.CONTENT = (function () {
   return {
     LENSES, CONTINENTS, RANKS, AVATARS, V1_ORDER, CONCEPTS, CROSS, CHAPTERS, MISSIONS,
     MASTER: 'vztgwy',
-    HOME: { lat: 50.06, lon: 14.23, n: 'Chýně' }
+    HOME: { lat: 49.82, lon: 15.47, n: 'Česko' }
   };
 })();
 window.SVV = {

@@ -57,7 +57,7 @@ SVV.mission({
 SVV.mission({
   id: 'vltava',
   ch: 5,
-  t: 'Z Chýně až do Severního moře',
+  t: 'Z Česka až do Severního moře',
   place: 'Vltava · Labe · Severní moře',
   lat: 53.87,
   lon: 8.72,

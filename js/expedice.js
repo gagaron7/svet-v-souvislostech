@@ -33,7 +33,7 @@
       ]
     },
     'virtualni-voda': {
-      who: 'Nora', role: 'Stanice Atlas · kuchyňka', glyph: 'N',
+      who: 'Emil', role: 'průvodce expedice', glyph: 'E',
       open: 'Když si ráno dáš čokoládu a oblékneš tričko, nevidíš ani kapku vody. Přesto ji někdo musel spotřebovat tisíce kilometrů odtud.',
       opts: [
         { q: 'Kolik vody se v jedné věci schová?', a: 'Víc, než si většina lidí tipne. Třeba na jedno bavlněné tričko padnou tisíce litrů.', trait: 'zvedavost' },
@@ -41,7 +41,7 @@
       ]
     },
     'voda-paka': {
-      who: 'Nora', role: 'Stanice Atlas · vodní stůl', glyph: 'N',
+      who: 'Emil', role: 'průvodce expedice', glyph: 'E',
       open: 'Tady zkusíš něco těžšího: rozdělit vodu v území tak, aby přežila řeka, pole i města. Hned uvidíš, proč jednoduché rady nefungují.',
       opts: [
         { q: 'Chci si zkusit najít rovnováhu.', a: 'Výborně. Všímej si, co se stane, když jednu stranu vytáhneš moc vysoko.', trait: 'souvislosti' },
@@ -105,11 +105,11 @@
       ]
     },
     chyne: {
-      who: 'Anežka', role: 'kronikářka z Chýně', glyph: 'A',
-      open: 'Ještě v roce 2001 tady žilo jen 637 lidí, dnes skoro pět tisíc. Na jednom malém městě za Prahou uvidíš úplně stejné síly jako ve velkém světě.',
+      who: 'Marek', role: 'urbanista v českém městě', glyph: 'M',
+      open: 'Města v Česku se za posledních dvacet let hodně proměnila. Na jednom běžném českém městě uvidíš úplně stejné síly jako ve velkém světě.',
       opts: [
-        { q: 'Jak Chýně souvisí se zbytkem planety?', a: 'Od jídla na stole přes energii až po odpad v popelnici. A lidé se sem přistěhovali za dostupným bydlením — stejně jako v jiných koutech světa.', trait: 'souvislosti' },
-        { q: 'Chci si zkusit navrhnout rovnováhu pro Chýni.', a: 'Pojď na to. Uvidíš, jak těžké je vyvážit nové byty, zeleň a dopravu.', trait: 'zvedavost' }
+        { q: 'Jak české město souvisí se zbytkem planety?', a: 'Od jídla na stole přes energii až po odpad v popelnici. A lidé hledají dostupné bydlení i přírodu — stejně jako v jiných koutech světa.', trait: 'souvislosti' },
+        { q: 'Chci si zkusit navrhnout rovnováhu pro město.', a: 'Pojď na to. Uvidíš, jak těžké je vyvážit nové byty, zeleň a dopravu.', trait: 'zvedavost' }
       ]
     }
   };
@@ -137,8 +137,8 @@
     easy: 'Bílý a Modrý Nil se slévají v Chartúmu (Súdán) a řeka ústí u Káhiry do Středozemního moře.',
     q: 'Vystopuj na glóbu dva body na cestě Nilu.',
     stops: [
-      { name: 'Chartúm (soutok Nilu)', hint: 'Hledej v Súdánu, jižně od Egypta, v severovýchodní Africe.', at: [32.55, 15.6], km: 450 },
-      { name: 'Delta Nilu (Káhira)', hint: 'Teď po proudu na sever, ke Středozemnímu moři v Egyptě.', at: [31.23, 30.04], km: 450 }
+      { name: 'Súdán (soutok Nilu)', hint: 'Hledej Súdán v severovýchodní Africe, jižně od Egypta.', at: [30.5, 15.5], km: 650 },
+      { name: 'Egypt (ústí Nilu)', hint: 'Teď na sever po proudu — Egypt u Středozemního moře.', at: [30.8, 28.5], km: 600 }
     ],
     fb: 'Voda, která spadne v Etiopii a u Viktoriina jezera, živí o tisíce kilometrů dál miliony lidí v Egyptě. Jedna řeka = sdílený osud.',
     h: ['Začni v severovýchodní Africe v Súdánu.', 'Chartúm leží přibližně uprostřed mezi Egyptem a Etiopií.', 'Káhira je na severu Egypta u Středozemního moře.'],
@@ -261,7 +261,7 @@
     q: 'Vystopuj na glóbu cestu kakaa z Afriky do Evropy.',
     stops: [
       { name: 'Pobřeží slonoviny (pěstování)', hint: 'Hledej na pobřeží západní Afriky u Guinejského zálivu.', at: [-5.5, 7.5], km: 650 },
-      { name: 'Rotterdam (evropský přístav)', hint: 'Teď na sever do západní Evropy, na pobřeží Nizozemska.', at: [4.48, 51.92], km: 450 }
+      { name: 'Západní Evropa (Severní moře)', hint: 'Teď na sever k evropským přístavům u Severního moře (Nizozemsko / Německo).', at: [5.5, 52.3], km: 550 }
     ],
     fb: 'Jediná snídaně propojuje farmáře u rovníku, námořní trasy i obchody v našem městě.',
     h: ['Pobřeží slonoviny je v západní Africe na pobřeží.', 'Rotterdam leží v Nizozemsku u Severního moře.']
@@ -379,8 +379,8 @@
     easy: 'Najdi nejdřív Prahu v Česku, pak ústí Labe do Severního moře na severu Německa.',
     q: 'Vystopuj cestu vody z Vltavy až k moři.',
     stops: [
-      { name: 'Praha (Vltava)', hint: 'Hledej uprostřed Evropy, v Česku.', at: [14.42, 50.09], km: 280 },
-      { name: 'Ústí Labe (Severní moře)', hint: 'Sleď řeku na severozápad přes Německo k moři u Hamburku.', at: [9.0, 53.9], km: 380 }
+      { name: 'Česko (střední Evropa)', hint: 'Hledej Česko uprostřed Evropy.', at: [15.47, 49.82], km: 380 },
+      { name: 'Severní moře (sever Německa)', hint: 'Sleduj Labe na severozápad k pobřeží Severního moře.', at: [8.5, 54.2], km: 520 }
     ],
     fb: 'I vnitrozemská země jako Česko je přes řeky přímo napojená na světový oceán.',
     h: ['Praha leží ve střední Evropě.', 'Labe ústí do Severního moře na severu Německa.']
@@ -454,10 +454,10 @@
   // --- KAPITOLA 8 (Domov a svět) ---
   setStep('chyne', 1, {
     k: 'rovnovaha', l: 'lide',
-    txt: 'Chýně vyrostla z 637 lidí (2001) na 4 965 (2025). Jako člen místní rady navrhni, jak město rozvíjet dál.',
-    more: 'Chýně je městem od 5. 5. 2023 (ČSÚ). Rychlý růst okolí velkých měst (suburbanizace) přináší tlak na školy, dopravu i zadržování vody v krajině.',
+    txt: 'Mnoho českých měst a obcí v okolí velkých center rychle roste. Jako člen místní rady navrhni, jak město rozvíjet dál.',
+    more: 'Rychlý růst okolí velkých měst (suburbanizace) v Česku přináší tlak na školy, dopravu i zadržování vody v krajině (ČSÚ).',
     easy: 'Vyvaž nové byty, zeleň pro zadržování vody a veřejnou dopravu aspoň na 60 %.',
-    q: 'Nastav rozvoj Chýně pro příštích 10 let.',
+    q: 'Nastav rozvoj českého města pro příštích 10 let.',
     sliders: [
       { id: 'byty', label: 'Nové domy a byty', val: 80, min: 10, max: 100 },
       { id: 'zelen', label: 'Parky, stromy a zadržování vody', val: 25, min: 0, max: 100 },

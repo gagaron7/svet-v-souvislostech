@@ -2,24 +2,24 @@
 SVV.chapter({
   id: 8,
   t: 'Česko ve světě – finále',
-  sub: 'Chýně v síti vody, jídla, energie a lidí. A slyšení před Radou.',
+  sub: 'Česko v síti vody, jídla, energie a lidí. A velká mapa souvislostí.',
   color: '#ff7b4f',
   icon: 'atlas',
   lat: 50,
   lon: 14,
   code: '',
   hyp: 'Česko je malé; svět se nás skoro netýká.',
-  nora: { start: 'Poslední kapitola. Jedno místo ještě svítí slabě: Chýně. Poslední uzel nesedí v žádném atlasu – je to tvůj.', before: 'Řeknou ti: jednu větu. Neodpovídej větou. Ukaž mapu. A pak jim řekni, kam by sáhli nejdřív.', end: 'Atlas zůstane zapnutý. Zkratka je pryč. A víš, co je zvláštní? Svět zůstal stejně složitý. Jenom ti teď dává smysl.', signal: 'Poslední signál: první nový uzel není v atlasu žádného místa. Je to zadání pro vás. Co byste do atlasu přidali?' },
-  tma: { start: 'Svět skoro celý svítí. Jen Chýně zůstala slabá. Až ji rozsvítíš, přijde úsvit.', end: 'Podívej: úsvit. Atlas svítí celý a Zkratka je pryč. Svět zůstal stejně složitý. Jenom ti teď dává smysl.' },
+  nora: { start: 'Poslední kapitola. Jedno místo čeká na závěrečné propojení: Česko. Poslední uzel nesedí v žádném atlasu – je to tvůj.', before: 'Řeknou ti: jednu větu. Neodpovídej větou. Ukaž mapu. A pak jim řekni, kam by sáhli nejdřív.', end: 'Atlas zůstane zapnutý. Klamné zkratky tě už nezmátnou. A víš, co je zvláštní? Svět zůstal stejně složitý. Jenom ti teď dává smysl.', signal: 'Poslední signál: první nový uzel není v atlasu žádného místa. Je to zadání pro vás. Co byste do atlasu přidali?' },
+  tma: { start: 'Svět skoro celý svítí. Jen Česko zůstalo slabé. Až ji rozsvítíš, přijde úsvit.', end: 'Podívej: úsvit. Atlas svítí celý a Klamné zkratky tě už nezmátnou. Svět zůstal stejně složitý. Jenom ti teď dává smysl.' },
   light: { continents: ['EU', 'RU', 'AN'], oceans: ['Baltské moře', 'Černé moře'] },
-  brief: { t: 'Velká mapa souvislostí', q: ['Které souvislosti z celého pololetí vás nejvíc překvapily?', 'Jak je Chýně propojená se světem: voda, jídlo, energie, lidé?', 'Rada chce jednu větu. Co jí ukážete místo ní – a kam by měla sáhnout nejdřív?'] },
-  xr: [['tri-more', 'cesta-labe', 'Voda z Chýně patří k povodí Severního moře.'], ['chyne-sit', 'suburbanizace', 'Chýně roste díky stěhování z Prahy.'], ['emise-cr', 'paka-energie', 'Česko má víc emisí na osobu než EU; páka je v energetice.'], ['retez-energie', 'beleni', 'Co spalujeme u nás, mění moře na druhém konci světa.']]
+  brief: { t: 'Velká mapa souvislostí', q: ['Které souvislosti z celého pololetí vás nejvíc překvapily?', 'Jak je naše město a Česko propojené se světem: voda, jídlo, energie, lidé?', 'Rada chce jednu větu. Co jí ukážete místo ní – a kam by měla sáhnout nejdřív?'] },
+  xr: [['tri-more', 'cesta-labe', 'Většina Čech patří přes Vltavu a Labe k povodí Severního moře.'], ['chyne-sit', 'suburbanizace', 'Okolí velkých českých měst roste díky vnitřní migraci.'], ['emise-cr', 'paka-energie', 'Česko má víc emisí na osobu než EU; páka je v energetice.'], ['retez-energie', 'beleni', 'Co spalujeme u nás, mění moře na druhém konci světa.']]
 });
 SVV.concepts([
   ['tri-more', 'Rozvodí tří moří', 'priroda', 'Labe do Severního, Odra do Baltského, Morava přes Dunaj do Černého moře.'],
   ['karluv-most', 'Karlův most a povodně', 'historie', '1357–1402; povodeň 1890 strhla tři oblouky, v roce 2002 most vydržel.'],
   ['povodne', 'Povodně a oteplení', 'priroda', '2002 i 2024 škody kolem 70 mld. Kč; oteplení riziko zvyšuje, jednu povodeň mu přičíst nejde.'],
-  ['chyne-sit', 'Chýně v síti', 'lide', '4 965 obyvatel (2025), město od 5. 5. 2023.'],
+  ['chyne-sit', 'Česko v síti světa', 'lide', 'Jídlo, energie, odpad a emise propojují každé české město se světem.'],
   ['jidlo-cr', 'Jídlo Česka', 'ekonomika', 'Zhruba ze čtyř pětin (78 %) soběstačné v základních potravinách.'],
   ['emise-cr', 'Emise Česka', 'priroda', 'Česko asi 7,7 t CO₂ na osobu, EU asi 5,5 t, svět asi 4,7 t (2023).'],
   ['odpady-cr', 'Odpad Česka', 'lide', '536,9 kg komunálního odpadu na osobu (2023), 42 % na skládku.'],
@@ -56,24 +56,24 @@ SVV.mission({
 SVV.mission({
   id: 'chyne',
   ch: 8,
-  t: 'Chýně: moje místo na mapě',
-  place: 'Chýně',
-  lat: 50.06,
-  lon: 14.23,
+  t: 'Česko: moje město na mapě',
+  place: 'Česko · střední Evropa',
+  lat: 49.82,
+  lon: 15.47,
   lens: 'lide',
   icon: 'pin',
   light: { countries: ['Česko'], r: 5 },
   nora: 'Česko je malé. Svět se nás skoro netýká. Teď to ověříme na jednom městě.',
   steps: [
-    { k: 'najdi', l: 'lide', txt: 'Chýně měla k 1. 1. 2025 4 965 obyvatel (ČSÚ).', more: 'V roce 2001 měla jen 637 obyvatel. Městem je od 5. 5. 2023.', easy: 'Chýně leží kousek za Prahou na západ.', q: 'Najdi Chýni.', at: [14.23, 50.06], km: 25, fb: 'Chýně leží západně od Prahy. Přibliž si glóbus, je to opravdu kousek.', h: ['Hledej v Česku.', 'U Prahy.', 'Západně od Prahy, přibliž si mapu.'], gain: 'chyne-sit' },
-    { k: 'mytus', l: 'ekonomika', txt: 'Chýně v síti světa: jídlo, energie, odpad.', easy: 'Česko si vypěstuje většinu základních potravin, plyn a ropu ale dováží. Recyklace odpadu smysl má.', cards: [['Česko je zhruba ze čtyř pětin (78 %) soběstačné v základních potravinách.', 'f', 'Fakt (ČSÚ). Potraviny přesto tvoří 5,1 % dovozu a bilance je záporná.'], ['Protože máme přebytek elektřiny, energie není problém.', 'm', 'Mýtus. Elektřinu vyvážíme, ale plyn a ropu dovážíme skoro celé.'], ['Třídění odpadu nemá smysl.', 'm', 'Mýtus. 43 % komunálního odpadu se recykluje; od roku 2030 se nesmí skládkovat odpad, který lze účelně recyklovat.']], h: ['Vzpomeň si na kapitolu 6.', 'Plyn a ropu dovážíme.', 'Recykluje se 43 %.'], gain: 'jidlo-cr' },
+    { k: 'najdi', l: 'lide', txt: 'Česko leží ve střední Evropě a s celým světem ho spojuje obchod, energie, řeky i pohyb lidí.', more: 'Česko leží na rozvodí tří moří a je silně zapojené do evropského i světového obchodu (ČSÚ).', easy: 'Česko leží uprostřed Evropy.', q: 'Najdi na glóbu Česko.', at: [15.47, 49.82], km: 360, fb: 'Česko leží ve střední Evropě — odsud vedou nitě do všech koutů světa.', h: ['Hledej v Evropě.', 'Uprostřed Evropy mezi Německem a Polskem.', 'Střední Evropa.'], gain: 'chyne-sit' },
+    { k: 'mytus', l: 'ekonomika', txt: 'Česko v síti světa: jídlo, energie, odpad.', easy: 'Česko si vypěstuje většinu základních potravin, plyn a ropu ale dováží. Recyklace odpadu smysl má.', cards: [['Česko je zhruba ze čtyř pětin (78 %) soběstačné v základních potravinách.', 'f', 'Fakt (ČSÚ). Potraviny přesto tvoří 5,1 % dovozu a bilance je záporná.'], ['Protože máme přebytek elektřiny, energie není problém.', 'm', 'Mýtus. Elektřinu vyvážíme, ale plyn a ropu dovážíme skoro celé.'], ['Třídění odpadu nemá smysl.', 'm', 'Mýtus. 43 % komunálního odpadu se recykluje; od roku 2030 se nesmí skládkovat odpad, který lze účelně recyklovat.']], h: ['Vzpomeň si na kapitolu 6.', 'Plyn a ropu dovážíme.', 'Recykluje se 43 %.'], gain: 'jidlo-cr' },
     { k: 'order', mode: 'tier', l: 'priroda', txt: 'Emise CO₂ na osobu v roce 2023.', more: 'Zdroje: Our World in Data, Světová banka.', easy: 'Průměrný Čech vypustí víc CO₂ než průměrný Evropan i průměrný člověk na světě.', q: 'Seřaď podle emisí CO₂ na osobu (2023).', top: 'Nejvíc', bottom: 'Nejméně', items: [['Česko', 3, 'asi 7,7–7,9 t'], ['EU', 2, 'asi 5,5 t'], ['Svět', 1, 'asi 4,7 t']], fb: 'Česko je malé, ale jeho emise na osobu jsou nad průměrem EU i světa. Svět se nás týká a my jeho.', h: ['Vzpomeň si na kapitolu 3.', 'Česko je nad průměrem.', 'Svět průměrně nejméně.'], gain: 'emise-cr' }
   ],
   deep: [
     { k: 'obhajoba', l: 'veda', txt: 'Průměrný obyvatel Česka vyprodukoval v roce 2023 536,9 kg komunálního odpadu; 42 % skončilo na skládce.', easy: 'Spočítej 42 % z 536,9: vynásob 536,9 × 0,42.', q: 'Kolik kg na osobu skončilo na skládce?', min: 0, max: 500, step: 5, unit: 'kg', ans: 225, tol: 20, fb: '536,9 × 0,42 ≈ 225 kg na osobu (výpočet).', why: 'Jak jsi počítal{a}? Jedna věta.' }
   ],
-  sum: ['Chýně: 637 obyvatel (2001) → 4 965 (2025), město od 2023.', 'Jídlo z velké části vlastní, plyn a ropa z dovozu.', 'Česko má víc emisí na osobu než EU i svět.'],
-  src: [['ČSÚ – obyvatelstvo obcí 1. 1. 2025', 'https://csu.gov.cz/docs/107508/14c8ceab-3376-874e-eb28-22b7c5889655/1300722503.pdf'], ['Praha TV – Chýně městem (2023)', 'https://archiv.prahatv.eu/zpravy/stredocesky-kraj/stredocesky-kraj/18462/z-chyne-se-stalo-nove-mesto-stredoceskeho-kraje'], ['ČSÚ – spotřeba potravin 2023', 'https://csu.gov.cz/produkty/spotreba-potravin-2023'], ['MŽP – odpady v roce 2023', 'https://mzp.gov.cz/cz/pro-media-a-verejnost/aktuality/archiv-tiskovych-zprav/odpady-v-roce-2023-pokles-skladkovani'], ['Our World in Data – CO₂ na osobu', 'https://ourworldindata.org/grapher/co-emissions-per-capita?tab=table&time=2000..2023']]
+  sum: ['Česká města jsou napojená na svět jídlem, energií, vodou i odpadem.', 'Jídlo z velké části vlastní, plyn a ropa z dovozu.', 'Česko má víc emisí na osobu než EU i svět.'],
+  src: [['ČSÚ – obyvatelstvo obcí 1. 1. 2025', 'https://csu.gov.cz/docs/107508/14c8ceab-3376-874e-eb28-22b7c5889655/1300722503.pdf'], ['ČSÚ – spotřeba potravin 2023', 'https://csu.gov.cz/produkty/spotreba-potravin-2023'], ['MŽP – odpady v roce 2023', 'https://mzp.gov.cz/cz/pro-media-a-verejnost/aktuality/archiv-tiskovych-zprav/odpady-v-roce-2023-pokles-skladkovani'], ['Our World in Data – CO₂ na osobu', 'https://ourworldindata.org/grapher/co-emissions-per-capita?tab=table&time=2000..2023']]
 });
 
 SVV.mission({

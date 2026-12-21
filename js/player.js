@@ -48,7 +48,7 @@ window.Player = (function () {
   }
   function nora(box, text, opt) {
     opt = opt || {};
-    return U.narrator.say(box, { name: opt.zk ? 'Zkratka' : 'Nora', glyph: opt.zk ? 'Z' : 'N', text: G.tx(text), accent: opt.zk ? '#8b97a0' : 'var(--sv-ember)', speed: 14 });
+    return U.narrator.say(box, { name: opt.zk ? 'Klamná zkratka' : 'Emil', glyph: opt.zk ? '?' : 'E', text: G.tx(text), accent: opt.zk ? '#8b97a0' : 'var(--sv-ember)', speed: 14 });
   }
 
   /* ---------- jedna zastávka ---------- */

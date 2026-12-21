@@ -45,7 +45,7 @@ SVV.mission({
   steps: [
     { k: 'quiz', l: 'ekonomika', txt: 'Lithium je v bateriích telefonů i elektromobilů. Svět ho v roce 2024 vytěžil asi 222 000 t (USGS).', easy: 'Nejvíc lithia se těží z horniny v Austrálii, Chile je druhé.', q: 'Která země těžila v roce 2024 nejvíc lithia?', o: [['Austrálie.', 1, 'Ano, 82 700 t. Chile je druhé (48 900 t), Čína třetí. V Austrálii se lithium těží z horniny, v Chile se odpařuje ze solných jezer v poušti Atacama.'], ['Chile.', 0, 'Chile má největší zásoby, ale těží méně než Austrálie.'], ['Bolívie.', 0, 'Bolívie má velké zdroje, ale téměř netěží.']], h: ['Zásoby nejsou totéž co těžba.', 'Vítěz těží z horniny, ne ze solných jezer.', 'Austrálie.'], gain: 'lithium-tezba' },
     { k: 'mytus', l: 'veda', txt: 'USGS rozlišuje tři pojmy: těžbu (kolik se těží teď), zásoby (co se vyplatí vytěžit) a zdroje (co v zemi celkem je).', more: 'Zásoby lithia ve světě: 37 mil. t. Zdroje: asi 150 mil. t.', easy: 'Trojúhelník Argentina–Bolívie–Chile má hodně zdrojů, ale těží zatím málo. Chile má největší zásoby a Česko má lithium na Cínovci.', cards: [['Lithiový trojúhelník (Argentina, Bolívie, Chile) dodává většinu lithia.', 'm', 'Mýtus. Má asi 43 % světových zdrojů, ale Argentina zatím těží málo a Bolívie téměř vůbec.'], ['Chile má největší prokázané zásoby lithia (asi 9,2 mil. t).', 'f', 'Fakt (USGS).'], ['Česko má ve zdrojích asi 1,3 mil. t lithia.', 'f', 'Fakt (USGS). Hlavní ložisko je Cínovec v Krušných horách.']], h: ['Odlišuj těžbu a zdroje.', 'Bolívie má hodně, ale netěží.', 'Trojúhelník má zdroje, ne největší těžbu.'], gain: 'zasoby-tezba' },
-    { k: 'najdi', l: 'ekonomika', txt: 'Lithium se na Cínovci k prosinci 2026 zatím netěží; těžba se plánuje kolem roku 2030.', more: 'Evropská komise uznala projekt 25. 3. 2025 za strategický. K prosinci 2026 se teprve posuzuje vliv na životní prostředí (EIA).', easy: 'Cínovec je v Krušných horách na hranici s Německem.', q: 'Najdi Cínovec v Krušných horách.', at: [13.65, 50.73], km: 120, fb: 'Cínovec leží v Krušných horách u hranice s Německem.', h: ['Hledej na severu Česka.', 'Krušné hory tvoří hranici s Německem.', 'Přímo u hranice s Německem.'], gain: 'cinovec' }
+    { k: 'najdi', l: 'ekonomika', txt: 'Lithium se na Cínovci k prosinci 2026 zatím netěží; těžba se plánuje kolem roku 2030.', more: 'Evropská komise uznala projekt 25. 3. 2025 za strategický. K prosinci 2026 se teprve posuzuje vliv na životní prostředí (EIA).', easy: 'Cínovec je v Krušných horách na hranici s Německem.', q: 'Najdi Česko ve střední Evropě (ložisko leží v Krušných horách na severu).', at: [14.8, 50.2], km: 360, fb: 'Cínovec leží v Krušných horách u hranice s Německem.', h: ['Hledej na severu Česka.', 'Krušné hory tvoří hranici s Německem.', 'Přímo u hranice s Německem.'], gain: 'cinovec' }
   ],
   deep: [
     { k: 'obhajoba', l: 'veda', txt: 'Studie proveditelnosti počítá s asi 37 500 t uhličitanu lithného ročně, to je asi 7 000 t lithia (výpočet). Svět vytěžil v roce 2024 asi 222 000 t.', easy: 'Vyděl 7 000 číslem 222 000 a vynásob stem.', q: 'Kolik procent světové těžby by Cínovec dával?', min: 0, max: 30, step: 0.5, unit: '%', ans: 3, tol: 1, fb: '7 000 ÷ 222 000 ≈ 3 %. Světovou poptávku Cínovec nevyřeší, ale může být zdrojem pro evropské továrny. Plán závisí na posudku EIA a financování.', why: 'Jak jsi počítal{a}? Jedna věta.' }
@@ -58,7 +58,7 @@ SVV.mission({
   id: 'kobalt',
   ch: 6,
   t: 'Co je uvnitř mobilu',
-  place: 'Kolwezi · Čína · Chýně',
+  place: 'Kolwezi · Čína · Česko',
   lat: -10.72,
   lon: 25.47,
   lens: 'lide',
@@ -67,7 +67,7 @@ SVV.mission({
   nora: 'Každý mobil je z dětské práce. Kobalt přece těží děti.',
   zk: 'Mobil = vina. Hotovo.',
   steps: [
-    { k: 'order', mode: 'chain', l: 'ekonomika', txt: 'DR Kongo těží asi 75 % světového kobaltu, zpracovává se hlavně v Číně.', more: 'Baterie běžného telefonu obsahuje zhruba 5–10 g kobaltu. Čína zpracovává asi 78 % rafinovaného kobaltu (IEA, 2024).', easy: 'Kobalt se těží v Kongu, zpracuje v Číně a pak putuje do baterie a telefonu.', q: 'Seřaď cestu kobaltu.', top: 'Začátek', bottom: 'Konec', items: [['Důl v DR Kongu', 1], ['Zpracování (rafinace) v Číně', 2], ['Výroba baterie v továrně', 3], ['Telefon v Chýni', 4], ['Elektroodpad', 5]], fb: 'Světové baterie tak závisejí hlavně na dvou zemích: jedna těží, druhá zpracovává.', h: ['Začni v zemi.', 'Pak se kov musí vyčistit.', 'Na konci je starý telefon.'], gain: 'kobalt-kongo' },
+    { k: 'order', mode: 'chain', l: 'ekonomika', txt: 'DR Kongo těží asi 75 % světového kobaltu, zpracovává se hlavně v Číně.', more: 'Baterie běžného telefonu obsahuje zhruba 5–10 g kobaltu. Čína zpracovává asi 78 % rafinovaného kobaltu (IEA, 2024).', easy: 'Kobalt se těží v Kongu, zpracuje v Číně a pak putuje do baterie a telefonu.', q: 'Seřaď cestu kobaltu.', top: 'Začátek', bottom: 'Konec', items: [['Důl v DR Kongu', 1], ['Zpracování (rafinace) v Číně', 2], ['Výroba baterie v továrně', 3], ['Telefon v Česku', 4], ['Elektroodpad', 5]], fb: 'Světové baterie tak závisejí hlavně na dvou zemích: jedna těží, druhá zpracovává.', h: ['Začni v zemi.', 'Pak se kov musí vyčistit.', 'Na konci je starý telefon.'], gain: 'kobalt-kongo' },
     { k: 'mytus', l: 'lide', txt: 'Většinu kobaltu v Kongu těží velké průmyslové doly. Menší část se těží ručně, často v nebezpečných podmínkách.', more: 'Odhady podílu ruční těžby se velmi liší (asi 2–30 % podle roku a zdroje).', easy: 'Většina kobaltu je z velkých dolů v Kongu, Čína ho hlavně zpracovává a některé baterie kobalt nemají.', cards: [['Každý mobil je z dětské práce.', 'm', 'Mýtus. Většina kobaltu je z velkých dolů. Dětská práce je ale doložená, přesný počet dětí nikdo spolehlivě nezná.'], ['Čína kobaltu nejvíc těží.', 'm', 'Mýtus. Čína ho nejvíc zpracovává (asi 78 %), těží hlavně DR Kongo.'], ['Některé baterie (LFP) kobalt vůbec nemají.', 'f', 'Fakt. Používají železo a fosfor.']], h: ['Odlišuj těžbu a zpracování.', 'Pozor na slovo „každý“.', 'LFP baterie jsou bez kobaltu.'], gain: 'rafinace-cina' },
     { k: 'volba', l: 'priroda', txt: 'Svět vyprodukoval v roce 2022 62 mil. t elektroodpadu.', more: 'To je 7,8 kg na osobu. Doložitelně se recyklovalo jen asi 22 % (OSN, ITU).', easy: 'Nového kobaltu je potřeba méně, když se elektronika recykluje a baterie se vyrábějí bez kobaltu.', q: 'Co nejvíc sníží závislost na kobaltu z jedné země?', o: [['Recyklace elektroniky, baterie bez kobaltu a těžba i jinde.', 1, 'Ano. Největší jistota je nepotřebovat tolik nového kobaltu.'], ['Přísné kontroly dětské práce v dolech, a nic dalšího.', 0, 'Kontroly jsou důležité, ale závislost na jedné zemi samy nevyřeší.'], ['Častější výměna telefonů za nové s lepší baterií.', 0, 'To potřebu kobaltu zvyšuje.']], h: ['Odkud jinak získat kov?', 'Ze starých telefonů.', 'A nebo ho vůbec nepotřebovat.'], gain: 'e-odpad' }
   ],
@@ -82,17 +82,17 @@ SVV.mission({
 SVV.mission({
   id: 'energie-cz',
   ch: 6,
-  t: 'Odkud bere Chýně elektřinu',
-  place: 'Temelín · Dukovany · Chýně',
+  t: 'Odkud bere české město elektřinu',
+  place: 'Temelín · Dukovany · Česko',
   lat: 49.18,
   lon: 14.37,
   lens: 'veda',
   icon: 'energy',
   light: { countries: ['Česko'], r: 8 },
-  nora: 'Chýně dostává elektřinu z Temelína. Rovnou drátem až do zásuvky.',
+  nora: 'Naše město dostává elektřinu z Temelína. Rovnou drátem až do zásuvky.',
   steps: [
     { k: 'order', mode: 'tier', l: 'veda', txt: 'Česko vyrobilo v roce 2024 asi 73,9 TWh elektřiny (ERÚ).', easy: 'Nejvíc české elektřiny dává jádro, pak uhlí. Vítr dává jen asi 1 %.', q: 'Seřaď zdroje české elektřiny (2024) od největšího podílu.', top: 'Největší podíl', bottom: 'Nejmenší podíl', items: [['Jádro', 4, 'asi 40 %'], ['Uhlí', 3, 'asi 35 %'], ['Obnovitelné zdroje', 2, 'asi 17 %'], ['Vítr', 1, 'asi 1 %']], fb: 'Jádro je největší, uhlí druhé. Ze slunce bylo asi 5 %, víc než z větru.', h: ['Temelín a Dukovany jsou jaderné.', 'Uhlí je druhé.', 'Vítr dává jen asi 1 %.'], gain: 'mix-cr' },
-    { k: 'quiz', l: 'veda', txt: 'Elektřina ze všech elektráren se míchá ve společné síti.', more: 'Temelín dodal v roce 2024 do sítě asi 15 TWh, Dukovany asi 14,7 TWh.', easy: 'Elektřina z různých elektráren teče do jedné společné sítě a v ní se míchá.', q: 'Odkud tedy bere elektřinu Chýně?', o: [['Ze společné sítě, do které posílají elektřinu všechny elektrárny.', 1, 'Přesně. Temelín dodává asi pětinu české elektřiny. Mluví se o „energetickém mixu“.'], ['Z Temelína, protože je to největší elektrárna v Česku.', 0, 'Elektřina se v síti míchá, nelze říct, že jde z jedné elektrárny.'], ['Z dovozu, protože Česko vlastní elektřiny vyrábí málo.', 0, 'Česko je čistý vývozce elektřiny (2024: vývoz 22,0 TWh, dovoz 15,3 TWh).']], h: ['Má každý dům vlastní elektrárnu?', 'Elektrárny posílají proud do jedné sítě.', 'Mix ze společné sítě.'], w: { TWh: 'Terawatthodina, miliarda kilowatthodin.' }, gain: 'sit' },
+    { k: 'quiz', l: 'veda', txt: 'Elektřina ze všech elektráren se míchá ve společné síti.', more: 'Temelín dodal v roce 2024 do sítě asi 15 TWh, Dukovany asi 14,7 TWh.', easy: 'Elektřina z různých elektráren teče do jedné společné sítě a v ní se míchá.', q: 'Odkud tedy bere elektřinu každé české město?', o: [['Ze společné sítě, do které posílají elektřinu všechny elektrárny.', 1, 'Přesně. Temelín dodává asi pětinu české elektřiny. Mluví se o „energetickém mixu“.'], ['Z Temelína, protože je to největší elektrárna v Česku.', 0, 'Elektřina se v síti míchá, nelze říct, že jde z jedné elektrárny.'], ['Z dovozu, protože Česko vlastní elektřiny vyrábí málo.', 0, 'Česko je čistý vývozce elektřiny (2024: vývoz 22,0 TWh, dovoz 15,3 TWh).']], h: ['Má každý dům vlastní elektrárnu?', 'Elektrárny posílají proud do jedné sítě.', 'Mix ze společné sítě.'], w: { TWh: 'Terawatthodina, miliarda kilowatthodin.' }, gain: 'sit' },
     { k: 'mytus', l: 'historie', txt: 'Národní plán počítá s koncem uhlí do roku 2033.', more: 'Smlouva na dva nové jaderné bloky v Dukovanech byla podepsána 4. 6. 2025; první blok má jít do zkušebního provozu kolem roku 2036.', easy: 'Česko elektřinu vyváží. Uhlí má skončit dřív, než přijdou nové jaderné bloky, a slunce dává asi 5 %.', cards: [['Česko musí elektřinu dovážet.', 'm', 'Mýtus. Je čistý vývozce (saldo 6,7 TWh v roce 2024). Dováží ale skoro všechen plyn a ropu.'], ['Mezi koncem uhlí (2033) a novými bloky (kolem 2036) vzniká mezera, kterou je potřeba plánovat.', 'f', 'Fakt. Mezeru mají pokrýt obnovitelné zdroje, plyn a dovoz.'], ['V Česku slunce nic nedá.', 'm', 'Mýtus. V roce 2024 asi 5 % elektřiny, víc než vítr.']], h: ['Pozor na tvrzení o dovozu.', 'Elektřinu vyvážíme, plyn a ropu dovážíme.', 'Slunce dalo asi 5 %.'], gain: 'konec-uhli' }
   ],
   deep: [
@@ -107,7 +107,7 @@ SVV.mission({
   id: 'energie-paka',
   ch: 6,
   t: 'Brčko energetiky',
-  place: 'Byt v Chýni a svět',
+  place: 'Byt v Česku a svět',
   lat: 50.06,
   lon: 14.23,
   lens: 'ekonomika',

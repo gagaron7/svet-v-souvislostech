@@ -116,11 +116,75 @@ window.UI = (function () {
     return '<button class="sv-mcard is-' + st + '" data-m="' + esc(m.id) + '" style="--lens:' + lensVar(m.lens) + ';--p:' + (st === 'done' ? 100 : (m.progress || 0)) + '"' + (st === 'locked' ? ' aria-disabled="true"' : '') + '><span class="sv-mcard__glyph">' + ic(m.icon || lensIcon(m.lens), 26) + '</span><span class="sv-mcard__txt"><b>' + esc(m.title) + '</b><span class="sv-mcard__meta">' + (m.minutes ? '<span>' + ic('timer', 14) + m.minutes + ' min</span>' : '') + (m.steps ? '<span>' + ic('thread', 14) + m.steps + (m.steps >= 2 && m.steps <= 4 ? ' souvislosti' : ' souvislostí') + '</span>' : '') + (st === 'done' ? lights(m.lights || 0) : '') + '</span></span><span class="sv-mcard__end">' + end + '</span></button>';
   }
 
+  /* ---------- ilustrované SVG postavičky (bez emoji a bez koleček s písmenkem) ---------- */
+  const CHARS = {
+    'Emil':   { ai: true, bg: '#132842', skin: '#f5cfa8', hair: '#4a3525', style: 'swept', shirt: '#ff7b4f', glasses: true },
+    'Klamná zkratka': { glitch: true, bg: '#202833' },
+    'Tarek':  { bg: '#153042', skin: '#c68652', hair: '#1f1a17', style: 'short', shirt: '#5bc0e8', beard: true },
+    'Aida':   { bg: '#1d2d44', skin: '#eac096', hair: '#2a1e17', style: 'scarf', shirt: '#e8c37a', scarf: '#d97b54' },
+    'Amina':  { bg: '#26243b', skin: '#8d5524', hair: '#1a1412', style: 'scarf', shirt: '#a8d77c', scarf: '#e8c37a' },
+    'Pavel':  { bg: '#1c312b', skin: '#f2c9a0', hair: '#6b4f35', style: 'hat', shirt: '#8db86c' },
+    'Nuka':   { bg: '#12293e', skin: '#e8be98', hair: '#1f1c1a', style: 'hood', shirt: '#5bc0e8' },
+    'Davi':   { bg: '#153226', skin: '#b87648', hair: '#1b1614', style: 'curly', shirt: '#7ec482' },
+    'Klára':  { bg: '#112c42', skin: '#f4ceb0', hair: '#7c4c2b', style: 'bob', shirt: '#5bc0e8', glasses: true },
+    'Mateo':  { bg: '#2d2320', skin: '#d19260', hair: '#261d18', style: 'short', shirt: '#e8a258', beard: true },
+    'Tunde':  { bg: '#242038', skin: '#7c4923', hair: '#161311', style: 'short', shirt: '#ff8e66', glasses: true },
+    'Mariyam':{ bg: '#112e3d', skin: '#c98a5b', hair: '#1f1815', style: 'scarf', shirt: '#5bc0e8', scarf: '#4ea8d4' },
+    'Liam':   { bg: '#142f3c', skin: '#f3caa6', hair: '#a06a38', style: 'swept', shirt: '#5bc0e8' },
+    'Martin': { bg: '#202938', skin: '#f0c6a2', hair: '#4f4842', style: 'short', shirt: '#e8c37a', glasses: true },
+    'Leila':  { bg: '#2b2236', skin: '#d99e70', hair: '#221916', style: 'bun', shirt: '#ef7f8e' },
+    'Jan':    { bg: '#182b3a', skin: '#f1c9a4', hair: '#5d4736', style: 'swept', shirt: '#5bc0e8', beard: true },
+    'Marek':  { bg: '#1b2c3b', skin: '#f3cba7', hair: '#3f3026', style: 'short', shirt: '#a8d77c', glasses: true }
+  };
+  function avatarSvg(name) {
+    const c = CHARS[name] || CHARS['Emil'];
+    if (c.glitch) {
+      return '<svg class="av-svg" viewBox="0 0 64 64" aria-hidden="true">' +
+        '<rect width="64" height="64" rx="32" fill="' + c.bg + '"/>' +
+        '<path d="M14 34 L24 24 L32 38 L42 20 L50 32" fill="none" stroke="#8b97a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<circle cx="24" cy="24" r="2.5" fill="#ef7f8e"/><circle cx="42" cy="20" r="2.5" fill="#e8c37a"/>' +
+        '<path d="M22 44 Q32 48 42 44" fill="none" stroke="#8b97a0" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 4"/>' +
+        '</svg>';
+    }
+    let hairBack = '', hairFront = '';
+    if (c.style === 'scarf') {
+      hairBack = '<path d="M15 34 C15 16 49 16 49 34 L51 54 L13 54 Z" fill="' + (c.scarf || '#e8c37a') + '"/>';
+    } else if (c.style === 'hood') {
+      hairBack = '<path d="M14 36 C14 14 50 14 50 36 L52 58 L12 58 Z" fill="#2a4c6b"/><path d="M18 35 C18 19 46 19 46 35" fill="none" stroke="#d8e8f5" stroke-width="3" stroke-linecap="round"/>';
+    } else if (c.style === 'bob') {
+      hairBack = '<path d="M17 31 C17 15 47 15 47 31 L48 43 C48 45 45 46 43 44 L43 32 L21 32 L21 44 C19 46 16 45 16 43 Z" fill="' + c.hair + '"/>';
+    } else if (c.style === 'bun') {
+      hairBack = '<circle cx="32" cy="14" r="7" fill="' + c.hair + '"/><path d="M18 30 C18 16 46 16 46 30 Z" fill="' + c.hair + '"/>';
+    } else if (c.style === 'curly') {
+      hairBack = '<circle cx="21" cy="22" r="7" fill="' + c.hair + '"/><circle cx="32" cy="17" r="8" fill="' + c.hair + '"/><circle cx="43" cy="22" r="7" fill="' + c.hair + '"/><circle cx="19" cy="30" r="5" fill="' + c.hair + '"/><circle cx="45" cy="30" r="5" fill="' + c.hair + '"/>';
+    } else if (c.style === 'hat') {
+      hairFront = '<path d="M16 25 C18 14 46 14 48 25 Z" fill="#6b563e"/><rect x="12" y="23" width="40" height="4.5" rx="2.2" fill="#8c7254"/>';
+    } else if (c.style === 'swept') {
+      hairFront = '<path d="M18 29 C18 15 46 14 46 28 C41 22 27 21 18 29 Z" fill="' + c.hair + '"/>';
+    } else {
+      hairFront = '<path d="M19 29 C19 16 45 16 45 29 C40 23 24 23 19 29 Z" fill="' + c.hair + '"/>';
+    }
+    const aiGlow = c.ai ? '<circle cx="32" cy="32" r="29" fill="none" stroke="rgba(91,192,232,.45)" stroke-width="1.5" stroke-dasharray="4 4"/>' : '';
+    const glasses = c.glasses ? '<g stroke="' + (c.ai ? '#5bc0e8' : '#2a3441') + '" stroke-width="1.8" fill="' + (c.ai ? 'rgba(91,192,232,.14)' : 'rgba(255,255,255,.12)') + '"><circle cx="26" cy="33" r="4.6"/><circle cx="38" cy="33" r="4.6"/><path d="M30.6 33 L33.4 33"/></g>' : '';
+    const beard = c.beard ? '<path d="M21 37 C22 45 42 45 43 37 C40 42 24 42 21 37 Z" fill="' + c.hair + '" opacity=".75"/>' : '';
+    const pin = c.ai ? '<circle cx="32" cy="54" r="3" fill="#e8c37a"/><circle cx="32" cy="54" r="1.2" fill="#132842"/>' : '';
+    return '<svg class="av-svg" viewBox="0 0 64 64" aria-hidden="true">' +
+      '<rect width="64" height="64" rx="32" fill="' + c.bg + '"/>' + aiGlow + hairBack +
+      '<path d="M15 64 C16 50 23 46 32 46 C41 46 48 50 49 64 Z" fill="' + c.shirt + '"/>' +
+      '<rect x="28" y="41" width="8" height="8" rx="3" fill="' + c.skin + '"/>' +
+      '<ellipse cx="32" cy="33" rx="12.5" ry="13.5" fill="' + c.skin + '"/>' +
+      hairFront + beard +
+      '<g class="av-eye"><circle cx="26" cy="33" r="1.8" fill="#1b222c"/><circle cx="38" cy="33" r="1.8" fill="#1b222c"/></g>' +
+      glasses +
+      '<path d="M27.5 39.5 Q32 43 36.5 39.5" fill="none" stroke="#6c3f28" stroke-width="1.8" stroke-linecap="round"/>' +
+      pin + '</svg>';
+  }
+
   /* ---------- vypravěč ---------- */
   // UI.narrator.say(container, { name:'Navigátorka', glyph:'N', text, speed:18, accent }) -> { done:Promise, skip() }
   const narrator = {
     say(box, o) {
-      box.innerHTML = '<div class="sv-narr is-talking"><div class="sv-avatar" style="--a:' + (o.accent || 'var(--sv-tide)') + '"><b>' + esc(o.glyph || (o.name || 'N')[0]) + '</b><i></i></div><div class="sv-bubble"><small>' + esc(o.name || 'Navigátor') + '</small><span class="t"></span><span class="caret"></span></div></div>';
+      box.innerHTML = '<div class="sv-narr is-talking"><div class="sv-avatar sv-avatar--art" style="--a:' + (o.accent || 'var(--sv-tide)') + '">' + avatarSvg(o.name || 'Emil') + '<i></i></div><div class="sv-bubble"><small>' + esc(o.name || 'Emil') + '</small><span class="t"></span><span class="caret"></span></div></div>';
       const root = box.firstElementChild, t = $('.t', root), bub = $('.sv-bubble', root); let i = 0, tm = null, resolve; const text = o.text || '';
       const done = new Promise((r) => (resolve = r));
       const finish = () => { clearInterval(tm); t.textContent = text; $('.caret', root) && $('.caret', root).remove(); root.classList.remove('is-talking'); resolve(); };

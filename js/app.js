@@ -31,7 +31,7 @@
       if (trait && trait in S.compass) S.compass[trait] = (S.compass[trait] || 0) + (pts || 1);
       if (note) { S.journal = S.journal || []; S.journal.unshift({ ts: Date.now(), trait: trait || 'zvedavost', text: note }); if (S.journal.length > 40) S.journal.length = 40; }
       G.save();
-      if (S.name) try { window.DataStore.compass({ pupil: S.name, trait, pts: pts || 1, note: note || '', totals: { ...S.compass } }); } catch (e) {}
+      if (S.name) try { window.DataStore.compass({ pupil: S.name, trait, pts: pts || 1, note: note || '', totals: { ...S.compass }, stats: { lupa: Object.keys(S.lupa || {}).length, rozcesti: Object.keys(S.rozcesti || {}).length, vyzvy: S.vyzvy || 0 } }); } catch (e) {}
     }
   };
 
@@ -96,8 +96,9 @@
   function paintHud() {
     const w = $('.hudw'); if (!w || !S) return;
     const r = rank(), ch = activeMission ? chOf(activeMission) : curChapter();
-    w.innerHTML = U.hud({ eyebrow: TMA ? 'Svět ve tmě · Kapitola ' + ch.id : 'Kapitola ' + ch.id + (hodiny() && !chDone(ch) ? ' · Hodina ' + lessonOf(ch) + '/2' : ' · ' + ch.t), title: 'Svět v souvislostech', rank: r, buttons: (TMA ? [] : [{ id: 'b-dnk', icon: 'journal', label: 'Deník expedice' }]).concat([{ id: 'b-snd', icon: S.muted ? 'mute' : 'sound', label: S.muted ? 'Zapnout zvuk' : 'Vypnout zvuk' }, { id: 'b-fs', icon: 'fullscreen', label: 'Celá obrazovka' }]) });
+    w.innerHTML = U.hud({ eyebrow: TMA ? 'Svět ve tmě · Kapitola ' + ch.id : 'Kapitola ' + ch.id + (hodiny() && !chDone(ch) ? ' · Hodina ' + lessonOf(ch) + '/2' : ' · ' + ch.t), title: 'Svět v souvislostech', rank: r, buttons: (TMA ? [] : [{ id: 'b-vyz', icon: 'target', label: 'Výzva na glóbu' }, { id: 'b-dnk', icon: 'journal', label: 'Deník expedice' }]).concat([{ id: 'b-snd', icon: S.muted ? 'mute' : 'sound', label: S.muted ? 'Zapnout zvuk' : 'Vypnout zvuk' }, { id: 'b-fs', icon: 'fullscreen', label: 'Celá obrazovka' }]) });
     $('.sv-rank', w).onclick = () => { dock.set('me'); tab('me'); };
+    if ($('#b-vyz', w)) $('#b-vyz', w).onclick = () => startChallenge();
     if ($('#b-dnk', w)) $('#b-dnk', w).onclick = () => openJournal('lupa');
     $('#b-snd', w).onclick = () => { S.muted = !S.muted; window.Sound.setMuted(S.muted); G.save(); };
     $('#b-fs', w).onclick = () => { const d = document; if (d.fullscreenElement) d.exitFullscreen && d.exitFullscreen(); else d.documentElement.requestFullscreen && d.documentElement.requestFullscreen().catch(() => {}); };
@@ -186,7 +187,7 @@
     MS.forEach((m) => { if (S.done[m.id] && !m.final) lightMission(m, true); });
     CH.forEach((ch) => { if (S.xr[ch.id]) lightChapter(ch, true); });
     if (S.finale) window.Globe.sunrise(15, 30, 1);
-    setTimeout(dayChip, 1500);
+    setTimeout(() => { dayChip(); routeChip(); }, 1500);
   }
   function world(instant) {
     if (TMA) { window.Globe.setArcs([]); return; }
@@ -357,6 +358,153 @@
 
   /* ---------- záložky ---------- */
   /* ---------- v3.3: Deník expedice (Razítka Lupy, Kompas, Souvislosti světa) ---------- */
+  /* ---------- v3.4: Zpráva z trasy (80 Days styl rozcestí) ---------- */
+  function nextDilemma() {
+    const all = (window.Expedice && window.Expedice.dilemmas()) || [];
+    const done = (S && S.rozcesti) || {};
+    return all.find((d) => d.ch <= (S ? S.unlocked : 1) && !done[d.id]) || null;
+  }
+  function routeChip() {
+    if (TMA || activeMission || !S || !S.onboard) return;
+    if (document.querySelector('.route-chip') || document.querySelector('.sv-sheet.is-open')) return;
+    const d = nextDilemma(); if (!d) return;
+    const c = U.el('<div class="route-chip" role="region" aria-label="Zpráva z trasy">' +
+      '<button type="button" class="rc-open">' + ic('say', 15) + '<span><b>Zpráva z trasy</b><small>' + esc(d.who) + ' · ' + esc(d.place) + '</small></span></button>' +
+      '<button type="button" class="rc-x" aria-label="Zavřít upozornění">×</button></div>');
+    $('.rc-open', c).onclick = () => { c.remove(); openDilemma(d); };
+    $('.rc-x', c).onclick = () => { c.classList.add('out'); setTimeout(() => c.remove(), 260); };
+    $('.sv-app').appendChild(c);
+  }
+  function openDilemma(d) {
+    if (TMA || !S || !d) return;
+    G.sound('page');
+    S.rozcesti = S.rozcesti || {};
+    const prev = S.rozcesti[d.id];
+    const node = U.el('<div class="dil"><div class="dil-say"></div><div class="dil-ch"></div><div class="dil-res" hidden></div></div>');
+    U.narrator.say($('.dil-say', node), { name: d.who, glyph: d.who[0], text: G.tx(d.text), accent: d.accent || 'var(--sv-tide)', speed: 15 });
+    const chBox = $('.dil-ch', node), resBox = $('.dil-res', node);
+    function showRes(opt, fresh) {
+      resBox.hidden = false;
+      resBox.innerHTML = '<div class="dil-card"><small>' + (fresh ? 'Zapsáno do Deníku · +1 ' + ({ souvislosti: 'Souvislosti', argumentace: 'Argumentace', otevrenost: 'Otevřenost' }[opt.trait] || 'Kompas') : 'Tvoje dřívější volba') + '</small><p>' + esc(opt.res) + '</p>' +
+        '<div class="dil-act">' + U.btn({ label: 'Zpět na glóbus', kind: 'ember', small: true, cls: 'dil-ok' }) + '</div></div>';
+      $('.dil-ok', resBox).onclick = () => { U.sheet.close(); };
+    }
+    chBox.innerHTML = d.choices.map((o) =>
+      '<button type="button" class="dil-b' + (prev === o.id ? ' is-pick' : '') + '" data-id="' + o.id + '">' + esc(o.label) + '</button>'
+    ).join('');
+    $$('.dil-b', chBox).forEach((b) => {
+      b.onclick = () => {
+        const opt = d.choices.find((x) => x.id === b.dataset.id); if (!opt) return;
+        $$('.dil-b', chBox).forEach((x) => x.classList.toggle('is-pick', x === b));
+        const fresh = !S.rozcesti[d.id];
+        S.rozcesti[d.id] = opt.id;
+        G.sound('shift');
+        if (fresh) G.compass(opt.trait, 1, 'Rozcestí (' + d.place + '): ' + opt.label);
+        else G.save();
+        showRes(opt, fresh);
+      };
+    });
+    if (prev) { const o = d.choices.find((x) => x.id === prev); if (o) showRes(o, false); }
+    U.sheet.open({ eyebrow: 'Zpráva z trasy · ' + d.place, title: d.who + ' má otázku', node, snap: 'full' });
+  }
+
+  /* ---------- v3.4: Výzva malého geografa (3 kola přímo na 3D glóbu) ---------- */
+  let challengeOn = false;
+  function dirHint(from, to) {
+    let dl = to[0] - from[0];
+    if (dl > 180) dl -= 360;
+    if (dl < -180) dl += 360;
+    const da = to[1] - from[1];
+    const ns = da > 8 ? 'sever' : da < -8 ? 'jih' : '';
+    const ew = dl > 10 ? 'východ' : dl < -10 ? 'západ' : '';
+    if (ns === 'sever' && ew === 'východ') return 'severovýchod';
+    if (ns === 'sever' && ew === 'západ') return 'severozápad';
+    if (ns === 'jih' && ew === 'východ') return 'jihovýchod';
+    if (ns === 'jih' && ew === 'západ') return 'jihozápad';
+    return ns || ew || 'úplně blízko';
+  }
+  function startChallenge() {
+    if (TMA || activeMission || !S || !S.onboard) return;
+    U.sheet.close();
+    const pool = ((window.Expedice && window.Expedice.challenges()) || []).slice();
+    if (pool.length < 3) return;
+    // Shuffle deterministically-friendly random 3 rounds
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const rounds = pool.slice(0, 3);
+    let idx = 0, misses = 0, hits = 0;
+    challengeOn = true;
+    G.sound('route');
+    window.Globe.flyTo(15, 22, 1.05, 800);
+
+    function stopChallenge(msg) {
+      challengeOn = false;
+      window.Globe.setTap(null);
+      if (msg) U.toast(msg, { icon: 'compass', ms: 2800 });
+      hush();
+    }
+    function paintRound(prefix) {
+      const q = rounds[idx];
+      $('.nora-bar').classList.add('is-on'); $('.nora-bar').classList.remove('is-min');
+      const n = U.narrator.say(noraBox, { name: 'Emil', glyph: 'E', text: (prefix ? prefix + ' ' : '') + q.prompt, accent: 'var(--sv-ember)', speed: 14 });
+      const bub = n.el.querySelector('.sv-bubble');
+      if (bub) bub.insertBefore(U.el('<div class="vyz-tag"><b>Výzva ' + (idx + 1) + ' / 3</b><span>Klepni na glóbus</span></div>'), bub.firstChild);
+      const acts = $('.nb-act');
+      acts.innerHTML = (misses >= 2 ? U.btn({ label: 'Ukázat a dál', kind: 'soft', small: true, cls: 'vyz-skip' }) : '') +
+        U.btn({ label: 'Ukončit', kind: 'soft', small: true, cls: 'vyz-end' });
+      $('.vyz-end', acts).onclick = () => { n.skip(); stopChallenge('Výzva ukončena — glóbus je zase volný.'); };
+      if ($('.vyz-skip', acts)) {
+        $('.vyz-skip', acts).onclick = () => {
+          n.skip();
+          const tc = window.Globe.placeCoords(q.target);
+          window.Globe.flyToPlace(q.target);
+          if (tc) setTimeout(() => window.Globe.pulseLonLat(tc[0], tc[1], 'g-pulse--gold'), 450);
+          idx++; misses = 0;
+          if (idx >= rounds.length) finishChallenge();
+          else setTimeout(() => paintRound('Tady je ' + q.target + '. Další:'), 950);
+        };
+      }
+    }
+    function finishChallenge() {
+      challengeOn = false;
+      window.Globe.setTap(null);
+      S.vyzvy = (S.vyzvy || 0) + 1;
+      G.sound('win');
+      G.compass('souvislosti', 1, 'Výzva na glóbu dokončena (' + hits + '/3)');
+      $('.nora-bar').classList.add('is-on');
+      U.narrator.say(noraBox, { name: 'Emil', glyph: 'E', text: 'Skvělá orientace! Zvládl' + G.tx('{a}') + ' jsi ' + hits + ' ze 3 kol Výzvy malého geografa (+1 Souvislosti do Kompasu).', accent: 'var(--sv-tide)', speed: 15 });
+      const acts = $('.nb-act');
+      acts.innerHTML = U.btn({ label: 'Nová výzva', icon: 'target', kind: 'ember', small: true, cls: 'vyz-re' }) +
+        U.btn({ label: 'Hotovo', kind: 'soft', small: true, cls: 'vyz-done' });
+      $('.vyz-re', acts).onclick = () => startChallenge();
+      $('.vyz-done', acts).onclick = () => hush();
+    }
+    window.Globe.setTap((p, f, sea) => {
+      if (!challengeOn) return false;
+      const q = rounds[idx];
+      const tc = window.Globe.placeCoords(q.target);
+      const hitName = (f && f.properties && f.properties.n === q.target) || (sea && sea.n === q.target);
+      const hitNear = tc && d3.geoDistance(p, tc) < (sea ? 0.28 : 0.14);
+      if (hitName || hitNear) {
+        hits++; misses = 0;
+        G.sound('good');
+        if (tc) window.Globe.pulseLonLat(tc[0], tc[1], 'g-pulse--gold');
+        G.compass('zvedavost', 1, 'Výzva trefena: ' + q.target);
+        idx++;
+        if (idx >= rounds.length) finishChallenge();
+        else paintRound('Trefa — ' + q.target + '!');
+      } else {
+        misses++;
+        G.sound('tap');
+        const dir = tc ? dirHint(p, tc) : 'jinam';
+        const tapped = (f && f.properties && f.properties.n) || (sea && sea.n) || 'tady';
+        const hint = dir === 'úplně blízko' ? 'Jsi úplně blízko cíle — zkus klepnout o kousek vedle (' + tapped + ').' : 'Tohle je ' + tapped + '. Zkus to víc na ' + dir + '…';
+        paintRound(hint);
+      }
+      return true;
+    });
+    paintRound('');
+  }
+
   function openJournal(initialTab) {
     if (TMA || !S) return;
     G.sound('page');
@@ -443,8 +591,19 @@
         '<div class="dnk-badges">' + badges.map((b) =>
           '<div class="dnk-bg' + (b.ok ? ' is-ok' : '') + '">' + ic(b.ok ? 'medal' : 'lock', 16) + '<div><b>' + b.name + '</b><small>' + b.hint + '</small></div></div>'
         ).join('') + '</div>' +
+        '<div class="sv-eyebrow" style="margin-top:12px">' + ic('say', 14) + 'Zprávy z trasy</div>' +
+        '<div class="dnk-dils">' + ((window.Expedice && window.Expedice.dilemmas()) || []).filter((d) => d.ch <= S.unlocked).map((d) => {
+          const done = S.rozcesti && S.rozcesti[d.id];
+          return '<button type="button" class="dnk-dil' + (done ? ' is-ok' : '') + '" data-did="' + d.id + '">' + ic(done ? 'check' : 'say', 14) + '<span><b>' + esc(d.place) + '</b><small>' + esc(d.who) + (done ? ' · vyřešeno' : ' · nové rozcestí') + '</small></span></button>';
+        }).join('') + '</div>' +
         '<div class="sv-eyebrow" style="margin-top:12px">' + ic('journal', 14) + 'Zápisky z cesty</div>' +
         (notes.length ? '<ul class="dnk-notes">' + notes.map((n) => '<li>' + esc(n.text) + '</li>').join('') + '</ul>' : '<p class="sv-note">Zatím žádné zápisky — objev první místo v Lupě nebo splň úkol v misi.</p>');
+      $$('.dnk-dil', body).forEach((b) => {
+        b.onclick = () => {
+          const d = window.Expedice.dilemmas().find((x) => x.id === b.dataset.did);
+          if (d) { U.sheet.close(); setTimeout(() => openDilemma(d), 220); }
+        };
+      });
     }
 
     function renderLinks() {

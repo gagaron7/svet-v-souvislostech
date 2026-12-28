@@ -453,7 +453,8 @@
       const p = proj.invert([x - r.left, y - r.top]);
       if (!p || Math.hypot(x - r.left - cx, y - r.top - cy) > baseR * zoom) { selectedCountry = null; hideTip(); dirty = true; return; }
       const f = countries.find((c) => d3.geoContains(c, p));
-      if (onTap && onTap(p, f) === true) { selectedCountry = f || null; dirty = true; return; }
+      const seaTap = f ? null : seaAtScreen(x - r.left, y - r.top);
+      if (onTap && onTap(p, f, seaTap) === true) { selectedCountry = f || null; dirty = true; return; }
       if (mode === 'tma' && litAt(p[0], p[1]) < 0.3 && !(f && litCountry(f) > 0.3)) {   // ve tmě nic nevidíš
         selectedCountry = null; dirty = true; showTip({ properties: { n: 'Zatím ve tmě', kindText: 'Obnov souvislosti a rozsvítíš to' } }, x - r.left, y - r.top); return;
       }
@@ -484,6 +485,22 @@
       if (sea) { selectedCountry = null; dirty = true; flyTo(sea.lon, sea.lat, 1.5, 1000); return true; }
       return false;
     }
+    function placeCoords(name) {
+      const f = byName.get(name);
+      if (f && f.c) return f.c.slice();
+      const sea = SEA_LIST.find((q) => q.n === name);
+      if (sea) return [sea.lon, sea.lat];
+      return null;
+    }
+    function pulseLonLat(lon, lat, cls) {
+      const pt = proj([lon, lat]);
+      if (!pt || !wrap || !visible(lon, lat, 0)) return;
+      const el = document.createElement('span');
+      el.className = 'g-pulse ' + (cls || 'g-pulse--gold');
+      el.style.left = pt[0] + 'px'; el.style.top = pt[1] + 'px';
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 800);
+    }
 
     function init(opts) {
       opts = opts || {};
@@ -503,7 +520,7 @@
 
     return {
       init, setMarkers, setTap(fn) { onTap = fn || null; },
-      project(ll) { const p = proj(ll); const r = canvas.getBoundingClientRect(); return p && visible(ll[0], ll[1], 0) ? [r.left + p[0], r.top + p[1]] : null; }, setArcs, flyTo, flyToPlace, resize,
+      project(ll) { const p = proj(ll); const r = canvas.getBoundingClientRect(); return p && visible(ll[0], ll[1], 0) ? [r.left + p[0], r.top + p[1]] : null; }, setArcs, flyTo, flyToPlace, placeCoords, pulseLonLat, resize,
       get state() { return { rot: rot.slice(), zoom }; },
       countryCount: countries.length,
       stopSpin() { autoSpin = false; },

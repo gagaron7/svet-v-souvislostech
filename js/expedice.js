@@ -772,6 +772,126 @@
         { id: 'and-bat', a: 'Andy a Atacama', b: 'Baterie v Evropě', ch: 6, places: ['c:Chile', 'c:Bolívie', 'c:Norsko'], text: 'Lithium ze solných plání Jižní Ameriky pohání telefony a elektromobily v Evropě — přechod k čisté energii má celosvětový řetězec.' },
         { id: 'lag-wld', a: 'Lagos', b: 'Globální města', ch: 7, places: ['c:Nigérie', 'c:Indie', 'c:Čína'], text: 'Rychle rostoucí pobřežní velkoměsta propojují mladou populaci, přístavy a světovou ekonomiku na všech kontinentech.' }
       ];
+    },
+    /* ---------- v3.4: 8 expedičních rozcestí (Zpráva z trasy) ---------- */
+    dilemmas() {
+      return [
+        {
+          id: 'nil-dilema', ch: 1, who: 'Tarek', place: 'Povodí Nilu', accent: 'var(--sv-tide)',
+          text: 'Místní obce u dolního toku Nilu řeší, jak rozdělit letní vodu mezi zavlažování polí a vodní elektrárnu. Jaký krok bys navrhl{a} jako první?',
+          choices: [
+            { id: 'a', label: 'Společný plán průtoku napříč státy', trait: 'souvislosti',
+              res: 'Pro: Sdílená data o průtoku a srážkách dávají zemědělcům čas se připravit. Proti: Vyjednávání mezi státy bývá pomalé a vyžaduje důvěru obou stran.' },
+            { id: 'b', label: 'Investovat do kapkové závlahy na polích', trait: 'argumentace',
+              res: 'Pro: Kapková závlaha šetří vodu přímo u kořenů a snižuje odpar. Proti: Pro malé farmáře je drahá, takže bez půjček nebo podpory ji všichni nezavedou.' },
+            { id: 'c', label: 'Zeptat se na další pohled — zatím se nerozhodnu', trait: 'otevrenost',
+              res: 'Dobrý badatelský krok: vyslechnout jak energetiky proti proudu, tak rybáře a zemědělce v deltě pomáhá najít řešení, které nebude jednostranné.' }
+          ]
+        },
+        {
+          id: 'kakao-dilema', ch: 2, who: 'Amina', place: 'Pobřeží slonoviny', accent: 'var(--sv-sand)',
+          text: 'Družstvo pěstitelů kakaa dostalo dvě nabídky: rychlý výkup bez podmínek, nebo přechod na certifikované pěstování ve stínu stromů. Co zvážit?',
+          choices: [
+            { id: 'a', label: 'Vstoupit do družstva se stinnými stromy', trait: 'souvislosti',
+              res: 'Pro: Lepší výkupní cena a půda tolik nevysychá. Proti: První roky přinášejí víc papírování i práce a rodina potřebuje příjem hned.' },
+            { id: 'b', label: 'Prodat část úrody hned a část otestovat v družstvu', trait: 'argumentace',
+              res: 'Pro: Rodina si zajistí jistý příjem a zároveň si v praxi ověří, jestli se nový způsob vyplatí. Proti: Zisk z vyšší ceny přichází pomaleji.' },
+            { id: 'c', label: 'Chci slyšet i pohled kupujících v Evropě', trait: 'otevrenost',
+              res: 'Užitečná otázka: konečnou cenu tabulky čokolády tvoří i doprava, zpracování a marže obchodů — rozhodnutí se neděje jen na farmě.' }
+          ]
+        },
+        {
+          id: 'arktida-dilema', ch: 3, who: 'Nuka', place: 'Grónsko a Arktida', accent: '#7bbce0',
+          text: 'Kratší severní mořská cesta šetří lodím tisíce kilometrů, ale přináší hluk a riziko znečištění do citlivé arktické přírody. Co navrhnout?',
+          choices: [
+            { id: 'a', label: 'Povolit plavbu jen s přísnými ekologickými limity', trait: 'argumentace',
+              res: 'Pro: Kratší trasa může ušetřit palivo a pravidla omezí nejhorší znečištění. Proti: V odlehlých vodách se dodržování pravidel i záchrana při havárii těžko hlídají.' },
+            { id: 'b', label: 'Vyhlásit chráněné mořské koridory mimo loviště', trait: 'souvislosti',
+              res: 'Pro: Chrání migrační trasy mořských savců i obživu místních. Proti: Lodě musí oblasti objíždět a část výhody kratší cesty se ztrácí.' },
+            { id: 'c', label: 'Zatím se nerozhodnu — potřebuji víc dat o ledu', trait: 'otevrenost',
+              res: 'Poctivý postoj: podmínky mořského ledu se rok od roku mění a vědci i místní komunity sledují dlouhodobé dopady společně.' }
+          ]
+        },
+        {
+          id: 'prales-dilema', ch: 4, who: 'Davi', place: 'Amazonie', accent: 'var(--sv-sage)',
+          text: 'Vesnice na okraji pralesa chce zpevněnou silnici, aby se děti dostaly do školy a úroda na trh. Silnice ale často přitáhne i nelegální kácení.',
+          choices: [
+            { id: 'a', label: 'Zlepšit říční dopravu místo nové silnice pralesem', trait: 'souvislosti',
+              res: 'Pro: Prales zůstane v celku a „létající řeky“ deště se nenaruší. Proti: V období sucha bývají některé řeky hůř splavné a cesta je pomalejší.' },
+            { id: 'b', label: 'Postavit cestu jen s jasnou ochranou a hlídáním okraje', trait: 'argumentace',
+              res: 'Pro: Místní získají rychlý přístup k lékaři a škole. Proti: Ochrana vyžaduje stálé financování a silnou místní správu, jinak kácení přibývá.' },
+            { id: 'c', label: 'Zeptat se nejdřív samotných obyvatel vesnice', trait: 'otevrenost',
+              res: 'Klíčový krok: ochrana přírody funguje dlouhodobě jen tehdy, když počítá s každodenním životem lidí, kteří v krajině žijí.' }
+          ]
+        },
+        {
+          id: 'pobrezi-dilema', ch: 5, who: 'Klára', place: 'Severní moře', accent: 'var(--sv-tide)',
+          text: 'Pobřežní město chce omezit plastový odpad, který vítr a řeky odnášejí do moře. Který krok má největší smysl spustit jako první?',
+          choices: [
+            { id: 'a', label: 'Zavést zálohované obaly a sběrné koše u řek', trait: 'souvislosti',
+              res: 'Pro: Odpad zachytíš dřív, než dopluje do moře, a obaly se vrací do oběhu. Proti: Vyžaduje to úpravu obchodů i změnu zvyků zákazníků.' },
+            { id: 'b', label: 'Soustředit se hlavně na čištění pláží a přístavů', trait: 'argumentace',
+              res: 'Pro: Výsledek je hned vidět a zapojí místní školy i dobrovolníky. Proti: Pokud se neomezí přítok nového odpadu, pláže se brzy zaplní znovu.' },
+            { id: 'c', label: 'Zjistit, odkud přesně místní odpad připlouvá', trait: 'otevrenost',
+              res: 'Chytrý začátek: data z analýzy odpadu ukážou, jestli jde hlavně o obaly z měst, nebo o ztracené rybářské sítě.' }
+          ]
+        },
+        {
+          id: 'energie-dilema', ch: 6, who: 'Mateo', place: 'Poušť Atacama', accent: 'var(--sv-ember)',
+          text: 'Poptávka po lithiu pro baterie rychle roste. Nový projekt přinese práci, ale v nejsušší poušti planety jde každá kapka podzemní vody na váhu zlata.',
+          choices: [
+            { id: 'a', label: 'Podmínit těžbu uzavřeným okruhem a recyklací baterií', trait: 'souvislosti',
+              res: 'Pro: Šetří místní vodu a do budoucna sníží tlak na nová ložiska. Proti: Technologie je zpočátku dražší a recyklace zatím nepokryje celou poptávku.' },
+            { id: 'b', label: 'Nezávazně sledovat jen objem vytěženého lithia', trait: 'argumentace',
+              res: 'Pro: Rychlejší dodávky pro výrobu baterií a elektromobilů. Proti: Bez hlídání hladiny spodní vody hrozí vysychání mokřadů a ztráta vody pro obce.' },
+            { id: 'c', label: 'Požádat o nezávislou studii vody v celé pánvi', trait: 'otevrenost',
+              res: 'Rozumné: v citlivé pouštní krajině je nezávislé měření vody základ pro jakoukoli férovou dohodu mezi firmou a obcemi.' }
+          ]
+        },
+        {
+          id: 'mesto-dilema', ch: 7, who: 'Tunde', place: 'Lagos', accent: 'var(--sv-sand)',
+          text: 'Velkoměsto roste o statisíce lidí ročně a silnice jsou ucpané. Radnice má rozpočet jen na jeden velký projekt — co vybrat?',
+          choices: [
+            { id: 'a', label: 'Vyhrazené pruhy pro rychlé autobusy a stinné zastávky', trait: 'souvislosti',
+              res: 'Pro: Přepraví mnohem víc lidí na stejném prostoru a sníží smog. Proti: Řidiči aut mohou zpočátku protestovat proti zúžení pruhů.' },
+            { id: 'b', label: 'Rozšířit hlavní příjezdovou dálnici o další pruhy', trait: 'argumentace',
+              res: 'Pro: Krátkodobě uleví dopravě na okraji města. Proti: Nové pruhy často přilákají další auta a zácpy se po pár letech vrátí.' },
+            { id: 'c', label: 'Zmapovat, kudy a kdy lidé nejčastěji dojíždějí', trait: 'otevrenost',
+              res: 'Silný geografický postup: dobrý dopravní plán vychází ze skutečných tras lidí mezi bydlením, trhy a prací.' }
+          ]
+        },
+        {
+          id: 'domov-dilema', ch: 8, who: 'Jan', place: 'Česko', accent: 'var(--sv-sage)',
+          text: 'Ve městě se přestavuje náměstí. Letní vlny veder jsou silnější a občas přijde prudký liják. Jak upravit povrch náměstí?',
+          choices: [
+            { id: 'a', label: 'Přidat stromy, propustnou dlažbu a vsakovací záhony', trait: 'souvislosti',
+              res: 'Pro: Stín ochladí vzduch a půda zadrží dešťovou vodu při lijáku. Proti: Zabere část místa pro parkování a stromy potřebují péči.' },
+            { id: 'b', label: 'Nechat hladký kámen a odvést déšť rychle do kanalizace', trait: 'argumentace',
+              res: 'Pro: Snadná údržba a hodně místa pro trhy i akce. Proti: V létě se povrch rozpálí a při bouřce může kanalizace přetékat.' },
+            { id: 'c', label: 'Otestovat nejdřív dočasné stromy a lavičky na jedno léto', trait: 'otevrenost',
+              res: 'Praktický experiment: obyvatelé si sami vyzkouší, kde stín nejvíc pomáhá, než město udělá trvalou přestavbu.' }
+          ]
+        }
+      ];
+    },
+    /* ---------- v3.4: 14 ověřených prostorových otázek (Výzva malého geografa) ---------- */
+    challenges() {
+      return [
+        { id: 'q-kakao', target: 'Pobřeží slonoviny', prompt: 'Najdi na glóbu zemi v západní Africe, odkud pochází velká část kakaa pro evropskou čokoládu.' },
+        { id: 'q-stred', target: 'Středozemní moře', prompt: 'Které moře propojuje Evropu, Afriku a Asii a končí v něm řeka Nil?' },
+        { id: 'q-island', target: 'Island', prompt: 'Najdi ostrovní zemi na severu Atlantiku, kde sopky a gejzíry souvisejí s rozestupováním litosférických desek.' },
+        { id: 'q-egypt', target: 'Egypt', prompt: 'Najdi zemi v severovýchodní Africe, kde přes 95 % obyvatel žije v úzkém pásu kolem Nilu.' },
+        { id: 'q-brazilie', target: 'Brazílie', prompt: 'Najdi největší zemi Jižní Ameriky, ve které leží většina Amazonského pralesa.' },
+        { id: 'q-gronsko', target: 'Grónsko', prompt: 'Najdi největší ostrov světa na severu, jehož ledovec ovlivňuje hladinu všech oceánů.' },
+        { id: 'q-chile', target: 'Chile', prompt: 'Najdi dlouhou zemi u Tichého oceánu v Jižní Americe, kde leží nejsušší poušť Atacama a zásoby lithia.' },
+        { id: 'q-nigerie', target: 'Nigérie', prompt: 'Najdi nejlidnatější zemi Afriky, na jejímž pobřeží rychle roste velkoměsto Lagos.' },
+        { id: 'q-japonsko', target: 'Japonsko', prompt: 'Najdi ostrovní zemi ve východní Asii na okraji tichomořského ohnivého kruhu.' },
+        { id: 'q-kanada', target: 'Kanada', prompt: 'Najdi zemi s nejdelším pobřežím na světě, kterou omývají Atlantský, Tichý i Severní ledový oceán.' },
+        { id: 'q-tichy', target: 'Tichý oceán', prompt: 'Klepni na největší oceán Země, který zabírá téměř třetinu povrchu celé planety.' },
+        { id: 'q-severni', target: 'Severní moře', prompt: 'Které moře v severozápadní Evropě přijímá vodu z řeky Labe tekoucí z Česka?' },
+        { id: 'q-norsko', target: 'Norsko', prompt: 'Najdi severskou zemi v Evropě, která většinu elektřiny vyrábí ve vodních elektrárnách v horách.' },
+        { id: 'q-indie', target: 'Indie', prompt: 'Najdi velkou zemi v jižní Asii, kde letní monzun rozhoduje o úrodě pro stovky milionů lidí.' }
+      ];
     }
   };
 

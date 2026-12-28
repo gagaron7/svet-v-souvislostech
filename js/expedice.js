@@ -700,13 +700,13 @@
     'Ghana': { fact: 'Kakaovník roste jen v úzkém pásu kolem rovníku, ale čokoláda z něj se vyrábí hlavně daleko v Evropě a Severní Americe.', mission: 'kakao' },
     'Grónsko': { fact: 'Grónský ledovec drží tolik ledu, že jeho tání pomalu zvedá hladinu všech oceánů — i tisíce kilometrů daleko u rovníku.', mission: 'led' },
     'Brazílie': { fact: 'Amazonský prales si sám vytváří část vlastního deště — říká se tomu „létající řeky“ páry nad korunami stromů.', mission: 'amazonie' },
-    'Maledivy': { fact: 'Maledivy jsou nejníže položeným státem na světě; většina ostrovů leží jen kolem jednoho metru nad hladinou oceánu.', mission: 'maledivy' },
+    'Srí Lanka': { fact: 'Ostrov Srí Lanka leží na křižovatce námořních tras Indického oceánu — jeho počasí dvakrát ročně řídí střídání monzunů.', mission: 'maledivy' },
     'Chile': { fact: 'Poušť Atacama patří k nejsušším místům na Zemi a pod jejími solnými pláněmi leží obří zásoby lithia pro baterie.', mission: 'lithium' },
     'Bolívie': { fact: 'Salar de Uyuni v Bolívii tvoří spolu s Chile a Argentinou takzvaný lithiový trojúhelník důležitý pro moderní energetiku.', mission: 'lithium' },
     'Nigérie': { fact: 'Lagos v Nigérii patří k nejrychleji rostoucím velkoměstům světa — každý rok do něj přibydou statisíce nových obyvatel.', mission: 'lagos' },
     'Indie': { fact: 'Letní monzun rozhoduje v Indii o úrodě i pitné vodě pro stovky milionů lidí — jeho zpoždění má okamžitý dopad.', mission: null },
     'Čína': { fact: 'Velká část elektroniky, solárních panelů i baterií na světě se vyrábí v čínských továrnách napojených na globální lodní trasy.', mission: null },
-    'Spojené státy americké': { fact: 'Z přístavů na pobřeží USA vyplouvají tisíce kontejnerových lodí, které denně propojují výrobu v Asii a Evropě.', mission: null },
+    'Spojené státy': { fact: 'Z přístavů na pobřeží USA vyplouvají tisíce kontejnerových lodí, které denně propojují výrobu v Asii a Evropě.', mission: null },
     'Austrálie': { fact: 'Austrálie je nejplošší a nejsušší obydlený světadíl — většina lidí žije v pásu u pobřeží, kde prší nejvíc.', mission: null },
     'Norsko': { fact: 'Většina elektřiny v Norsku vzniká ve vodních elektrárnách díky strmým horám, dešti a tajícímu sněhu.', mission: null },
     'Japonsko': { fact: 'Japonsko leží na okraji tichomořského ohnivého kruhu — častá zemětřesení tu vedla k jedněm z nejodolnějších staveb světa.', mission: null },
@@ -741,7 +741,7 @@
       if (f && f.properties && f.properties.n) {
         const n = f.properties.n;
         const hit = LUPA_PLACES[n];
-        const k = window.SV_CONTENT && window.SV_CONTENT.CONTINENTS && window.SV_CONTENT.CONTINENTS[f.properties.k];
+        const k = window.CONTENT && window.CONTENT.CONTINENTS && window.CONTENT.CONTINENTS[f.properties.k];
         if (hit) return { key: 'c:' + n, title: n, sub: k ? k.n : 'Země', fact: hit.fact, mission: hit.mission };
         if (LUPA_CONT[f.properties.k]) return { key: 'c:' + n, title: n, sub: k ? k.n : 'Světadíl', fact: LUPA_CONT[f.properties.k], mission: null };
       }
@@ -750,6 +750,28 @@
         return { key: 's:' + sea.n, title: sea.n, sub: sea.t === 'ocean' ? 'Oceán' : 'Moře', fact: hit ? hit.fact : 'Oceány a moře pokrývají zhruba 71 % povrchu Země a propojují počasí i obchod na všech světadílech.', mission: hit ? hit.mission : null };
       }
       return null;
+    },
+    lupaList() {
+      const seas = new Set((window.SEAS || []).map((q) => q.n));
+      return Object.keys(LUPA_PLACES).map((n) => ({
+        key: (seas.has(n) ? 's:' : 'c:') + n,
+        title: n,
+        kind: seas.has(n) ? 'Moře a oceány' : 'Země',
+        fact: LUPA_PLACES[n].fact,
+        mission: LUPA_PLACES[n].mission
+      }));
+    },
+    worldLinks() {
+      return [
+        { id: 'cz-sea', a: 'Česko', b: 'Severní moře', ch: 1, places: ['c:Česko', 's:Severní moře'], text: 'Voda z českých řek putuje po Labi až do Severního moře — i vnitrozemská země je spojená s oceánem.' },
+        { id: 'nil-eth', a: 'Etiopie', b: 'Egypt', ch: 1, places: ['c:Etiopie', 'c:Egypt'], text: 'Modrý Nil pramení v Etiopii a napájí pole i města v Egyptě — jedna řeka propojuje miliony lidí v různých státech.' },
+        { id: 'eu-wa', a: 'Evropa', b: 'Západní Afrika', ch: 2, places: ['c:Pobřeží slonoviny', 'c:Ghana'], text: 'Víc než polovina světového kakaa roste v Pobřeží slonoviny a Ghaně, ale čokoláda se nejčastěji vyrábí a jí v Evropě.' },
+        { id: 'arc-eu', a: 'Arktida', b: 'Střední Evropa', ch: 3, places: ['c:Grónsko', 's:Severní ledový oceán', 's:Atlantský oceán'], text: 'Tání ledu v Grónsku a Arktidě ovlivňuje hladinu oceánů i mořské proudy, které spoluutvářejí počasí v Evropě.' },
+        { id: 'am-eu', a: 'Amazonie', b: 'Světový obchod', ch: 4, places: ['c:Brazílie', 'c:Peru'], text: 'Amazonský prales vytváří dešťové proudy nad Jižní Amerikou, ale jeho kácení souvisí i s poptávkou po surovinách po celém světě.' },
+        { id: 'pac-pl', a: 'Pobřeží a řeky', b: 'Tichý oceán', ch: 5, places: ['s:Tichý oceán', 'c:Indonésie', 'c:Japonsko'], text: 'Mořské proudy přenášejí teplo, živiny i plovoucí odpad tisíce kilometrů daleko od místa, kde se do vody dostal.' },
+        { id: 'and-bat', a: 'Andy a Atacama', b: 'Baterie v Evropě', ch: 6, places: ['c:Chile', 'c:Bolívie', 'c:Norsko'], text: 'Lithium ze solných plání Jižní Ameriky pohání telefony a elektromobily v Evropě — přechod k čisté energii má celosvětový řetězec.' },
+        { id: 'lag-wld', a: 'Lagos', b: 'Globální města', ch: 7, places: ['c:Nigérie', 'c:Indie', 'c:Čína'], text: 'Rychle rostoucí pobřežní velkoměsta propojují mladou populaci, přístavy a světovou ekonomiku na všech kontinentech.' }
+      ];
     }
   };
 

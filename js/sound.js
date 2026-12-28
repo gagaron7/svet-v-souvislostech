@@ -28,6 +28,8 @@ window.Sound = (function () {
     shift() { tone(440, 0, 0.14, 'sine', 0.06); tone(554, 0.09, 0.18, 'sine', 0.06); tone(659, 0.18, 0.25, 'triangle', 0.07); },
     humble() { tone(494, 0, 0.16, 'sine', 0.06); tone(659, 0.11, 0.26, 'sine', 0.06); },
     tick() { tone(740, 0, 0.035, 'sine', 0.025); },
+    page() { tone(392, 0, 0.06, 'sine', 0.035); tone(523, 0.04, 0.09, 'triangle', 0.04); },
+    lupa() { tone(587, 0, 0.11, 'sine', 0.055); tone(880, 0.07, 0.18, 'triangle', 0.065); tone(1175, 0.15, 0.28, 'sine', 0.05); },
     route() { tone(523, 0, 0.14, 'sine', 0.06); tone(659, 0.08, 0.18, 'sine', 0.06); tone(1047, 0.18, 0.36, 'triangle', 0.07); }
   };
   return {

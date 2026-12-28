@@ -458,8 +458,8 @@
         selectedCountry = null; dirty = true; showTip({ properties: { n: 'Zatím ve tmě', kindText: 'Obnov souvislosti a rozsvítíš to' } }, x - r.left, y - r.top); return;
       }
       selectedCountry = f || null; dirty = true;
-      if (f) { showTip(f, x - r.left, y - r.top); onCountry(f); }
-      else { const sea = seaAtScreen(x - r.left, y - r.top); if (sea) showTip({ properties: { n: sea.n, kindText: SEA_KIND[sea.t] } }, x - r.left, y - r.top); else hideTip(); onCountry(null, p, sea); }
+      if (f) { pulseAt(x - r.left, y - r.top); showTip(f, x - r.left, y - r.top); onCountry(f); }
+      else { const sea = seaAtScreen(x - r.left, y - r.top); if (sea) { pulseAt(x - r.left, y - r.top); showTip({ properties: { n: sea.n, kindText: SEA_KIND[sea.t] } }, x - r.left, y - r.top); } else hideTip(); onCountry(null, p, sea); }
     }
     function showTip(f, x, y) {
       const k = C.CONTINENTS[f.properties.k];
@@ -469,6 +469,21 @@
       clearTimeout(showTip.t); showTip.t = setTimeout(hideTip, 2600);
     }
     function hideTip() { tipEl && tipEl.classList.add('hidden'); }
+    function pulseAt(x, y) {
+      if (!wrap || mode === 'tma') return;
+      const el = document.createElement('span');
+      el.className = 'g-pulse';
+      el.style.left = x + 'px'; el.style.top = y + 'px';
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 700);
+    }
+    function flyToPlace(name) {
+      const f = byName.get(name);
+      if (f && f.c) { selectedCountry = f; dirty = true; flyTo(f.c[0], f.c[1], 1.9, 1000); return true; }
+      const sea = SEA_LIST.find((q) => q.n === name);
+      if (sea) { selectedCountry = null; dirty = true; flyTo(sea.lon, sea.lat, 1.5, 1000); return true; }
+      return false;
+    }
 
     function init(opts) {
       opts = opts || {};
@@ -488,7 +503,7 @@
 
     return {
       init, setMarkers, setTap(fn) { onTap = fn || null; },
-      project(ll) { const p = proj(ll); const r = canvas.getBoundingClientRect(); return p && visible(ll[0], ll[1], 0) ? [r.left + p[0], r.top + p[1]] : null; }, setArcs, flyTo, resize,
+      project(ll) { const p = proj(ll); const r = canvas.getBoundingClientRect(); return p && visible(ll[0], ll[1], 0) ? [r.left + p[0], r.top + p[1]] : null; }, setArcs, flyTo, flyToPlace, resize,
       get state() { return { rot: rot.slice(), zoom }; },
       countryCount: countries.length,
       stopSpin() { autoSpin = false; },

@@ -96,8 +96,9 @@
   function paintHud() {
     const w = $('.hudw'); if (!w || !S) return;
     const r = rank(), ch = activeMission ? chOf(activeMission) : curChapter();
-    w.innerHTML = U.hud({ eyebrow: TMA ? 'Svět ve tmě · Kapitola ' + ch.id : 'Kapitola ' + ch.id + (hodiny() && !chDone(ch) ? ' · Hodina ' + lessonOf(ch) + '/2' : ' · ' + ch.t), title: 'Svět v souvislostech', rank: r, buttons: [{ id: 'b-snd', icon: S.muted ? 'mute' : 'sound', label: S.muted ? 'Zapnout zvuk' : 'Vypnout zvuk' }, { id: 'b-fs', icon: 'fullscreen', label: 'Celá obrazovka' }] });
+    w.innerHTML = U.hud({ eyebrow: TMA ? 'Svět ve tmě · Kapitola ' + ch.id : 'Kapitola ' + ch.id + (hodiny() && !chDone(ch) ? ' · Hodina ' + lessonOf(ch) + '/2' : ' · ' + ch.t), title: 'Svět v souvislostech', rank: r, buttons: (TMA ? [] : [{ id: 'b-dnk', icon: 'journal', label: 'Deník expedice' }]).concat([{ id: 'b-snd', icon: S.muted ? 'mute' : 'sound', label: S.muted ? 'Zapnout zvuk' : 'Vypnout zvuk' }, { id: 'b-fs', icon: 'fullscreen', label: 'Celá obrazovka' }]) });
     $('.sv-rank', w).onclick = () => { dock.set('me'); tab('me'); };
+    if ($('#b-dnk', w)) $('#b-dnk', w).onclick = () => openJournal('lupa');
     $('#b-snd', w).onclick = () => { S.muted = !S.muted; window.Sound.setMuted(S.muted); G.save(); };
     $('#b-fs', w).onclick = () => { const d = document; if (d.fullscreenElement) d.exitFullscreen && d.exitFullscreen(); else d.documentElement.requestFullscreen && d.documentElement.requestFullscreen().catch(() => {}); };
     if (lastRank && lastRank !== r.name) U.toast('Nová role: ' + r.name, { icon: r.icon, ms: 3200 });
@@ -122,8 +123,8 @@
     if (fresh) {
       S.lupa[item.key] = 1;
       G.compass('zvedavost', 1, 'Lupa na glóbu: ' + item.title);
-      G.sound('tap');
-    }
+      G.sound('lupa');
+    } else { G.sound('tap'); }
     const m = item.mission ? byId(item.mission) : null;
     const mOpen = m && chOf(m) && chOf(m).id <= S.unlocked && (!m.final || finalOpen(chOf(m)));
     $('.nora-bar').classList.add('is-on'); $('.nora-bar').classList.remove('is-min');
@@ -355,6 +356,126 @@
   }
 
   /* ---------- záložky ---------- */
+  /* ---------- v3.3: Deník expedice (Razítka Lupy, Kompas, Souvislosti světa) ---------- */
+  function openJournal(initialTab) {
+    if (TMA || !S) return;
+    G.sound('page');
+    const lupaAll = (window.Expedice && window.Expedice.lupaList()) || [];
+    const lupaFound = S.lupa || {};
+    const foundCount = lupaAll.filter((x) => lupaFound[x.key]).length;
+    const links = (window.Expedice && window.Expedice.worldLinks()) || [];
+    const cp = S.compass || { zvedavost: 0, souvislosti: 0, argumentace: 0, otevrenost: 0 };
+
+    const node = U.el('<div class="dnk"><div class="dnk-tabs" role="tablist">' +
+      '<button type="button" class="dnk-t" role="tab" data-tab="lupa">' + ic('search', 15) + '<span>Razítka Lupy</span></button>' +
+      '<button type="button" class="dnk-t" role="tab" data-tab="kompas">' + ic('compass', 15) + '<span>Kompas</span></button>' +
+      '<button type="button" class="dnk-t" role="tab" data-tab="links">' + ic('thread', 15) + '<span>Souvislosti</span></button>' +
+      '</div><div class="dnk-body"></div></div>');
+    const body = $('.dnk-body', node);
+    let sh = null;
+    let selectedStamp = null;
+
+    function renderLupa() {
+      const pct = lupaAll.length ? Math.round((foundCount / lupaAll.length) * 100) : 0;
+      const sel = selectedStamp ? lupaAll.find((x) => x.key === selectedStamp) : null;
+      body.innerHTML =
+        '<div class="dnk-sum"><div><b>' + foundCount + ' / ' + lupaAll.length + ' objeveno</b><span>Klepni na libovolný stát nebo oceán na glóbu a sbírej razítka.</span></div><div class="dnk-bar"><i style="width:' + pct + '%"></i></div></div>' +
+        (sel ? '<div class="dnk-detail"><div class="dnk-det-top"><b>' + esc(sel.title) + '</b><small>' + esc(sel.kind) + '</small></div><p>' + esc(sel.fact) + '</p><div class="dnk-det-act">' +
+          U.btn({ label: 'Přeletět na glóbu', icon: 'target', kind: 'ember', small: true, cls: 'dnk-fly' }) +
+          '<button type="button" class="sv-btn sv-btn--soft sv-btn--sm dnk-det-x"><span>Skrýt</span></button></div></div>' : '') +
+        '<div class="dnk-stamps">' + lupaAll.map((it) => {
+          const ok = !!lupaFound[it.key];
+          const active = selectedStamp === it.key;
+          return '<button type="button" class="dnk-st' + (ok ? ' is-ok' : '') + (active ? ' is-sel' : '') + '" data-k="' + esc(it.key) + '"' + (ok ? '' : ' disabled') + '>' +
+            ic(ok ? 'pin' : 'lock', 14) + '<span>' + (ok ? esc(it.title) : 'Neobjeveno') + '</span></button>';
+        }).join('') + '</div>';
+      $$('.dnk-st.is-ok', body).forEach((b) => {
+        b.onclick = () => { G.sound('tap'); selectedStamp = b.dataset.k; renderLupa(); };
+      });
+      if ($('.dnk-fly', body) && sel) {
+        $('.dnk-fly', body).onclick = () => {
+          G.sound('route');
+          U.sheet.close();
+          window.Globe.flyToPlace(sel.title);
+          setTimeout(() => {
+            $('.nora-bar').classList.add('is-on'); $('.nora-bar').classList.remove('is-min');
+            const n = U.narrator.say(noraBox, { name: 'Emil', glyph: 'E', text: sel.fact, accent: 'var(--sv-tide)', speed: 15 });
+            const bub = n.el.querySelector('.sv-bubble');
+            if (bub) bub.insertBefore(U.el('<div class="lupa-tag"><b>' + esc(sel.title) + '</b><span>' + esc(sel.kind) + '</span></div>'), bub.firstChild);
+            const acts = $('.nb-act');
+            acts.innerHTML = U.btn({ label: 'Zavřít', kind: 'soft', small: true, cls: 'nb-close' });
+            $('.nb-close', acts).onclick = () => { n.skip(); hush(); };
+          }, 550);
+        };
+      }
+      if ($('.dnk-det-x', body)) $('.dnk-det-x', body).onclick = () => { selectedStamp = null; renderLupa(); };
+    }
+
+    function renderKompas() {
+      const max = Math.max(5, cp.zvedavost, cp.souvislosti, cp.argumentace, cp.otevrenost);
+      const dims = [
+        ['Zvědavost', cp.zvedavost, 'var(--sv-tide)', 'Objevování míst v Lupě a rozhovory s místními'],
+        ['Souvislosti', cp.souvislosti, 'var(--sv-ember)', 'Propojování příčin a následků po planetě'],
+        ['Argumentace', cp.argumentace, 'var(--sv-sand)', 'Ověřování zdrojů a obhajoba vlastního úsudku'],
+        ['Otevřenost', cp.otevrenost, 'var(--sv-sage)', 'Poctivé „Zatím nevím“ a naslouchání druhé straně']
+      ];
+      const sum = cp.zvedavost + cp.souvislosti + cp.argumentace + cp.otevrenost;
+      const top = [
+        ['zvedavost', 'Táhne tě Zvědavost — rád' + G.tx('{a}') + ' objevuješ místa na glóbu a ptáš se na příběhy za čísly.'],
+        ['souvislosti', 'Vidíš svět v souvislostech — sleduješ, jak rozhodnutí na jednom místě ovlivní druhý konec planety.'],
+        ['argumentace', 'Stojíš na Argumentaci — nenecháš se nachytat klamnou zkratkou a hledáš důkazy.'],
+        ['otevrenost', 'Tvou silou je Otevřenost — umíš poctivě přiznat nejistotu a slyšet obě strany.']
+      ].sort((a, b) => (cp[b[0]] || 0) - (cp[a[0]] || 0))[0];
+      const refText = sum === 0 ? 'Tvůj kompas zatím čeká na první objevy na glóbu nebo v misích.' : top[1];
+      const badges = [
+        { name: 'První stopa', ok: foundCount >= 1 || sum >= 1, hint: 'Objev 1 místo v Lupě nebo získej bod v Kompasu' },
+        { name: 'Zvědavý cestovatel', ok: foundCount >= 5 || cp.zvedavost >= 5, hint: 'Objev 5 míst na glóbu nebo 5 bodů Zvědavosti' },
+        { name: 'Mistr souvislostí', ok: cp.souvislosti >= 3, hint: '3+ body v Souvislostech' },
+        { name: 'Poctivý badatel', ok: cp.otevrenost >= 2 || cp.argumentace >= 2, hint: '2+ body v Otevřenosti nebo Argumentaci' }
+      ];
+      const notes = (S.journal || []).slice(0, 6);
+      body.innerHTML =
+        '<div class="dnk-dims">' + dims.map(([nm, v, col, d]) =>
+          '<div class="cmp-r"><div class="cmp-h"><b>' + nm + '</b><span>' + (v || 0) + '</span></div><div class="cmp-bar"><i style="width:' + Math.round(((v || 0) / max) * 100) + '%;background:' + col + '"></i></div><small>' + d + '</small></div>'
+        ).join('') + '</div>' +
+        '<p class="cmp-ref">' + refText + '</p>' +
+        '<div class="sv-eyebrow" style="margin-top:12px">' + ic('medal', 14) + 'Milníky expedice</div>' +
+        '<div class="dnk-badges">' + badges.map((b) =>
+          '<div class="dnk-bg' + (b.ok ? ' is-ok' : '') + '">' + ic(b.ok ? 'medal' : 'lock', 16) + '<div><b>' + b.name + '</b><small>' + b.hint + '</small></div></div>'
+        ).join('') + '</div>' +
+        '<div class="sv-eyebrow" style="margin-top:12px">' + ic('journal', 14) + 'Zápisky z cesty</div>' +
+        (notes.length ? '<ul class="dnk-notes">' + notes.map((n) => '<li>' + esc(n.text) + '</li>').join('') + '</ul>' : '<p class="sv-note">Zatím žádné zápisky — objev první místo v Lupě nebo splň úkol v misi.</p>');
+    }
+
+    function renderLinks() {
+      const doneCh = (id) => { const c = CH.find((x) => x.id === id); return c && chDone(c); };
+      const unlocked = links.filter((l) => doneCh(l.ch) || l.places.some((k) => lupaFound[k]));
+      body.innerHTML =
+        '<div class="dnk-sum"><div><b>' + unlocked.length + ' / ' + links.length + ' propojení odemčeno</b><span>Odemkneš je dokončením kapitol nebo objevením míst v Lupě.</span></div></div>' +
+        '<div class="dnk-links">' + links.map((l) => {
+          const ok = doneCh(l.ch) || l.places.some((k) => lupaFound[k]);
+          return '<div class="dnk-lk' + (ok ? ' is-ok' : '') + '"><div class="dnk-lk-pair"><b>' + esc(l.a) + '</b><i>' + ic('thread', 15) + '</i><b>' + esc(l.b) + '</b></div>' +
+            (ok ? '<p>' + esc(l.text) + '</p>' : '<small>Odemkneš v Kapitole ' + l.ch + ' nebo klepnutím na tato místa na glóbu.</small>') + '</div>';
+        }).join('') + '</div>';
+    }
+
+    function showTab(id) {
+      $$('.dnk-t', node).forEach((b) => {
+        const on = b.dataset.tab === id;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      if (id === 'lupa') renderLupa();
+      else if (id === 'kompas') renderKompas();
+      else renderLinks();
+    }
+    $$('.dnk-t', node).forEach((b) => {
+      b.onclick = () => { G.sound('page'); showTab(b.dataset.tab); };
+    });
+    showTab(initialTab || 'lupa');
+    sh = U.sheet.open({ eyebrow: 'Expedice kolem Země', title: 'Deník expedice', node, snap: 'full' });
+  }
+
   function tab(id) {
     G.sound('tap');
     const net = $('.net');

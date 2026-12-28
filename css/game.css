@@ -471,7 +471,7 @@ form.shake { animation:st-shake .4s; }
 .dnk { display:flex; flex-direction:column; gap:14px; }
 .dnk-tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding:4px; border-radius:14px; background:rgba(255,255,255,.06); }
 .dnk-t { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:40px; padding:6px 8px; border-radius:11px; color:var(--sv-paper-2); font:600 13px/1.2 var(--sv-sans); transition:background .2s, color .2s; }
-.dnk-t.is-on { background:var(--sv-paper); color:var(--sv-ink); box-shadow:0 2px 8px rgba(0,0,0,.22); }
+.dnk-t.is-on { background:var(--sv-paper); color:#0d1b26; box-shadow:0 2px 8px rgba(0,0,0,.22); }
 .dnk-sum { display:flex; flex-direction:column; gap:8px; padding:12px 14px; border-radius:14px; background:rgba(61,168,162,.1); }
 .dnk-sum b { display:block; font:700 15px/1.25 var(--sv-sans); color:var(--sv-paper); }
 .dnk-sum span { display:block; font:400 13px/1.4 var(--sv-sans); color:var(--sv-paper-2); margin-top:2px; }

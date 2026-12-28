@@ -31,7 +31,7 @@
       if (trait && trait in S.compass) S.compass[trait] = (S.compass[trait] || 0) + (pts || 1);
       if (note) { S.journal = S.journal || []; S.journal.unshift({ ts: Date.now(), trait: trait || 'zvedavost', text: note }); if (S.journal.length > 40) S.journal.length = 40; }
       G.save();
-      if (S.name) try { window.DataStore.compass({ pupil: S.name, trait, pts: pts || 1, note: note || '', totals: { ...S.compass }, stats: { lupa: Object.keys(S.lupa || {}).length, rozcesti: Object.keys(S.rozcesti || {}).length, vyzvy: S.vyzvy || 0, media: Object.keys(S.mediaLab || {}).length } }); } catch (e) {}
+      if (S.name) try { window.DataStore.compass({ pupil: S.name, trait, pts: pts || 1, note: note || '', totals: { ...S.compass }, stats: { lupa: Object.keys(S.lupa || {}).length, rozcesti: Object.keys(S.rozcesti || {}).length, vyzvy: S.vyzvy || 0, media: Object.keys(S.mediaLab || {}).length, args: Object.keys(S.args || {}).length } }); } catch (e) {}
     }
   };
 
@@ -129,6 +129,7 @@
     const r = rank(), ch = activeMission ? chOf(activeMission) : curChapter();
     w.innerHTML = U.hud({ eyebrow: TMA ? 'Svět ve tmě · Kapitola ' + ch.id : 'Kapitola ' + ch.id + (hodiny() && !chDone(ch) ? ' · Hodina ' + lessonOf(ch) + '/2' : ' · ' + ch.t), title: 'Svět v souvislostech', rank: r, buttons: (TMA ? [] : [{ id: 'b-vyz', icon: 'target', label: 'Výzva na glóbu' }, { id: 'b-dnk', icon: 'journal', label: 'Deník expedice' }]).concat([{ id: 'b-snd', icon: S.muted ? 'mute' : 'sound', label: S.muted ? 'Zapnout zvuk' : 'Vypnout zvuk' }, { id: 'b-fs', icon: 'fullscreen', label: 'Celá obrazovka' }]) });
     $('.sv-rank', w).onclick = () => { dock.set('me'); tab('me'); };
+    if ($('.sv-hud__name', w)) { $('.sv-hud__name', w).style.cursor = 'pointer'; $('.sv-hud__name', w).onclick = () => { dock.set('ch'); tab('ch'); }; }
     if ($('#b-vyz', w)) $('#b-vyz', w).onclick = () => startChallenge();
     if ($('#b-dnk', w)) $('#b-dnk', w).onclick = () => openJournal('lupa');
     $('#b-snd', w).onclick = () => { S.muted = !S.muted; window.Sound.setMuted(S.muted); G.save(); };
@@ -623,6 +624,8 @@
         '<div class="dnk-badges">' + badges.map((b) =>
           '<div class="dnk-bg' + (b.ok ? ' is-ok' : '') + '">' + ic(b.ok ? 'medal' : 'lock', 16) + '<div><b>' + b.name + '</b><small>' + b.hint + '</small></div></div>'
         ).join('') + '</div>' +
+        '<div class="sv-eyebrow" style="margin-top:14px">' + ic('spark', 14) + 'Stavitel argumentu (Můj argument)</div>' +
+        '<div class="arg-box"></div>' +
         '<div class="sv-eyebrow" style="margin-top:12px">' + ic('say', 14) + 'Zprávy z trasy</div>' +
         '<div class="dnk-dils">' + ((window.Expedice && window.Expedice.dilemmas()) || []).filter((d) => d.ch <= S.unlocked).map((d) => {
           const done = S.rozcesti && S.rozcesti[d.id];
@@ -630,6 +633,61 @@
         }).join('') + '</div>' +
         '<div class="sv-eyebrow" style="margin-top:12px">' + ic('journal', 14) + 'Zápisky z cesty</div>' +
         (notes.length ? '<ul class="dnk-notes">' + notes.map((n) => '<li>' + esc(n.text) + '</li>').join('') + '</ul>' : '<p class="sv-note">Zatím žádné zápisky — objev první místo v Lupě nebo splň úkol v misi.</p>');
+      const argHost = $('.arg-box', body);
+      const topics = (window.Expedice && window.Expedice.argTopics()) || [];
+      S.args = S.args || {};
+      let argTid = topics[0] ? topics[0].id : null;
+      let argClaim = '', argEv = [], argCounter = '';
+      function paintArg() {
+        if (!argHost || !topics.length) return;
+        const tp = topics.find((x) => x.id === argTid) || topics[0];
+        const saved = S.args[tp.id];
+        if (!argClaim) argClaim = (saved && saved.claim) || tp.claims[0];
+        if (!argEv.length) argEv = (saved && saved.ev && saved.ev.slice()) || [tp.evidence[0]];
+        if (!argCounter) argCounter = (saved && saved.counter) || tp.counters[0];
+        argHost.innerHTML =
+          '<div class="arg-tops">' + topics.map((t) => '<button type="button" class="arg-tp' + (t.id === tp.id ? ' is-on' : '') + (S.args[t.id] ? ' is-done' : '') + '" data-tid="' + t.id + '">' + esc(t.short) + '</button>').join('') + '</div>' +
+          '<div class="arg-step"><small>1. Tvrzení (vyber nebo uprav vlastní větou)</small><div class="arg-opts">' +
+            tp.claims.map((c, i) => '<button type="button" class="arg-o' + (argClaim === c ? ' is-on' : '') + '" data-ac="' + i + '">' + esc(c) + '</button>').join('') +
+          '</div><input type="text" class="arg-in" maxlength="160" placeholder="Nebo napiš vlastní krátké tvrzení…" value="' + esc(argClaim) + '"></div>' +
+          '<div class="arg-step"><small>2. Důkaz z expedice (vyber 1–2 fakta)</small><div class="arg-chips">' +
+            tp.evidence.map((e, i) => '<button type="button" class="arg-ch' + (argEv.includes(e) ? ' is-on' : '') + '" data-ae="' + i + '">' + esc(e) + '</button>').join('') +
+          '</div></div>' +
+          '<div class="arg-step"><small>3. Druhá strana nebo otevřená otázka</small><div class="arg-opts">' +
+            tp.counters.map((q, i) => '<button type="button" class="arg-o' + (argCounter === q ? ' is-on' : '') + '" data-aq="' + i + '">' + esc(q) + '</button>').join('') +
+          '</div></div>' +
+          '<div class="arg-go">' + U.btn({ label: saved ? 'Aktualizovat argument' : 'Složit a uložit argument', icon: 'check', kind: 'ember', small: true, cls: 'arg-save' }) + '</div>' +
+          (saved ? '<div class="arg-card"><small>Uložený argument · ' + esc(tp.title) + '</small><p><b>Tvrzení:</b> ' + esc(saved.claim) + '</p><p><b>Důkaz:</b> ' + esc(saved.ev.join(' ')) + '</p><p><b>Otevřený pohled:</b> ' + esc(saved.counter) + '</p></div>' : '');
+        $$('.arg-tp', argHost).forEach((b) => { b.onclick = () => { G.sound('tap'); argTid = b.dataset.tid; argClaim = ''; argEv = []; argCounter = ''; paintArg(); }; });
+        $$('[data-ac]', argHost).forEach((b) => { b.onclick = () => { G.sound('tap'); argClaim = tp.claims[+b.dataset.ac]; paintArg(); }; });
+        const inp = $('.arg-in', argHost);
+        if (inp) inp.oninput = () => { argClaim = inp.value; };
+        $$('[data-ae]', argHost).forEach((b) => {
+          b.onclick = () => {
+            G.sound('tap');
+            const v = tp.evidence[+b.dataset.ae];
+            if (argEv.includes(v)) { if (argEv.length > 1) argEv = argEv.filter((x) => x !== v); }
+            else argEv = argEv.concat(v).slice(-2);
+            paintArg();
+          };
+        });
+        $$('[data-aq]', argHost).forEach((b) => { b.onclick = () => { G.sound('tap'); argCounter = tp.counters[+b.dataset.aq]; paintArg(); }; });
+        $('.arg-save', argHost).onclick = () => {
+          const cl = (argClaim || '').trim() || tp.claims[0];
+          const fresh = !S.args[tp.id];
+          S.args[tp.id] = { claim: cl, ev: argEv.slice(), counter: argCounter, ts: Date.now() };
+          const composed = cl + ' Důkaz: ' + argEv.join(' ') + ' ' + argCounter;
+          G.sound('good');
+          if (fresh) {
+            G.compass('argumentace', 1, 'Můj argument (' + tp.title + '): ' + cl.slice(0, 70));
+            G.compass('otevrenost', 1);
+          } else G.save();
+          if (S.name) try { window.DataStore.note({ pupil: S.name, mission: 'arg:' + tp.id, title: 'Můj argument: ' + tp.title, text: composed }); } catch (e) {}
+          U.toast(fresh ? 'Argument uložen (+1 Argumentace, +1 Otevřenost)' : 'Argument aktualizován', { icon: 'check', ms: 2600 });
+          paintArg();
+        };
+      }
+      paintArg();
       $$('.dnk-dil', body).forEach((b) => {
         b.onclick = () => {
           const d = window.Expedice.dilemmas().find((x) => x.id === b.dataset.did);
@@ -719,10 +777,17 @@
     if (id === 'me') profile();
   }
   function chapters() {
-    let h = '<div class="chs"><div class="chs-code"><div class="sv-eyebrow">Kód od vedoucího výpravy</div>' + codeForm() + '</div>';
+    const fast = !hodiny();
+    const totalDone = CH.reduce((acc, c) => acc + doneCount(c), 0);
+    const totalNeed = CH.reduce((acc, c) => acc + need(c), 0);
+    let h = '<div class="chs">' +
+      '<div class="chs-plan"><div class="chs-pl-top"><div><div class="sv-eyebrow">Jízdní řád expedice · ' + totalDone + ' / ' + totalNeed + ' misí</div><p class="sv-note">' + (fast ? 'Rychlý režim do 1 hodiny: 3 povinné mise + Křižovatka v každé kapitole (~45 min).' : 'Plný režim na 2 hodiny: všechny 4 mise + Křižovatka a brífink (2 × 45 min).') + '</p></div></div>' +
+      '<div class="seg chs-seg" data-k="plan"><button type="button" data-v="hodiny" class="' + (!fast ? 'is-on' : '') + '">Na 2 hodiny (4 mise)</button><button type="button" data-v="kratky" class="' + (fast ? 'is-on' : '') + '">Rychlý režim (3 mise)</button></div></div>' +
+      '<div class="chs-code"><div class="sv-eyebrow">Kód od vedoucího výpravy</div>' + codeForm() + '</div>';
     for (const ch of CH) {
       const open = ch.id <= S.unlocked;
-      h += '<section class="chs-c' + (open ? '' : ' is-locked') + '" style="--c:' + ch.color + '"><header><span class="chs-n sv-num">' + ch.id + '</span><div><b class="sv-title">' + esc(ch.t) + '</b><span class="sv-note">' + esc(ch.sub) + '</span></div>' + (chDone(ch) ? '<span class="sv-chip sv-chip--moss">' + ic('check', 14) + 'hotovo</span>' : open ? '' : '<span class="sv-chip">' + ic('lock', 14) + 'kód</span>') + '</header>';
+      const dCnt = doneCount(ch), nCnt = need(ch), est = fast ? '~45 min' : '2 × 45 min';
+      h += '<section class="chs-c' + (open ? '' : ' is-locked') + '" style="--c:' + ch.color + '"><header><span class="chs-n sv-num">' + ch.id + '</span><div><b class="sv-title">' + esc(ch.t) + '</b><span class="sv-note">' + esc(ch.sub) + ' · ' + dCnt + '/' + nCnt + ' misí · ' + est + '</span></div>' + (chDone(ch) ? '<span class="sv-chip sv-chip--moss">' + ic('check', 14) + 'hotovo</span>' : open ? '' : '<span class="sv-chip">' + ic('lock', 14) + 'kód</span>') + '</header>';
       if (open) {
         const card = (m) => U.missionCard({ id: m.id, title: m.t, lens: m.lens, icon: m.icon, state: S.done[m.id] ? 'done' : m.final && !finalOpen(ch) ? 'locked' : 'open', progress: S.prog[m.id] ? Math.round((S.prog[m.id] / m.steps.length) * 100) : 0, steps: m.steps.length, lights: S.done[m.id] ? 3 : 0 });
         const xcard = U.missionCard({ id: 'xr:' + ch.id, title: 'Křižovatka', lens: 'ekonomika', icon: 'network', state: S.xr[ch.id] ? 'done' : xrOpen(ch) ? 'open' : 'locked', steps: xrPairs(ch).length, lights: S.xr[ch.id] ? 3 : 0 });
@@ -737,6 +802,13 @@
     h += '</div>';
     const sh = U.sheet.open({ eyebrow: 'Atlas · ' + CH.length + ' kapitol', title: 'Kapitoly', html: h, snap: 'full', onClose: () => { if (dock.active === 'ch') dock.set('globe'); } });
     bindCode(sh.body);
+    $$('.chs-seg button', sh.body).forEach((b) => {
+      b.onclick = () => {
+        S.plan = b.dataset.v; G.save(); G.sound('tap');
+        paintHud(); paintMarkers();
+        sh.close(); setTimeout(() => chapters(), 380);
+      };
+    });
     sh.body.addEventListener('click', (e) => {
       const c = e.target.closest('[data-m]'), b = e.target.closest('[data-br]');
       if (b) { sh.close(); setTimeout(() => brief(CH[+b.dataset.br - 1]), 300); return; }

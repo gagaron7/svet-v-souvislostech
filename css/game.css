@@ -578,3 +578,22 @@ form.shake { animation:st-shake .4s; }
   .sv-hud__name b { font-size:14px; }
   .sv-hud__name .sv-eyebrow { max-width:44vw; }
 }
+
+/* ---------- v3.6.0: Stavitel geografického argumentu & Jízdní řád ---------- */
+.arg-box { margin-top:6px; padding:13px 14px; border-radius:16px; background:rgba(255,255,255,.045); box-shadow:inset 0 0 0 1px rgba(232,195,122,.22); display:flex; flex-direction:column; gap:11px; }
+.arg-tops { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
+.arg-tp { min-height:34px; padding:4px 6px; border-radius:10px; background:rgba(255,255,255,.06); color:var(--sv-paper-2); font:600 12px/1.1 var(--sv-sans); transition:all .18s; }
+.arg-tp.is-done { box-shadow:inset 0 0 0 1px rgba(61,168,162,.45); }
+.arg-tp.is-on { background:var(--sv-paper); color:#0d1b26; }
+.arg-step { display:flex; flex-direction:column; gap:6px; }
+.arg-step small { font:700 11px/1.2 var(--sv-sans); text-transform:uppercase; letter-spacing:.05em; color:var(--sv-sand); }
+.arg-opts, .arg-chips { display:flex; flex-direction:column; gap:5px; }
+.arg-o, .arg-ch { padding:8px 10px; border-radius:10px; background:rgba(255,255,255,.05); color:var(--sv-paper); font:400 12.5px/1.38 var(--sv-sans); text-align:left; transition:all .16s; }
+.arg-o.is-on, .arg-ch.is-on { background:rgba(61,168,162,.2); box-shadow:inset 0 0 0 1.5px var(--sv-tide); font-weight:600; }
+.arg-in { width:100%; box-sizing:border-box; padding:8px 10px; border-radius:10px; border:1px solid rgba(255,255,255,.15); background:rgba(13,27,38,.55); color:var(--sv-paper); font:400 13px/1.35 var(--sv-sans); }
+.arg-go { display:flex; justify-content:flex-end; }
+.arg-card { padding:11px 12px; border-radius:12px; background:rgba(232,195,122,.1); box-shadow:inset 0 0 0 1px rgba(232,195,122,.3); display:flex; flex-direction:column; gap:5px; }
+.arg-card small { font:700 10.5px/1.2 var(--sv-sans); text-transform:uppercase; letter-spacing:.06em; color:var(--sv-sand); }
+.arg-card p { margin:0; font:400 13px/1.42 var(--sv-sans); color:var(--sv-paper); }
+.chs-plan { padding:13px 14px; border-radius:16px; background:rgba(61,168,162,.1); box-shadow:inset 0 0 0 1px rgba(61,168,162,.25); display:flex; flex-direction:column; gap:10px; margin-bottom:10px; }
+.chs-plan .sv-note { margin:4px 0 0; }

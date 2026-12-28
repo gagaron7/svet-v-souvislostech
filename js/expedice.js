@@ -996,6 +996,87 @@
           explain: 'Manipulace často nepoužívá falešnou fotku, ale skutečný starý snímek z jiného místa. Pomáhá zpětné vyhledávání obrázku a kontrola v seriózních zprávách.'
         }
       ];
+    },
+    /* ---------- v3.6: Stavitel geografického argumentu (4 témata) ---------- */
+    argTopics() {
+      return [
+        {
+          id: 'voda', short: 'Voda', title: 'Voda a řeky',
+          claims: [
+            'Velké přehrady dávají elektřinu, ale bez dohody po celém povodí mohou ohrozit lidi po proudu.',
+            'Největší úspory vody jsou v zemědělství a průmyslu, nejen u kohoutku v koupelně.',
+            'Města a krajina musí umět zadržet dešťovou vodu přímo tam, kde spadne.'
+          ],
+          evidence: [
+            'Přes 95 % obyvatel Egypta žije v úzkém pásu kolem Nilu.',
+            'Severní část Aralského jezera se díky malé přehradě zčásti vrátila.',
+            'Většina vodní stopy potravin vzniká při pěstování na poli.',
+            'Česko leží na evropském rozvodí — voda od nás teče do tří moří.'
+          ],
+          counters: [
+            'Druhá strana namítá, že rozvojové státy nutně potřebují elektřinu z přehrad.',
+            'Druhá strana namítá, že kapková závlaha je pro malé farmáře drahá.',
+            'Ještě bych potřeboval/a ověřit, kolik vody se v daném kraji ztratí výparem.'
+          ]
+        },
+        {
+          id: 'obchod', short: 'Obchod', title: 'Světový obchod a kakao',
+          claims: [
+            'Cena výrobku v Evropě často nezajišťuje férový příjem rodinám, které surovinu vypěstovaly.',
+            'Námořní trasy propojují celý svět, ale jejich výpadek rychle dopadá i na Česko.',
+            'Certifikované pěstování pomáhá přírodě i farmářům, ale spotřebitelé musí být ochotni připlatit.'
+          ],
+          evidence: [
+            'Pobřeží slonoviny a Ghana společně vypěstují víc než polovinu světového kakaa.',
+            'Suezskou trasou proudí velká část zboží z východní Asie do evropských přístavů.',
+            'Kakaovník roste u rovníku, ale většina čokolády se vyrábí a jí v Evropě a Severní Americe.',
+            'Česko se přes Labe a přístav v Hamburku napojuje na světový oceán.'
+          ],
+          counters: [
+            'Druhá strana namítá, že vyšší výkupní ceny mohou zdražit potraviny i v běžných obchodech.',
+            'Druhá strana namítá, že pro malé farmy bývá certifikace zpočátku administrativně složitá.',
+            'Ještě bych potřeboval/a ověřit, jakou část ceny tabulky čokolády tvoří doprava a marže.'
+          ]
+        },
+        {
+          id: 'klima', short: 'Klima', title: 'Klima a energie',
+          claims: [
+            'Změny v Arktidě a u rovníku spolu souvisejí, i když je dělí tisíce kilometrů.',
+            'Přechod na čistší energii vyžaduje i zodpovědnou těžbu a recyklaci surovin pro baterie.',
+            'Jedno opatření nestačí — je potřeba kombinovat úspory, různé zdroje energie a ochranu přírody.'
+          ],
+          evidence: [
+            'Bílý mořský led v Arktidě odráží sluneční paprsky; tmavá voda teplo pohlcuje.',
+            'Pod solnými pláněmi pouště Atacama leží obří zásoby lithia pro baterie.',
+            'Většina elektřiny v Norsku vzniká ve vodních elektrárnách díky horám a srážkám.',
+            'Amazonský prales vytváří část vlastního deště nad Jižní Amerikou.'
+          ],
+          counters: [
+            'Druhá strana namítá, že recyklace baterií zatím nepokryje celou světovou poptávku.',
+            'Druhá strana namítá, že přestavba energetiky stojí velké investice i čas.',
+            'Ještě bych potřeboval/a ověřit, jak přesně se mění podzemní voda v okolí těžby lithia.'
+          ]
+        },
+        {
+          id: 'mesta', short: 'Města', title: 'Města budoucnosti',
+          claims: [
+            'Rychlá hromadná doprava a stinné ulice pomáhají rostoucím městům víc než rozšiřování dálnic.',
+            'Zeleň, stromy a propustné povrchy chrání města před letním přehříváním i přívalovými dešti.',
+            'Dobré plánování města musí vycházet z každodenních tras lidí, kteří v něm žijí.'
+          ],
+          evidence: [
+            'Lagos v Nigérii patří k nejrychleji rostoucím velkoměstům světa.',
+            'Nové pruhy pro auta často časem přilákají další dopravu a zácpy se vrátí.',
+            'Stromy a vsakovací záhony ochlazují ulice a zachytávají dešťovou vodu při bouřce.',
+            'Většina velkých měst světa vznikla u řek nebo pobřeží kvůli vodě a obchodu.'
+          ],
+          counters: [
+            'Druhá strana namítá, že přestavba ulic ubírá parkovací místa lidem dojíždějícím autem.',
+            'Druhá strana namítá, že údržba městské zeleně a hromadné dopravy vyžaduje stálý rozpočet.',
+            'Ještě bych potřeboval/a ověřit, které linky v mém okolí lidé využívají nejčastěji.'
+          ]
+        }
+      ];
     }
   };
 

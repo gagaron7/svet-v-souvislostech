@@ -31,7 +31,7 @@
       if (trait && trait in S.compass) S.compass[trait] = (S.compass[trait] || 0) + (pts || 1);
       if (note) { S.journal = S.journal || []; S.journal.unshift({ ts: Date.now(), trait: trait || 'zvedavost', text: note }); if (S.journal.length > 40) S.journal.length = 40; }
       G.save();
-      if (S.name) try { window.DataStore.compass({ pupil: S.name, trait, pts: pts || 1, note: note || '', totals: { ...S.compass }, stats: { lupa: Object.keys(S.lupa || {}).length, rozcesti: Object.keys(S.rozcesti || {}).length, vyzvy: S.vyzvy || 0 } }); } catch (e) {}
+      if (S.name) try { window.DataStore.compass({ pupil: S.name, trait, pts: pts || 1, note: note || '', totals: { ...S.compass }, stats: { lupa: Object.keys(S.lupa || {}).length, rozcesti: Object.keys(S.rozcesti || {}).length, vyzvy: S.vyzvy || 0, media: Object.keys(S.mediaLab || {}).length } }); } catch (e) {}
     }
   };
 
@@ -74,13 +74,44 @@
   /* ---------- kostra obrazovky ---------- */
   function shell() {
     document.body.className = 'sv sv-game' + (TMA ? ' is-tma' : '');
-    const app = U.el('<div class="sv-app"><div id="globe-wrap" class="gw"><canvas></canvas><div class="g-markers" id="markers"></div><div class="g-tip hidden" id="country-tip"></div><div class="g-ctrl">' + '<button class="sv-iconbtn" data-g="in" aria-label="Přiblížit">' + ic('plus', 20) + '</button><button class="sv-iconbtn" data-g="out" aria-label="Oddálit">' + ic('minus', 20) + '</button><button class="sv-iconbtn" data-g="home" aria-label="Celá Země">' + ic('target', 20) + '</button></div></div><div class="hudw"></div><div class="nora-bar"><div class="nb-say"></div><div class="nb-act"></div></div><div class="net" hidden></div></div>');
+    const app = U.el('<div class="sv-app"><div id="globe-wrap" class="gw"><canvas></canvas><div class="g-markers" id="markers"></div><div class="g-tip hidden" id="country-tip"></div><div class="g-ctrl">' + '<button class="sv-iconbtn" data-g="in" aria-label="Přiblížit">' + ic('plus', 20) + '</button><button class="sv-iconbtn" data-g="out" aria-label="Oddálit">' + ic('minus', 20) + '</button><button class="sv-iconbtn" data-g="home" aria-label="Celá Země">' + ic('target', 20) + '</button></div></div><div class="g-layers" role="group" aria-label="Vrstvy glóbu"><button type="button" class="gl-b is-on" data-l="trasa">Trasa</button><button type="button" class="gl-b" data-l="tepny">Tepny</button><button type="button" class="gl-b" data-l="podnebi">Podnebí</button></div><div class="g-art-bar" hidden></div><div class="hudw"></div><div class="nora-bar"><div class="nb-say"></div><div class="nb-act"></div></div><div class="net" hidden></div></div>');
     document.body.innerHTML = ''; document.body.appendChild(app);
     noraBox = $('.nb-say', app);
     noraBox.addEventListener('click', (e) => { if (e.target.closest('.sv-avatar')) $('.nora-bar').classList.toggle('is-min'); });
     dock = U.dock({ items: [{ id: 'globe', icon: 'globe', label: 'Glóbus' }, { id: 'ch', icon: 'atlas', label: 'Kapitoly' }, { id: 'net', icon: 'network', label: 'Síť' }, { id: 'me', icon: 'profile', label: 'Profil' }], active: 'globe', onSelect: tab });
     app.appendChild(dock.el);
     window.Globe.init({ wrap: $('#globe-wrap'), mode: TMA ? 'tma' : 'svet', onMarker: onMarker, onCountry: onGlobeLupa });
+    if (TMA) { $('.g-layers').hidden = true; }
+    else {
+      const arts = (window.Expedice && window.Expedice.arteries()) || [];
+      const bar = $('.g-art-bar');
+      bar.innerHTML = arts.map((a) => '<button type="button" class="art-c" data-aid="' + a.id + '"><i style="background:' + a.color + '"></i><span>' + esc(a.name) + '</span></button>').join('');
+      $$('.art-c', bar).forEach((b) => {
+        b.onclick = () => {
+          const a = arts.find((x) => x.id === b.dataset.aid); if (!a) return;
+          G.sound('lupa');
+          window.Globe.flyTo(a.focus[0], a.focus[1], 1.45, 950);
+          $('.nora-bar').classList.add('is-on'); $('.nora-bar').classList.remove('is-min');
+          const n = U.narrator.say(noraBox, { name: 'Emil', glyph: 'E', text: a.fact, accent: a.color || 'var(--sv-tide)', speed: 14 });
+          const bub = n.el.querySelector('.sv-bubble');
+          if (bub) bub.insertBefore(U.el('<div class="lupa-tag"><b>' + esc(a.name) + '</b><span>Tepna světa</span></div>'), bub.firstChild);
+          const acts = $('.nb-act');
+          acts.innerHTML = U.btn({ label: 'Zavřít', kind: 'soft', small: true, cls: 'nb-close' });
+          $('.nb-close', acts).onclick = () => { n.skip(); hush(); };
+        };
+      });
+      $$('.g-layers .gl-b').forEach((b) => {
+        b.onclick = () => {
+          const lv = b.dataset.l;
+          $$('.g-layers .gl-b').forEach((x) => x.classList.toggle('is-on', x === b));
+          window.Globe.setLayer(lv, lv === 'tepny' ? arts : null);
+          bar.hidden = lv !== 'tepny';
+          G.sound('tap');
+          if (lv === 'podnebi') U.toast('Podnebné pásy: rovník, obratníky a polární kruhy', { icon: 'globe', ms: 2600 });
+          else if (lv === 'tepny') U.toast('Tepny světa: klepni na trasu dole a Emil ji vysvětlí', { icon: 'thread', ms: 2600 });
+        };
+      });
+    }
     paintHud(); dayChip();
   }
   function dayChip() {
@@ -518,6 +549,7 @@
       '<button type="button" class="dnk-t" role="tab" data-tab="lupa">' + ic('search', 15) + '<span>Razítka Lupy</span></button>' +
       '<button type="button" class="dnk-t" role="tab" data-tab="kompas">' + ic('compass', 15) + '<span>Kompas</span></button>' +
       '<button type="button" class="dnk-t" role="tab" data-tab="links">' + ic('thread', 15) + '<span>Souvislosti</span></button>' +
+      '<button type="button" class="dnk-t" role="tab" data-tab="media">' + ic('eye', 15) + '<span>Pod lupou</span></button>' +
       '</div><div class="dnk-body"></div></div>');
     const body = $('.dnk-body', node);
     let sh = null;
@@ -618,6 +650,47 @@
         }).join('') + '</div>';
     }
 
+    function renderMedia() {
+      const cases = (window.Expedice && window.Expedice.mediaLab()) || [];
+      S.mediaLab = S.mediaLab || {};
+      const solved = cases.filter((c) => S.mediaLab[c.id]).length;
+      body.innerHTML =
+        '<div class="dnk-sum"><div><b>' + solved + ' / ' + cases.length + ' zpráv prozkoumáno</b><span>Krátká mediální laboratoř: poznej klíčový signál zprávy, nebo poctivě zvol „Nejsem si jistý/á“.</span></div></div>' +
+        '<div class="ml-list">' + cases.map((cs) => {
+          const picked = S.mediaLab[cs.id];
+          return '<div class="ml-card' + (picked ? ' is-done' : '') + '" data-cid="' + cs.id + '">' +
+            '<div class="ml-head"><b>' + esc(cs.title) + '</b>' + (picked ? '<i>Prozkoumáno</i>' : '') + '</div>' +
+            '<blockquote class="ml-q">' + esc(cs.snippet) + '</blockquote>' +
+            '<div class="ml-opts">' + cs.opts.map((o) =>
+              '<button type="button" class="ml-b' + (picked === o.id ? (o.right ? ' is-ok' : ' is-no') : '') + '" data-oid="' + o.id + '">' + esc(o.label) + '</button>'
+            ).join('') +
+            '<button type="button" class="ml-b ml-b--idk' + (picked === 'idk' ? ' is-idk' : '') + '" data-oid="idk">Nejsem si jistý/á — chci vysvětlení</button></div>' +
+            (picked ? '<div class="ml-exp"><b>Emil:</b> ' + esc(cs.explain) + '</div>' : '') +
+          '</div>';
+        }).join('') + '</div>';
+      $$('.ml-card .ml-b', body).forEach((b) => {
+        b.onclick = () => {
+          const card = b.closest('.ml-card'), cid = card.dataset.cid, oid = b.dataset.oid;
+          const cs = cases.find((x) => x.id === cid); if (!cs) return;
+          const fresh = !S.mediaLab[cid];
+          S.mediaLab[cid] = oid;
+          const opt = cs.opts.find((x) => x.id === oid);
+          if (oid === 'idk') {
+            G.sound('humble');
+            if (fresh) G.compass('otevrenost', 1, 'Pod lupou (poctivá nejistota): ' + cs.title);
+          } else if (opt && opt.right) {
+            G.sound('good');
+            if (fresh) G.compass('argumentace', 1, 'Pod lupou: ' + cs.title);
+          } else {
+            G.sound('tap');
+            if (fresh) G.compass('otevrenost', 1, 'Pod lupou (poučení): ' + cs.title);
+          }
+          G.save();
+          renderMedia();
+        };
+      });
+    }
+
     function showTab(id) {
       $$('.dnk-t', node).forEach((b) => {
         const on = b.dataset.tab === id;
@@ -626,6 +699,7 @@
       });
       if (id === 'lupa') renderLupa();
       else if (id === 'kompas') renderKompas();
+      else if (id === 'media') renderMedia();
       else renderLinks();
     }
     $$('.dnk-t', node).forEach((b) => {

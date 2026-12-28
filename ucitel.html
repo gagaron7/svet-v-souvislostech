@@ -65,7 +65,7 @@
   <h3 style="margin-top:28px">Kompas malého geografa (Zvědavost, Souvislosti, Argumentace, Otevřenost)</h3>
   <p class="muted">Ukazuje, jak žáci přemýšlejí: kladení otázek v rozhovorech, propojování řetězců, argumentace a <b>Otevřenost</b> (poctivé „Zatím nevím“ a ochota změnit názor po novém důkazu).</p>
   <div class="row"><button class="sv-btn sv-btn--soft sv-btn--sm" data-x="compass" data-f="csv">Export CSV</button><button class="sv-btn sv-btn--soft sv-btn--sm" data-x="compass" data-f="json">Export JSON</button><button class="sv-btn sv-btn--ghost sv-btn--sm" data-clear="compass">Smazat</button></div>
-  <div class="tw"><table id="t-compass"><thead><tr><th>Žák</th><th>Zvědavost</th><th>Souvislosti</th><th>Argumentace</th><th>Otevřenost</th><th>Lupa</th><th>Rozcestí</th><th>Výzvy</th><th>Poslední záznam</th></tr></thead><tbody></tbody></table></div>
+  <div class="tw"><table id="t-compass"><thead><tr><th>Žák</th><th>Zvědavost</th><th>Souvislosti</th><th>Argumentace</th><th>Otevřenost</th><th>Lupa</th><th>Rozcestí</th><th>Výzvy</th><th>Pod lupou</th><th>Poslední záznam</th></tr></thead><tbody></tbody></table></div>
 
   <h2>Jak hra funguje</h2>
   <ul>
@@ -127,14 +127,14 @@
     const cMap = {};
     DATA.compass.forEach((c) => {
       const k = c.pupil || '(bez jména)';
-      const cur = cMap[k] || { pupil: k, zvedavost: 0, souvislosti: 0, argumentace: 0, otevrenost: 0, lupa: 0, rozcesti: 0, vyzvy: 0, last: '' };
+      const cur = cMap[k] || { pupil: k, zvedavost: 0, souvislosti: 0, argumentace: 0, otevrenost: 0, lupa: 0, rozcesti: 0, vyzvy: 0, media: 0, last: '' };
       if (c.totals) { cur.zvedavost = Math.max(cur.zvedavost, c.totals.zvedavost || 0); cur.souvislosti = Math.max(cur.souvislosti, c.totals.souvislosti || 0); cur.argumentace = Math.max(cur.argumentace, c.totals.argumentace || 0); cur.otevrenost = Math.max(cur.otevrenost, c.totals.otevrenost || 0); }
-      if (c.stats) { cur.lupa = Math.max(cur.lupa, c.stats.lupa || 0); cur.rozcesti = Math.max(cur.rozcesti, c.stats.rozcesti || 0); cur.vyzvy = Math.max(cur.vyzvy, c.stats.vyzvy || 0); }
+      if (c.stats) { cur.lupa = Math.max(cur.lupa, c.stats.lupa || 0); cur.rozcesti = Math.max(cur.rozcesti, c.stats.rozcesti || 0); cur.vyzvy = Math.max(cur.vyzvy, c.stats.vyzvy || 0); cur.media = Math.max(cur.media, c.stats.media || 0); }
       if (c.note) cur.last = c.note;
       cMap[k] = cur;
     });
     DATA.compassSummary = Object.values(cMap);
-    fill('t-compass', DATA.compassSummary.map((x) => '<tr data-r><td><b>' + esc(x.pupil) + '</b></td><td>' + x.zvedavost + '</td><td>' + x.souvislosti + '</td><td>' + x.argumentace + '</td><td><b>' + x.otevrenost + '</b></td><td>' + x.lupa + '</td><td>' + x.rozcesti + '</td><td>' + x.vyzvy + '</td><td class="muted">' + esc(x.last) + '</td></tr>'), 9);
+    fill('t-compass', DATA.compassSummary.map((x) => '<tr data-r><td><b>' + esc(x.pupil) + '</b></td><td>' + x.zvedavost + '</td><td>' + x.souvislosti + '</td><td>' + x.argumentace + '</td><td><b>' + x.otevrenost + '</b></td><td>' + x.lupa + '</td><td>' + x.rozcesti + '</td><td>' + x.vyzvy + '</td><td>' + x.media + '</td><td class="muted">' + esc(x.last) + '</td></tr>'), 10);
   }
   function csv(rows) {
     if (!rows.length) return '';
@@ -146,7 +146,7 @@
   document.addEventListener('click', async (e) => {
     const x = e.target.closest('[data-x]'), c = e.target.closest('[data-clear]');
     if (x) {
-      const col = x.dataset.x, rows = col === 'hints' && x.dataset.f === 'csv' ? DATA.hintSummary.map((r) => ({ zak: r.pupil, mise: r.title, kapitola: r.ch, rada: r.rada, stupne: r.levels.join(' '), ukazano: r.shown, jednoduse: r.easy, obtiznost: MODE[r.mode] || r.mode, naposledy: r.last })) : col === 'compass' ? (DATA.compassSummary || []).map((r) => ({ zak: r.pupil, zvedavost: r.zvedavost, souvislosti: r.souvislosti, argumentace: r.argumentace, otevrenost: r.otevrenost, razitka_lupy: r.lupa, rozcesti: r.rozcesti, vyzvy: r.vyzvy, posledni_zaznam: r.last })) : DATA[col];
+      const col = x.dataset.x, rows = col === 'hints' && x.dataset.f === 'csv' ? DATA.hintSummary.map((r) => ({ zak: r.pupil, mise: r.title, kapitola: r.ch, rada: r.rada, stupne: r.levels.join(' '), ukazano: r.shown, jednoduse: r.easy, obtiznost: MODE[r.mode] || r.mode, naposledy: r.last })) : col === 'compass' ? (DATA.compassSummary || []).map((r) => ({ zak: r.pupil, zvedavost: r.zvedavost, souvislosti: r.souvislosti, argumentace: r.argumentace, otevrenost: r.otevrenost, razitka_lupy: r.lupa, rozcesti: r.rozcesti, vyzvy: r.vyzvy, pod_lupou: r.media, posledni_zaznam: r.last })) : DATA[col];
       const d = new Date().toISOString().slice(0, 10), base = 'svv-' + ({ reports: 'hlaseni', hints: 'napovedy', notes: 'vysvetleni', compass: 'kompas' })[col] + '-' + d;
       if (x.dataset.f === 'csv') download(base + '.csv', csv(rows), 'text/csv;charset=utf-8'); else download(base + '.json', JSON.stringify(col === 'compass' ? (DATA.compassSummary || DATA[col]) : DATA[col], null, 2), 'application/json');
     }

@@ -892,6 +892,110 @@
         { id: 'q-norsko', target: 'Norsko', prompt: 'Najdi severskou zemi v Evropě, která většinu elektřiny vyrábí ve vodních elektrárnách v horách.' },
         { id: 'q-indie', target: 'Indie', prompt: 'Najdi velkou zemi v jižní Asii, kde letní monzun rozhoduje o úrodě pro stovky milionů lidí.' }
       ];
+    },
+    /* ---------- v3.5: Tepny světa (7 globálních tras pro 3D vrstvu glóbu) ---------- */
+    arteries() {
+      return [
+        { id: 'suez', name: 'Suezská trasa', from: [121.5, 31.2], via: [32.3, 30.5], to: [10.0, 53.5], focus: [32.3, 30.5], color: '#3da8a2',
+          fact: 'Suezskou trasou plují kontejnerové lodě z východní Asie do evropských přístavů — když se průplav zablokuje, zpozdí se i díly a zboží v českých obchodech.' },
+        { id: 'panama', name: 'Panamský průplav', from: [-118.2, 34.0], via: [-79.9, 9.1], to: [-4.0, 50.0], focus: [-79.9, 9.1], color: '#e8c37a',
+          fact: 'Panamský průplav zkracuje lodím cestu mezi Tichým a Atlantským oceánem o tisíce kilometrů; při velkém suchu v Panamě se musí omezovat počet lodí.' },
+        { id: 'kakao-tr', name: 'Západní Afrika → Evropa', from: [-4.0, 5.3], to: [10.0, 53.5], focus: [-4.0, 22.0], color: '#e86b3c',
+          fact: 'Tudy putují kakaové boby z Pobřeží slonoviny a Ghany do přístavů v Hamburku a Rotterdamu a odtud po železnici či silnici do evropských čokoládoven.' },
+        { id: 'labe-tr', name: 'Česko → Severní moře', from: [15.47, 49.82], to: [8.7, 53.9], focus: [12.0, 52.0], color: '#7bbce0',
+          fact: 'Po Labi odtéká česká voda do Severního moře a přes přístav v Hamburku se Česko napojuje na námořní kontejnerové trasy celého světa.' },
+        { id: 'jizni-am', name: 'Jižní Amerika → Evropa', from: [-46.6, -23.5], to: [4.5, 51.9], focus: [-25.0, 14.0], color: '#8ab87a',
+          fact: 'Přes Atlantik proudí z Jižní Ameriky do Evropy káva, sója i rudy — evropská spotřeba tak přímo ovlivňuje krajinu na druhé straně oceánu.' },
+        { id: 'andy-li', name: 'Andy → Evropa (lithium)', from: [-68.2, -23.0], to: [13.4, 52.5], focus: [-35.0, 12.0], color: '#e89b60',
+          fact: 'Suroviny pro baterie, jako je lithium z And, propojují pouštní solné pláně Jižní Ameriky s moderní energetikou a dopravou v Evropě.' },
+        { id: 'atlantik', name: 'Severní Atlantik', from: [-74.0, 40.7], to: [-0.1, 51.5], focus: [-37.0, 46.0], color: '#9cc4e4',
+          fact: 'Severní Atlantik je jednou z nejrušnějších obchodních i datových tepen světa — po jeho dně vedou i podmořské optické kabely internetu.' }
+      ];
+    },
+    /* ---------- v3.5: Mediální laboratoř — Zpráva pod lupou (8 případů) ---------- */
+    mediaLab() {
+      return [
+        {
+          id: 'ml-titulek', title: 'Senzační titulek bez měřítka',
+          snippet: '„KATASTROFA: Mořské vlny v celé Evropě se zdvojnásobily!“ (V textu pod titulkem se píše jen o jediné tříhodinové bouři u jednoho přístavu.)',
+          opts: [
+            { id: 'ok', label: 'Titulek nafukuje jednu místní událost na celý kontinent', right: true },
+            { id: 'b', label: 'Zpráva je úplně v pořádku, protože obsahuje slovo bouře', right: false },
+            { id: 'c', label: 'Je to vědecký důkaz změny všech oceánů za jeden den', right: false }
+          ],
+          explain: 'Klasický klikbajt: titulek zaměňuje jednu lokální bouři za dlouhodobý trend v celé Evropě. Vždy se vyplatí přečíst, čeho přesně se údaj týká.'
+        },
+        {
+          id: 'ml-reklama', title: 'Skrytý střet zájmů',
+          snippet: 'Blogový článek „Proč jsou jednorázové plastové kelímky nejlepší pro přírodu“ — dole drobným písmem stojí, že text zaplatila asociace výrobců jednorázových plastů.',
+          opts: [
+            { id: 'ok', label: 'Autor má finanční zájem na výsledku — je třeba ověřit nezávislé zdroje', right: true },
+            { id: 'b', label: 'Placený text je vždy pravdivější než vědecká studie', right: false },
+            { id: 'c', label: 'Drobný text na konci stránky nemá na důvěryhodnost vliv', right: false }
+          ],
+          explain: 'Když text platí někdo, kdo na daném výrobku vydělává, může vybrat jen argumenty, které se mu hodí. Dobrý badatel si porovná i nezávislý výzkum.'
+        },
+        {
+          id: 'ml-graf', title: 'Výřez grafu (cherry-picking)',
+          snippet: 'Příspěvek na síti ukazuje graf teploty za 3 studené dny v březnu s popiskem: „Tady máte důkaz, že se Země ochlazuje!“',
+          opts: [
+            { id: 'ok', label: 'Vybírá příliš krátký úsek počasí a vydává ho za dlouhodobé klima', right: true },
+            { id: 'b', label: 'Tři dny v jednom městě stačí k měření klimatu celé planety', right: false },
+            { id: 'c', label: 'Graf s čísly nikdy nemůže klamat', right: false }
+          ],
+          explain: 'Počasí se mění ze dne na den, ale klima se sleduje za desítky let na celé planetě. Vybrat si jen pár dnů, které se hodí do tvrzení, je takzvané vyzobávání (cherry-picking).'
+        },
+        {
+          id: 'ml-korelace', title: 'Korelace není příčina',
+          snippet: '„Země, kde lidé snědí nejvíc čokolády, mají nejdelší průměrný věk. Jezte víc čokolády a budete žít déle!“',
+          opts: [
+            { id: 'ok', label: 'Obě věci souvisejí s třetím faktorem (bohatstvím a kvalitou zdravotnictví)', right: true },
+            { id: 'b', label: 'Když dva grafy rostou spolu, jeden vždy způsobuje druhý', right: false },
+            { id: 'c', label: 'Čokoláda nahrazuje lékařskou péči', right: false }
+          ],
+          explain: 'To, že dva jevy jdou spolu (korelace), ještě neznamená, že jeden způsobuje druhý. V bohatších zemích si lidé kupují víc čokolády a zároveň mají lepší zdravotnictví.'
+        },
+        {
+          id: 'ml-retezovka', title: 'Anonymní virální zpráva',
+          snippet: '„Přepošli všem!! Známý mého bratrance z vodárny říkal, že v pátek vypnou vodu v celém kraji, ale tají to!“ (Bez data, bez jména, bez odkazu.)',
+          opts: [
+            { id: 'ok', label: 'Chybí ověřitelný zdroj, datum i konkrétní instituce — tip na poplašnou zprávu', right: true },
+            { id: 'b', label: 'Výzva „Přepošli všem“ znamená, že jde o oficiální varování', right: false },
+            { id: 'c', label: 'Anonymní zdroj je spolehlivější než oficiální web vodáren', right: false }
+          ],
+          explain: 'Řetězové zprávy často hrají na strach a spěch. Než něco přepošleš, ověř si informaci na oficiálním webu města, vodáren nebo důvěryhodných médií.'
+        },
+        {
+          id: 'ml-poctiva', title: 'Poctivá zpráva s nejistotou',
+          snippet: '„Podle mezinárodní studie (odkaz na PDF) se plocha arktického ledu za poslední dekády zmenšila. Odhad pro rok 2050 se liší podle budoucích emisí v rozmezí několika milionů km².“',
+          opts: [
+            { id: 'ok', label: 'Znak poctivé zprávy: uvádí primární zdroj i otevřeně přiznává rozmezí nejistoty', right: true },
+            { id: 'b', label: 'Když zpráva přizná rozmezí nejistoty, znamená to, že si všechno vymyslela', right: false },
+            { id: 'c', label: 'Důvěryhodná zpráva musí vždy slibovat jedno přesné číslo na sto let dopředu', right: false }
+          ],
+          explain: 'Skvělý postřeh! Ne každá zpráva je past. Odkaz na původní studii a přiznání, co ještě nevíme přesně, jsou naopak silné znaky poctivé novinařiny a vědy.'
+        },
+        {
+          id: 'ml-procenta', title: 'Procenta bez základu',
+          snippet: '„Počet elektromobilů v naší vesnici vystřelil za rok o 300 %!“ (Ve skutečnosti přibyly 3 auta: z 1 kusu na 4 kusy.)',
+          opts: [
+            { id: 'ok', label: 'Vysoké procento z velmi malého základu působí dramatičtěji než skutečné číslo', right: true },
+            { id: 'b', label: '300 % vždy znamená tisíce nových aut', right: false },
+            { id: 'c', label: 'Procenta se nikdy nemusí dávat do souvislosti s počtem kusů', right: false }
+          ],
+          explain: 'Matematicky je nárůst z 1 na 4 opravdu +300 %, ale bez znalosti výchozího čísla si čtenář snadno představí obrovskou vlnu. Vždy se ptej: „Z kolika?“'
+        },
+        {
+          id: 'ml-fotka', title: 'Stará fotka v novém kabátě',
+          snippet: 'Virální příspěvek ukazuje fotku zcela vyschlého dna s popiskem „Takhle dnes vypadá největší česká přehrada!“, přitom jde o snímek z jiného státu starý 15 let.',
+          opts: [
+            { id: 'ok', label: 'Fotografie může být pravá, ale vytržená z času a místa — vyplatí se ověřit původ', right: true },
+            { id: 'b', label: 'Fotka na internetu vždy dokazuje, že se věc stala dnes a tady', right: false },
+            { id: 'c', label: 'Datum a místo pořízení snímku nejsou důležité', right: false }
+          ],
+          explain: 'Manipulace často nepoužívá falešnou fotku, ale skutečný starý snímek z jiného místa. Pomáhá zpětné vyhledávání obrázku a kontrola v seriózních zprávách.'
+        }
+      ];
     }
   };
 

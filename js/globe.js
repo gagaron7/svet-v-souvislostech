@@ -31,7 +31,7 @@
     let path = d3.geoPath(proj), pathL = null, pathM = null;
     let markers = [], arcs = [], selectedCountry = null, onMarker = () => {}, onCountry = () => {}, onLight = () => {}, onTap = null;
     let dirty = true, anim = null, autoSpin = true, vel = [0, 0], lastInteract = 0;
-    let occupied = [], seaHits = [], showSeas = true;
+    let occupied = [], seaHits = [], showSeas = true, layer = 'trasa', arteries = [];
     // ---- svět: A / B ----
     let mode = (new URLSearchParams(location.search).get('svet') === 'tma') ? 'tma' : 'svet';
     const L = { sources: [], litC: new Map(), flashes: [], amb: { v: 0, from: 0, to: 0, t0: 0, dur: 1 }, world: false, station: null, contLit: {} };
@@ -224,6 +224,76 @@
     }
     function sample(a, b) { const i = d3.geoInterpolate(a, b), out = []; for (let k = 0; k <= 24; k++) out.push(i(k / 24)); return out; }
 
+    function setLayer(name, artList) {
+      layer = (name === 'tepny' || name === 'podnebi') ? name : 'trasa';
+      if (artList) arteries = artList.map((a) => ({ ...a, pts: a.via ? sample(a.from, a.via).concat(sample(a.via, a.to).slice(1)) : sample(a.from, a.to) }));
+      dirty = true;
+    }
+    function parallelPts(lat) {
+      const pts = [];
+      for (let lon = -180; lon <= 180; lon += 5) pts.push([lon, lat]);
+      return { type: 'LineString', coordinates: pts };
+    }
+    function drawClimate() {
+      if (layer !== 'podnebi' || mode === 'tma') return;
+      const lines = [
+        { lat: 0, label: 'Rovník (0°)', col: 'rgba(232,107,60,0.85)', dash: [], w: 2 },
+        { lat: 23.4, label: 'Obratník Raka', col: 'rgba(232,195,122,0.82)', dash: [6, 5], w: 1.4 },
+        { lat: -23.4, label: 'Obratník Kozoroha', col: 'rgba(232,195,122,0.82)', dash: [6, 5], w: 1.4 },
+        { lat: 66.6, label: 'Severní polární kruh', col: 'rgba(130,210,255,0.85)', dash: [4, 4], w: 1.4 },
+        { lat: -66.6, label: 'Jižní polární kruh', col: 'rgba(130,210,255,0.85)', dash: [4, 4], w: 1.4 }
+      ];
+      ctx.save();
+      ctx.font = '600 11px ' + FU;
+      ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+      for (const ln of lines) {
+        ctx.beginPath(); path(parallelPts(ln.lat));
+        ctx.setLineDash(ln.dash);
+        ctx.strokeStyle = ln.col; ctx.lineWidth = ln.w; ctx.stroke();
+        // Place label near front meridian
+        const midLon = -rot[0];
+        if (visible(midLon, ln.lat, 0.2)) {
+          const pt = proj([midLon, ln.lat]);
+          if (pt) {
+            ctx.setLineDash([]);
+            const tw = ctx.measureText(ln.label).width + 12;
+            ctx.fillStyle = 'rgba(13,27,38,0.78)';
+            ctx.beginPath(); ctx.roundRect ? ctx.roundRect(pt[0] - tw / 2, pt[1] - 10, tw, 20, 99) : ctx.rect(pt[0] - tw / 2, pt[1] - 10, tw, 20);
+            ctx.fill();
+            ctx.fillStyle = ln.col; ctx.fillText(ln.label, pt[0], pt[1]);
+          }
+        }
+      }
+      ctx.restore();
+    }
+    function drawArteries(now) {
+      if (layer !== 'tepny' || mode === 'tma' || !arteries.length) return false;
+      ctx.save();
+      ctx.lineCap = 'round';
+      for (let idx = 0; idx < arteries.length; idx++) {
+        const a = arteries[idx];
+        const line = { type: 'LineString', coordinates: a.pts };
+        ctx.beginPath(); path(line);
+        ctx.strokeStyle = 'rgba(232,195,122,0.22)'; ctx.lineWidth = 5; ctx.setLineDash([]); ctx.stroke();
+        ctx.beginPath(); path(line);
+        ctx.strokeStyle = a.color || 'rgba(61,168,162,0.88)'; ctx.lineWidth = 2;
+        ctx.setLineDash([7, 7]); ctx.lineDashOffset = -(now * 0.025 + idx * 9); ctx.stroke();
+        // Animated pulse dot along artery
+        const k = ((now * 0.00022 + idx * 0.17) % 1);
+        const pos = a.pts[Math.min(a.pts.length - 1, Math.floor(k * a.pts.length))];
+        if (pos && visible(pos[0], pos[1], 0.05)) {
+          const p = proj(pos);
+          if (p) {
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#fff5dc';
+            ctx.beginPath(); ctx.arc(p[0], p[1], 3.3, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+      ctx.restore();
+      return true;
+    }
+
     function draw() {
       const R = baseR * zoom, now = performance.now();
       proj.scale(R).translate([cx, cy]).rotate(rot);
@@ -247,8 +317,10 @@
         ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy, R * 1.18, 0, Math.PI * 2); ctx.fill();
         paintWorld(ctx, path, selectedCountry);
       }
-      // nitě souvislostí
-      if (drawArcs(now)) busy = true;
+      // vrstvy souvislostí (Trasa / Tepny / Podnebí)
+      if (layer === 'podnebi') drawClimate();
+      if (layer === 'tepny') { if (drawArteries(now)) busy = true; }
+      else if (drawArcs(now)) busy = true;
       // 3D stínování
       const shA = mode === 'tma' ? 0.35 + 0.65 * L.amb.v : 1;
       const sh = ctx.createRadialGradient(cx - R * 0.4, cy - R * 0.45, R * 0.05, cx, cy, R * 1.02);
@@ -520,7 +592,7 @@
 
     return {
       init, setMarkers, setTap(fn) { onTap = fn || null; },
-      project(ll) { const p = proj(ll); const r = canvas.getBoundingClientRect(); return p && visible(ll[0], ll[1], 0) ? [r.left + p[0], r.top + p[1]] : null; }, setArcs, flyTo, flyToPlace, placeCoords, pulseLonLat, resize,
+      project(ll) { const p = proj(ll); const r = canvas.getBoundingClientRect(); return p && visible(ll[0], ll[1], 0) ? [r.left + p[0], r.top + p[1]] : null; }, setArcs, flyTo, flyToPlace, placeCoords, pulseLonLat, setLayer, get layer() { return layer; }, resize,
       get state() { return { rot: rot.slice(), zoom }; },
       countryCount: countries.length,
       stopSpin() { autoSpin = false; },
